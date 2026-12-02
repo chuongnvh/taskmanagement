@@ -1,0 +1,98 @@
+# Gọn Việc – Quyết định kỹ thuật
+
+Nov 26, 2026 · @Chuong
+
+**Tên vai trò hiển thị:** `admin` = Quản lý · `pm` = Trưởng nhóm · `member` = Nhân viên · `guest` = Khách.
+
+**Màn hình:** thiết kế cho màn hình rộng từ 1280px (laptop 13–15 inch). Bảng dữ liệu dùng cột co giãn theo tỷ lệ; dưới khoảng 1024px bảng mới cuộn ngang bên trong khung của nó, không cuộn cả trang; dưới 780px menu trái chuyển lên trên. Chưa tối ưu cho điện thoại.
+
+## 1. Tóm tắt quyết định
+
+Tài liệu này ghi lại **các lựa chọn kỹ thuật và lý do**, để Claude Code (hoặc lập trình viên) làm đúng một hướng từ đầu đến cuối. Muốn đổi một quyết định thì sửa ở đây trước rồi mới sửa code.
+
+| # | Chủ đề | Quyết định | Trạng thái |
+| --- | --- | --- | --- |
+| KT-01 | Ngôn ngữ và khung | PHP + Laravel (bản ổn định mới nhất lúc bắt đầu) | Đã chốt |
+| KT-02 | Cơ sở dữ liệu | MySQL 8, bảng mã `utf8mb4` | Đã chốt |
+| KT-03 | Giao diện | Blade + Livewire + Alpine.js + Tailwind CSS | Đề xuất |
+| KT-04 | Một công ty | Mỗi công ty một bản cài đặt riêng; không có `organization_id` | Đã chốt |
+| KT-05 | Đăng nhập | Email + mật khẩu, Laravel Fortify, xác minh 2 bước cho `admin` | Đã chốt |
+| KT-06 | Phân quyền | Bảng vai trò/quyền riêng + Laravel Gate/Policy | Đã chốt |
+| KT-07 | Lưu tệp | Laravel Storage; máy mình khi phát triển, kho S3 tương thích khi chạy thật | Đề xuất |
+| KT-08 | Việc chạy nền | Hàng đợi Laravel dùng bảng database + lịch chạy (scheduler) | Đề xuất |
+| KT-09 | Tiền và giờ | Tiền lưu `BIGINT`, một loại tiền cho cả hệ thống (VND hoặc JPY); giờ lưu `DECIMAL(5,2)` | Đã chốt |
+| KT-10 | Ngày giờ | Lưu UTC, hiển thị giờ Việt Nam; ngày làm việc lưu kiểu `DATE` | Đã chốt |
+| KT-11 | Ngôn ngữ giao diện | Tệp ngôn ngữ Laravel `vi`, `ja`, `en`; dịch sau | Đã chốt |
+| KT-12 | Xóa dữ liệu | Xóa mềm, tự xóa hẳn sau 90 ngày | Đã chốt |
+| KT-13 | Kiểm thử | Pest (kiểm thử tự động), bắt buộc cho phần tính tiền và phân quyền | Đề xuất |
+| KT-14 | Quản lý mã nguồn | Git + GitHub (kho riêng tư) | Đã chốt |
+| KT-15 | Máy chủ | Chưa chốt, xem mục 3 | Cần chốt |
+
+## 2. Chi tiết và lý do
+
+### KT-01, KT-02 Laravel + MySQL
+
+Bạn đã chọn. Laravel có sẵn đăng nhập, hàng đợi, gửi thư, lưu tệp, lịch chạy, nên ít phải tự viết; tài liệu và cộng đồng lớn, Claude Code viết tốt. MySQL 8 có sẵn ở hầu hết gói máy chủ. Quy ước: mọi bảng dùng InnoDB, `utf8mb4_unicode_ci` để lưu đúng tiếng Việt và tiếng Nhật; tạo bảng bằng migration, không sửa tay trên máy chủ.
+
+### KT-03 Giao diện: Blade + Livewire
+
+Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứng dụng JavaScript riêng. Phù hợp với màn hình nhiều biểu mẫu, bảng, bộ lọc như Gọn Việc và dễ bảo trì cho một người. Biểu đồ Gantt và biểu đồ ở Tổng quan dùng một thư viện JavaScript nhỏ gắn vào trang. Phương án khác là Inertia + Vue: mượt hơn nhưng phải viết hai ngôn ngữ, nhiều code hơn. Bản thiết kế giao diện (canvas) là mẫu để làm theo về bố cục, màu, chữ; màu chính `#2563EB`, phông Be Vietnam Pro.
+
+### KT-04 Một công ty cho mỗi bản cài đặt
+
+- Hệ thống phục vụ **một công ty**. Các bảng không có cột `organization_id`; cài đặt chung nằm trong bảng `company_settings` (một dòng).
+- Công ty khác muốn dùng: cài một bản riêng từ cùng mã nguồn, với cơ sở dữ liệu, tệp `.env`, tên miền và kho tệp riêng. Khi nâng cấp thì cập nhật code và chạy `php artisan migrate` trên từng bản.
+- Không đưa tên công ty, logo, màu chính vào code: đọc từ `company_settings` hoặc `.env`, để cài cho công ty khác không phải sửa code.
+- Lý do: đơn giản hơn nhiều, không có rủi ro lộ dữ liệu giữa công ty, dữ liệu mỗi công ty tách hẳn. Đánh đổi: mỗi bản cài phải cập nhật riêng.
+
+### KT-05, KT-06 Đăng nhập và phân quyền
+
+- Laravel Fortify lo đăng nhập, quên mật khẩu, xác minh 2 bước; giao diện tự làm theo bản thiết kế. Giới hạn 5 lần sai bằng rate limiter có sẵn.
+- Quyền đọc từ các bảng `roles`, `permissions`, `role_permissions`, `project_members` (đã thiết kế). Mỗi loại dữ liệu có một Policy (ví dụ `TaskPolicy`, `TimeEntryPolicy`). **Kiểm tra quyền ở máy chủ**, ẩn nút trên giao diện chỉ để gọn mắt.
+- Không dùng gói phân quyền bên ngoài vì quy tắc có hai tầng (vai trò trong công ty + quyền theo dự án/quá trình; trưởng nhóm của một quá trình có quyền quản trị riêng quá trình đó, lưu ở `processes.lead_id`), tự viết rõ ràng hơn.
+
+### KT-07 Lưu tệp
+
+- Tệp lưu qua Laravel Storage với tên ngẫu nhiên, không lưu ở thư mục công khai; tải xuống qua đường dẫn có kiểm tra quyền.
+- Giới hạn 50MB (cấu hình cả PHP `upload_max_filesize`, `post_max_size` và Nginx `client_max_body_size`).
+- Chặn tệp mã và tệp chạy theo cả đuôi tên lẫn nội dung thật của tệp.
+- Đổi từ máy mình sang kho S3 tương thích chỉ là đổi cấu hình, không sửa code.
+
+### KT-08 Việc chạy nền
+
+Gửi email, thông báo và tính lại chi phí khi đổi ngày lễ/đơn giá chạy trong hàng đợi dùng bảng database (không cần cài thêm Redis). Lịch chạy hằng ngày: nhắc việc sắp đến hạn, xóa hẳn dữ liệu đã xóa mềm quá 90 ngày, dọn thư mời hết hạn.
+
+### KT-09 Tiền và cách tính chi phí
+
+- Tiền lưu `BIGINT` (số nguyên), không dùng số thực để tránh sai số. Làm tròn đến đơn vị tiền khi tính từng dòng giờ.
+- Cả hệ thống một loại tiền, lưu ở `company_settings.currency`: chỉ hỗ trợ `VND` và `JPY` (đều không có số lẻ, nên số nguyên là đủ). Không quy đổi tỷ giá; vì vậy chỉ đổi được loại tiền khi chưa có dữ liệu tiền (kiểm tra ở máy chủ). Định dạng hiển thị đặt ở một chỗ (ví dụ lớp `Money`), không viết cứng ký hiệu `₫`.
+- Toàn bộ quy tắc tính giờ thường / làm thêm / hệ số nằm trong **một lớp duy nhất** (ví dụ `TimeCostCalculator`), có bộ kiểm thử đầy đủ các trường hợp: nhiều dòng một ngày, nhiều dự án, cuối tuần, ngày lễ, ngày nghỉ bù, đổi đơn giá giữa kỳ.
+- Dòng đã duyệt lưu lại đơn giá, hệ số, số tiền tại thời điểm duyệt và không tính lại nữa.
+
+### KT-10 Ngày giờ
+
+Thời điểm (tạo, sửa) lưu UTC, hiển thị `Asia/Ho_Chi_Minh`. Ngày làm, hạn chót, ngày lễ là ngày theo lịch công ty, lưu `DATE` không có giờ để không bị lệch ngày.
+
+### KT-11 Đa ngôn ngữ
+
+Mọi chữ trên giao diện viết qua hàm dịch của Laravel (`__()`), không viết cứng trong trang. Bản đầu điền đủ `vi`; `ja`, `en` để sau. Nội dung do người dùng nhập (tên việc, mô tả) dùng bảng `content_translations` khi cần.
+
+### KT-12 Đến KT-14
+
+- Xóa mềm bằng `SoftDeletes` của Laravel; lệnh dọn dẹp chạy hằng ngày.
+- Kiểm thử bằng Pest; mỗi giai đoạn chỉ coi là xong khi toàn bộ kiểm thử chạy qua.
+- Mã nguồn trên GitHub riêng tư, mỗi giai đoạn một nhánh, gộp vào nhánh chính khi xong. Không đưa mật khẩu, khóa bí mật (tệp `.env`) lên GitHub.
+
+## 3. Việc cần chốt thêm
+
+Những điểm dưới đây chưa cần ngay khi bắt đầu code, nhưng phải chốt trước giai đoạn được ghi.
+
+| Việc | Các lựa chọn | Gợi ý | Chốt trước |
+| --- | --- | --- | --- |
+| Giao diện (KT-03) | Livewire · Inertia + Vue | Livewire, vì ít code và một ngôn ngữ | Giai đoạn 0 |
+| Máy chủ chạy thật (KT-15) | VPS tự quản lý · dịch vụ quản lý máy chủ cho Laravel · hosting chia sẻ | VPS + công cụ cài đặt tự động, vì cần hàng đợi và lịch chạy mà hosting chia sẻ thường không hỗ trợ tốt | Giai đoạn 6 |
+| Dịch vụ gửi email | SMTP của công ty · dịch vụ gửi thư chuyên dụng | Dịch vụ chuyên dụng để thư không vào hộp thư rác | Giai đoạn 1 |
+| Kho lưu tệp chạy thật | Ổ đĩa máy chủ · kho S3 tương thích | Kho S3 tương thích nếu tệp nhiều | Giai đoạn 6 |
+| Sao lưu | Hằng ngày, giữ bao lâu, lưu ở đâu | Sao lưu cơ sở dữ liệu và tệp hằng ngày, giữ 30 ngày, ở nơi khác máy chủ | Giai đoạn 6 |
+| Tên miền và tên sản phẩm | "Gọn Việc" hiện là tên tạm | — | Giai đoạn 6 |
+| Thư viện biểu đồ Gantt | Vài thư viện mã nguồn mở | Claude Code đề xuất và so sánh khi đến giai đoạn 2 | Giai đoạn 2 |
