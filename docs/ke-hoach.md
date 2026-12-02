@@ -51,7 +51,7 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 
 ### Giai đoạn 2 – Dự án, quá trình, phân công
 
-- Bảng: `projects`, `project_members`, `processes`, `requirements`, `process_changes`, `tasks`, `holidays` (chỉ phần dữ liệu, cần cho tính trọng số).
+- Bảng: `projects`, `project_members`, `processes`, `requirements`, `tasks`, `holidays` (chỉ phần dữ liệu, cần cho tính trọng số).
 - F-PRJ-00 Tạo dự án (kèm Thiết lập dự án); chọn và đổi trưởng nhóm cho từng quá trình (trong F-PRJ-03); F-PRJ-02 Lịch sử dự án; F-PRJ-03 Mở quá trình mới; F-TSK-01 Bảng phân công việc (Gantt, bảng cột, thêm/sửa/xóa việc, trọng số).
 
 **Xong khi:** đi được trọn luồng "tạo dự án → mở quá trình → giao việc → thấy trên Gantt"; trọng số tính đúng khi khoảng ngày có cuối tuần và ngày lễ.
@@ -76,7 +76,7 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 - Bảng: `acceptances`, `notifications`.
 - F-PRJ-01 Tổng quan (tóm tắt, biểu đồ, đèn tình trạng, rủi ro); F-PRJ-04 Đóng quá trình và nghiệm thu; F-NTF-01 thông báo trong ứng dụng và email; lịch chạy hằng ngày (nhắc hạn, xóa hẳn sau 90 ngày).
 
-**Xong khi:** không đóng được quá trình khi còn thiếu điều kiện; số liệu Tổng quan khớp với Bảng phân công và trang Chi phí; email thông báo đến đúng người.
+**Xong khi:** đóng được quá trình khi không có biên bản và còn việc chưa xong, nhưng không đóng được khi còn giờ chờ duyệt; Quản lý mở lại được quá trình đã đóng (có lý do, có nhật ký); số liệu Tổng quan khớp với Bảng phân công và trang Chi phí; email thông báo đến đúng người.
 
 ### Giai đoạn 6 – Kiểm thử tổng thể và đưa lên máy chủ
 

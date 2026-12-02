@@ -74,7 +74,7 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 
 - Tóm tắt gọn: số dự án đang chạy, số việc trễ hạn, ngân sách đã dùng so với tổng ngân sách.
 - Biểu đồ dưới phần tóm tắt; danh sách dự án với tiến độ %, quá trình hiện tại, hạn chót, ngân sách và **đèn tình trạng** xanh / vàng / đỏ.
-- Đèn tình trạng mặc định: đỏ khi có việc ưu tiên "Ngay lập tức" trễ hạn hoặc tỷ lệ ngân sách đã dùng vượt tiến độ từ 20 điểm; vàng khi lệch 10–20 điểm hoặc có việc trễ; còn lại xanh. Ngưỡng nằm trong cài đặt công ty.
+- Đèn tình trạng: **đỏ** khi dự án trễ hơn 5 ngày, hoặc % ngân sách đã dùng cao hơn % tiến độ từ 20 điểm trở lên; **vàng** khi trễ 1–5 ngày, hoặc có việc ưu tiên "Ngay lập tức" hay "Cao" đang quá hạn; còn lại **xanh**. Số ngày trễ = ngày dự kiến xong − hạn ra mắt của dự án (chưa nhập ngày dự kiến thì coi là 0). Ngưỡng cố định trong tệp cấu hình (`config/gonviec.php`), không có màn hình chỉnh; muốn đổi thì sửa tệp cấu hình.
 - Khối "Rủi ro cần chú ý" liệt kê việc trễ, việc chờ kiểm tra đã qua hạn chót, câu hỏi chờ lâu, người báo vướng mắc. Bấm dự án hoặc rủi ro thì mở Lịch sử dự án đó.
 - Dự án đã hoàn thành hiện ở nhóm riêng "Đã hoàn thành".
 - `pm` và `member` chỉ thấy dự án mình tham gia; `guest` không vào được Tổng quan.
@@ -93,7 +93,7 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 **Chỉ Quản lý** mở được quá trình mới. Biểu mẫu nhiều phần:
 
 1. **Thông tin chung:** mã phiên bản (gợi ý tự tăng), tên, loại giai đoạn, mức thay đổi, nguồn yêu cầu. Ba ô sau là danh sách chọn có mục "Khác" cho phép gõ tự do.
-2. **Yêu cầu:** danh sách yêu cầu thêm / sửa / bỏ so với quá trình trước; đây là nguồn của thẻ "Kết quả thay đổi".
+2. **Yêu cầu:** danh sách yêu cầu (Y1, Y2…), mỗi dòng gồm loại (thêm / sửa / bỏ so với quá trình trước), nội dung và ghi chú giải thích. Đây là **nguồn duy nhất** của thẻ "Kết quả thay đổi" ở Lịch sử dự án. Trưởng nhóm của quá trình hoặc Quản lý thêm, sửa, xóa yêu cầu được khi quá trình chưa đóng; đóng rồi thì khóa. Form Đóng quá trình không có phần chốt kết quả riêng.
 3. **Thời gian và trưởng nhóm:** ngày bắt đầu, ngày kết thúc dự kiến, ngân sách; **chọn đúng một trưởng nhóm** (bắt buộc) bằng danh sách thả xuống, chỉ gồm người có vai trò Trưởng nhóm hoặc Quản lý đang hoạt động, mặc định chọn sẵn trưởng nhóm của quá trình liền trước nếu người đó còn hợp lệ. Nếu người được chọn chưa là thành viên dự án thì hệ thống tự thêm với quyền "Nhân viên".
 4. **Công việc:** tạo và giao việc ngay trong biểu mẫu (tên, người làm, hạn chót, ưu tiên); có thể chuyển việc chưa xong từ quá trình trước.
 
@@ -106,10 +106,13 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 ### F-PRJ-04 Đóng quá trình và nghiệm thu
 
 - **Ai đóng:** trưởng nhóm của quá trình đó hoặc Quản lý.
-- Biểu mẫu gồm: kết quả nghiệm thu (đạt / đạt có điều kiện / không đạt), người ký duyệt (người trong công ty hoặc tên người bên ngoài), biên bản đính kèm, ghi chú.
-- Việc chưa xong (mọi trạng thái trừ Hoàn thành và Hủy): chọn chuyển sang quá trình sau hoặc bỏ (ghi lý do, việc thành Hủy). Câu hỏi còn mở: chuyển theo.
-- **Chỉ đóng được khi:** có biên bản nghiệm thu, mọi việc chưa xong đã chuyển hoặc bỏ, mọi câu hỏi mở đã chuyển, mọi giờ làm đã duyệt. Thiếu điều kiện nào thì nút đóng báo rõ điều kiện đó.
-- Quá trình đã đóng chỉ xem, không tải tài liệu hay sửa việc được nữa.
+- Biểu mẫu nghiệm thu gồm: kết quả (đạt / đạt có điều kiện / không đạt), người ký duyệt (người trong công ty hoặc tên người bên ngoài), biên bản đính kèm, ghi chú. **Mọi ô đều không bắt buộc**; bỏ trống hết vẫn đóng được.
+- **Việc chưa xong và câu hỏi còn mở chỉ là ghi chú:** biểu mẫu hiện danh sách việc chưa xong (mọi trạng thái trừ Hoàn thành và Hủy) và câu hỏi chưa trả lời để người đóng biết; không phải chuyển, không phải bỏ, không chặn việc đóng. Chúng giữ nguyên trạng thái trong quá trình đã đóng. Muốn làm tiếp thì Quản lý mở lại quá trình, hoặc chuyển việc sang quá trình mới khi mở quá trình mới (F-PRJ-03, không bắt buộc).
+- **Điều kiện duy nhất để đóng:** mọi giờ làm của quá trình đã được duyệt (hoặc đã trả lại). Còn giờ chờ duyệt thì nút đóng báo rõ còn bao nhiêu dòng.
+- Quá trình đã đóng chỉ xem, không tải tài liệu hay sửa việc được nữa. **Ngoại lệ duy nhất:** vẫn trả lời thêm được câu hỏi của quá trình (người có quyền trả lời như khi quá trình đang làm), để lưu lại nội dung cần thiết mà không phải mở lại quá trình. Không đặt câu hỏi mới được khi quá trình đã đóng.
+- **Mở lại quá trình** (chỉ Quản lý, bất cứ lúc nào, **bắt buộc ghi lý do**): quá trình về trạng thái Đang làm, hết khóa, sửa và làm tiếp như trước; trưởng nhóm của quá trình nhận thông báo; ghi nhật ký `process.reopen` kèm lý do. Thông tin nghiệm thu cũ vẫn giữ; khi đóng lại thì biểu mẫu hiện sẵn thông tin cũ để sửa. Giờ đã duyệt vẫn không sửa được.
+
+**Tiêu chí chấp nhận:** đóng được quá trình khi không có biên bản, không điền kết quả nghiệm thu, còn việc chưa xong và câu hỏi chưa trả lời; không đóng được khi còn giờ chờ duyệt; Nhân viên và trưởng nhóm của quá trình khác không đóng được (kể cả gửi thẳng không qua giao diện); chỉ Quản lý mở lại được, thiếu lý do thì không mở lại được; quá trình đã đóng vẫn thêm được câu trả lời nhưng không thêm được câu hỏi, việc, tài liệu; sau khi mở lại, trưởng nhóm giao việc và cập nhật được như trước; mỗi lần đóng, mở lại có một dòng nhật ký.
 
 ### F-DOC-01 Tài liệu theo quá trình
 
@@ -128,7 +131,7 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 - **Trạng thái công việc** (thống nhất cho mọi màn hình): **Chưa làm · Đang làm · Đã làm, chờ kiểm tra · Lỗi, sửa lại · Hoàn thành · Hủy**. Cách chuyển:
   - Người được giao cập nhật % ở Việc của tôi: 0% là Chưa làm, 1–99% là Đang làm. Lên 100% và bấm "Báo hoàn thành" → **Đã làm, chờ kiểm tra**; trưởng nhóm nhận thông báo.
   - Trưởng nhóm của quá trình (hoặc Quản lý) với việc đang chờ kiểm tra: **"Xác nhận hoàn thành"** → Hoàn thành; hoặc **"Trả lại"** (bắt buộc ghi lý do) → **Lỗi, sửa lại**, người làm nhận thông báo. Khi trả lại, % giữ nguyên; người làm tự hạ % ở Việc của tôi (giảm % bắt buộc ghi chú). Việc ở "Lỗi, sửa lại" giữ trạng thái này cho đến khi người làm báo hoàn thành lại.
-  - **Hủy** (trưởng nhóm hoặc Quản lý, bắt buộc lý do): việc ở mọi trạng thái trừ Hoàn thành. Việc hủy không tính vào tiến độ quá trình. Khi đóng quá trình, việc chọn "bỏ" cũng thành Hủy.
+  - **Hủy** (trưởng nhóm hoặc Quản lý, bắt buộc lý do): việc ở mọi trạng thái trừ Hoàn thành. Việc hủy không tính vào tiến độ quá trình.
   - **Mở lại** (trưởng nhóm hoặc Quản lý, bắt buộc lý do, chỉ khi quá trình chưa đóng): việc Hoàn thành → Lỗi, sửa lại; việc Hủy → về trạng thái theo % hiện tại (0% Chưa làm, 1–99% Đang làm, 100% Đã làm, chờ kiểm tra).
   - **Trễ hạn** = qua hạn chót và đang Chưa làm, Đang làm hoặc Lỗi, sửa lại. Việc "Đã làm, chờ kiểm tra" qua hạn không tính trễ, nhưng hiện ở khối Rủi ro để nhắc trưởng nhóm kiểm tra.
   - Mọi lần chuyển trạng thái được ghi vào nhật ký cập nhật của việc.
@@ -206,5 +209,5 @@ Mỗi dòng có nút **Sửa** bên cạnh nút **Xóa**. Sửa ngay trên dòng
 
 ### F-NTF-01 Thông báo và nhật ký
 
-- Thông báo trong ứng dụng (biểu tượng chuông có số chưa đọc) và qua email cho các sự kiện: được giao việc, việc sắp đến hạn (trước 1 ngày), báo vướng mắc, báo hoàn thành, việc bị trả lại (Lỗi, sửa lại), việc bị hủy hoặc mở lại, được hỏi, câu hỏi được trả lời, giờ bị trả lại, được mời vào dự án.
+- Thông báo trong ứng dụng (biểu tượng chuông có số chưa đọc) và qua email cho các sự kiện: được giao việc, việc sắp đến hạn (trước 1 ngày), báo vướng mắc, báo hoàn thành, việc bị trả lại (Lỗi, sửa lại), việc bị hủy hoặc mở lại, quá trình được mở lại (gửi trưởng nhóm của quá trình), được hỏi, câu hỏi được trả lời, giờ bị trả lại, được mời vào dự án.
 - Nhật ký hoạt động ghi ai, làm gì, lúc nào, trên dữ liệu nào; Quản lý xem và lọc được.

@@ -8,7 +8,7 @@ tính chi phí nhân sự theo giờ làm. Mỗi bản cài đặt phục vụ *
 
 ## Tài liệu bắt buộc đọc (thư mục `docs/`)
 - `docs/dac-ta-chuc-nang.md` – Đặc tả chức năng. Mỗi chức năng có mã (F-AUTH-01, F-TSK-02…) và tiêu chí chấp nhận.
-- `docs/database.md` – Thiết kế cơ sở dữ liệu (24 bảng, quy tắc).
+- `docs/database.md` – Thiết kế cơ sở dữ liệu (22 bảng, quy tắc).
 - `docs/quyet-dinh-ky-thuat.md` – Quyết định kỹ thuật (KT-01…KT-15).
 - `docs/ke-hoach.md` – Kế hoạch theo giai đoạn 0–6 và tiêu chí "Xong khi".
 - `docs/design/` – Bản thiết kế giao diện (HTML). Làm theo bố cục, màu, chữ ở đây.

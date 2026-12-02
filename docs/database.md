@@ -6,7 +6,7 @@ Nov 23, 2026 · @Chuong
 
 ## Tổng quan
 
-Cơ sở dữ liệu gồm **23 bảng nghiệp vụ chia 8 nhóm**, chạy trên **MySQL 8** và viết bằng **Laravel**. Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cài một bản riêng (mã nguồn và cơ sở dữ liệu riêng). Đăng nhập bằng **email và mật khẩu**. Thiết kế bám theo bản thiết kế giao diện "Web quản lý công việc".
+Cơ sở dữ liệu gồm **22 bảng nghiệp vụ chia 8 nhóm**, chạy trên **MySQL 8** và viết bằng **Laravel**. Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cài một bản riêng (mã nguồn và cơ sở dữ liệu riêng). Đăng nhập bằng **email và mật khẩu**. Thiết kế bám theo bản thiết kế giao diện "Web quản lý công việc".
 
 **Nguyên tắc chung áp dụng cho mọi bảng**
 
@@ -17,15 +17,15 @@ Cơ sở dữ liệu gồm **23 bảng nghiệp vụ chia 8 nhóm**, chạy trê
 - **Giá trị cố định** (trạng thái, ưu tiên…) lưu kiểu `VARCHAR(20)` và ánh xạ sang Enum của PHP, thay cho kiểu `ENUM` của MySQL, để thêm giá trị mới không phải sửa cấu trúc bảng.
 - **Xóa mềm**: dữ liệu nghiệp vụ ghi `deleted_at` thay vì xóa hẳn (tính năng SoftDeletes của Laravel). Sau **90 ngày**, một tác vụ chạy hằng đêm xóa hẳn các dòng này và file đi kèm.
 - **Lịch sử không ghi đè**: tiến độ, câu trả lời, giờ làm việc đã duyệt và nhật ký hoạt động chỉ được *thêm dòng mới*.
-- **Khóa quá trình**: khi quá trình đã nghiệm thu (`locked_at` có giá trị), mọi dữ liệu con của nó chỉ được đọc.
+- **Khóa quá trình**: khi quá trình đã đóng (`locked_at` có giá trị), mọi dữ liệu con của nó chỉ được đọc, trừ việc thêm câu trả lời (`answers`); `admin` mở lại thì hết khóa.
 - **Phân quyền**: MySQL không có phân quyền theo dòng, nên mọi kiểm tra quyền nằm trong Laravel (Policy và Gate), dựa trên các bảng ở nhóm 1.
 - **Đa ngôn ngữ**: chữ giao diện nằm trong file ngôn ngữ của Laravel (`lang/vi`, `lang/ja`, `lang/en`), *không* nằm trong database. Database chỉ lưu ngôn ngữ người dùng chọn và bản dịch dữ liệu khi bấm "Dịch".
 - **Tiền**: kiểu `BIGINT` (số nguyên, không dùng số thực). Cả hệ thống dùng **một loại tiền** lưu ở `company_settings.currency` (`VND` hoặc `JPY`, cả hai không có số lẻ); các bảng khác không có cột tiền tệ riêng. Màn hình hiển thị theo loại tiền đó, ví dụ `1.250.000 ₫` hoặc `¥1,250,000`. Không quy đổi tỷ giá.
-- **Mật khẩu** lưu dạng băm (bcrypt) trong `users.password`, không bao giờ lưu nguyên văn. Các bảng có sẵn của Laravel (`password_reset_tokens`, `sessions`, `cache`, `jobs`, `failed_jobs`) được dùng nguyên, không tính vào 24 bảng.
+- **Mật khẩu** lưu dạng băm (bcrypt) trong `users.password`, không bao giờ lưu nguyên văn. Các bảng có sẵn của Laravel (`password_reset_tokens`, `sessions`, `cache`, `jobs`, `failed_jobs`) được dùng nguyên, không tính vào 22 bảng.
 
 ## Sơ đồ quan hệ
 
-&#91;embedded content: Sơ đồ quan hệ · 23 bảng, 8 nhóm\]
+&#91;embedded content: Sơ đồ quan hệ · 22 bảng, 8 nhóm\]
 
 **`processes`** là trung tâm: yêu cầu, công việc, giờ làm việc, tài liệu và câu hỏi đều mang `process_id`, nên khóa một quá trình là khóa toàn bộ dữ liệu của nó. Người dùng gắn với dự án qua `project_members`; `company_settings` chỉ giữ cài đặt chung, không bảng nào trỏ tới nó.
 
@@ -161,9 +161,9 @@ Một dự án gồm nhiều **quá trình** (v0.1, v1.0, v1.1…). Mọi công 
 | lead\_id | BIGINT → users | Bắt buộc. Trưởng nhóm của quá trình: duyệt giờ, giao việc, đóng quá trình này. Phải có vai trò `pm` hoặc `admin` và đang `active`; chỉ `admin` chọn và đổi |
 | start\_date | DATE |  |
 | planned\_end\_date | DATE | Phải từ `start_date` trở đi |
-| actual\_end\_date | DATE | Ghi khi đóng quá trình |
-| status | VARCHAR(20) | `draft` nháp · `doing` đang làm · `done` đã nghiệm thu |
-| locked\_at | TIMESTAMP | Có giá trị = đã khóa, chỉ được xem |
+| actual\_end\_date | DATE | Ghi khi đóng quá trình; xóa về rỗng khi mở lại |
+| status | VARCHAR(20) | `draft` nháp · `doing` đang làm · `done` đã đóng. `admin` mở lại được: `done` → `doing` |
+| locked\_at | TIMESTAMP | Có giá trị = đã khóa, chỉ được xem. Ghi khi đóng, xóa về rỗng khi mở lại |
 | previous\_process\_id | BIGINT → processes | Quá trình liền trước, để mang theo việc và câu hỏi |
 | created\_by | BIGINT → users |  |
 
@@ -241,47 +241,34 @@ Các khoảng của cùng một người trong cùng công ty **không được 
 
 ## 4. Yêu cầu, kết quả và nghiệm thu
 
-Mỗi quá trình đi theo vòng: **yêu cầu** (Y1, Y2… khai lúc mở) → **công việc** → **kết quả thay đổi** (chốt lúc đóng) → **nghiệm thu**. Phục vụ form Mở quá trình, form Đóng quá trình và tab "Kết quả thay đổi".
+Mỗi quá trình đi theo vòng: **yêu cầu** (Y1, Y2… khai lúc mở) → **công việc** → **nghiệm thu**. Danh sách yêu cầu cũng chính là nội dung tab "Kết quả thay đổi" ở Lịch sử dự án; không có bảng kết quả riêng và form Đóng quá trình không chốt kết quả.
 
-**`requirements` – Hạng mục yêu cầu**
+**`requirements` – Hạng mục yêu cầu** (nguồn của tab "Kết quả thay đổi")
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
 | id | BIGINT UNSIGNED |  |
 | process\_id | BIGINT → processes |  |
 | seq | SMALLINT UNSIGNED | Số thứ tự để hiện Y1, Y2…; duy nhất trong quá trình |
+| kind | VARCHAR(20) | `add` thêm mới · `edit` sửa · `remove` bỏ (so với quá trình trước) |
 | title | VARCHAR(255) | Ví dụ "Thêm lựa chọn giao hàng hỏa tốc" |
+| note | TEXT | Ghi chú giải thích; không bắt buộc |
 
-**`process_changes` – Kết quả thay đổi**
+Trưởng nhóm của quá trình hoặc `admin` thêm, sửa, xóa được khi quá trình chưa khóa; khóa rồi chỉ đọc (quy tắc 1).
 
-| Trường | Kiểu | Ghi chú |
-| --- | --- | --- |
-| id | BIGINT UNSIGNED |  |
-| process\_id | BIGINT → processes |  |
-| kind | VARCHAR(20) | `add` thêm mới · `edit` sửa · `remove` bỏ |
-| title | VARCHAR(255) | Ví dụ "Form đăng ký tài khoản khách hàng" |
-| detail | TEXT | Mô tả thêm |
-| source\_task\_id | BIGINT → tasks | Việc đã gợi ý dòng này; rỗng = thêm thủ công |
-| included | TINYINT(1) | 0 = không đưa vào lịch sử (việc nội bộ) |
-| sort\_order | SMALLINT UNSIGNED | Thứ tự hiển thị |
-
-Khi quá trình còn `doing`, các dòng này là bản *dự kiến*; khi đóng, chỉ dòng `included = 1` được giữ làm kết quả chính thức.
-
-**`acceptances` – Nghiệm thu** (mỗi quá trình tối đa một dòng)
+**`acceptances` – Nghiệm thu** (mỗi quá trình tối đa một dòng; tạo ở lần đóng đầu tiên, các lần đóng sau cập nhật chính dòng đó. Lịch sử đóng và mở lại nằm ở `activity_logs` với `process.close`, `process.reopen`)
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
 | id | BIGINT UNSIGNED |  |
 | process\_id | BIGINT → processes | Duy nhất |
-| result | VARCHAR(20) | `pass` đạt · `conditional` đạt có điều kiện · `fail` không đạt |
-| approver\_id | BIGINT → users | Người ký duyệt; rỗng nếu là khách hàng bên ngoài |
-| approver\_label | VARCHAR(100) | Tên người duyệt bên ngoài, ví dụ "Khách hàng" |
-| note | TEXT | Bắt buộc khi kết quả khác `pass` |
-| minutes\_document\_id | BIGINT → documents | Biên bản nghiệm thu, bắt buộc |
-| unfinished\_tasks\_action | VARCHAR(20) | `carry` chuyển sang quá trình sau · `drop` bỏ |
-| open\_questions\_action | VARCHAR(20) | `carry` chuyển sang quá trình sau |
-| closed\_by | BIGINT → users |  |
-| closed\_at | TIMESTAMP | Cùng lúc ghi `processes.locked_at` |
+| result | VARCHAR(20) | `pass` đạt · `conditional` đạt có điều kiện · `fail` không đạt; không bắt buộc |
+| approver\_id | BIGINT → users | Người ký duyệt trong công ty; không bắt buộc |
+| approver\_label | VARCHAR(100) | Tên người duyệt bên ngoài, ví dụ "Khách hàng"; không bắt buộc |
+| note | TEXT | Không bắt buộc |
+| minutes\_document\_id | BIGINT → documents | Biên bản nghiệm thu; không bắt buộc |
+| closed\_by | BIGINT → users | Người đóng lần gần nhất |
+| closed\_at | TIMESTAMP | Lần đóng gần nhất; cùng lúc ghi `processes.locked_at` |
 
 ## 5. Công việc và tiến độ
 
@@ -305,8 +292,6 @@ Trưởng nhóm của quá trình (hoặc Quản lý) tạo và giao việc ở 
 | progress\_pct | TINYINT UNSIGNED | 0–100; lấy từ lần cập nhật gần nhất |
 | status | VARCHAR(20) | `todo` Chưa làm · `doing` Đang làm · `review` Đã làm, chờ kiểm tra · `rework` Lỗi, sửa lại · `done` Hoàn thành · `cancelled` Hủy. Cách chuyển: xem "Trạng thái công việc" bên dưới |
 | needs\_help | TINYINT(1) | 1 khi người làm báo đang vướng mắc |
-| change\_kind | VARCHAR(20) | `add` · `edit` · `remove`; dùng để gợi ý kết quả thay đổi |
-| is\_internal | TINYINT(1) | Việc nội bộ, không đưa vào kết quả thay đổi |
 | carried\_from\_task\_id | BIGINT → tasks | Việc chuyển sang từ quá trình trước |
 | completed\_at | TIMESTAMP | Ghi khi trưởng nhóm xác nhận Hoàn thành; xóa về rỗng khi mở lại |
 | created\_by | BIGINT → users |  |
@@ -323,7 +308,7 @@ Trưởng nhóm của quá trình (hoặc Quản lý) tạo và giao việc ở 
 | `review` | `done` | Trưởng nhóm của quá trình, Quản lý | "Xác nhận hoàn thành"; ghi `completed_at` |
 | `review` | `rework` | Trưởng nhóm của quá trình, Quản lý | "Trả lại", **bắt buộc lý do**; người làm nhận thông báo. % giữ nguyên, người làm tự hạ % ở Việc của tôi |
 | `rework` | `rework` | Người được giao | Cập nhật % (0–100) vẫn giữ `rework` cho đến khi báo hoàn thành lại |
-| mọi trạng thái trừ `done` | `cancelled` | Trưởng nhóm của quá trình, Quản lý | "Hủy", **bắt buộc lý do**; hoặc chọn "bỏ" khi đóng quá trình |
+| mọi trạng thái trừ `done` | `cancelled` | Trưởng nhóm của quá trình, Quản lý | "Hủy", **bắt buộc lý do** |
 | `done` | `rework` | Trưởng nhóm của quá trình, Quản lý | "Mở lại", **bắt buộc lý do**; xóa `completed_at` |
 | `cancelled` | theo % hiện tại | Trưởng nhóm của quá trình, Quản lý | "Mở lại", **bắt buộc lý do**: 0% → `todo`, 1–99% → `doing`, 100% → `review` |
 
@@ -465,8 +450,8 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 
 **Quy tắc bắt buộc**
 
-1. **Quá trình đã khóa chỉ được đọc.** Khi `processes.locked_at` có giá trị, mọi thao tác thêm, sửa, xóa trên `tasks`, `documents`, `requirements`, `process_changes`, `time_entries` của nó bị từ chối.
-2. **Đóng quá trình** chạy trong một giao dịch và chỉ thành công khi: có biên bản nghiệm thu, mọi việc chưa xong đã chuyển hoặc bỏ, mọi câu hỏi mở đã chuyển, mọi giờ làm việc đã được duyệt, và người đóng là trưởng nhóm của quá trình (`processes.lead_id`) hoặc `admin`.
+1. **Quá trình đã khóa chỉ được đọc.** Khi `processes.locked_at` có giá trị, mọi thao tác thêm, sửa, xóa trên `tasks`, `documents`, `requirements`, `questions`, `time_entries` của nó bị từ chối. **Ngoại lệ:** vẫn thêm được dòng `answers` cho câu hỏi của quá trình đó, và `questions.status` được cập nhật theo câu trả lời.
+2. **Đóng quá trình** chạy trong một giao dịch và chỉ thành công khi: không còn dòng `time_entries` chờ duyệt của quá trình, và người đóng là trưởng nhóm của quá trình (`processes.lead_id`) hoặc `admin`. Biên bản, kết quả nghiệm thu, việc chưa xong, câu hỏi chưa trả lời **không** chặn việc đóng; việc và câu hỏi giữ nguyên trạng thái. **Mở lại** chỉ `admin`, bắt buộc lý do: `status` về `doing`, xóa `locked_at` và `actual_end_date`, ghi `activity_logs` `process.reopen`; `time_entries` đã duyệt vẫn không sửa được (quy tắc 8).
 3. **Người được giao việc** phải có dòng trong `project_members` của dự án đó, với quyền `member`.
 4. **Chỉ người được giao** mới cập nhật tiến độ và nhập giờ cho việc đó.
 5. **Ai duyệt giờ**: người duyệt (hoặc trả lại) một dòng giờ phải là **Quản lý** (vai trò `admin`, duyệt được giờ của mọi quá trình) hoặc **trưởng nhóm của quá trình chứa dòng giờ đó** (`processes.lead_id` với `processes.id = time_entries.process_id`). Trưởng nhóm của quá trình khác, kể cả cùng dự án, không duyệt được. Người duyệt **được tự duyệt giờ của chính mình**; mỗi lần tự duyệt ghi một dòng `activity_logs` với `action = time.self_approve` để Quản lý xem lại. Quyền duyệt xét theo `lead_id` **hiện tại**, nên khi đổi trưởng nhóm thì giờ đang chờ duyệt tự chuyển cho người mới.
@@ -490,12 +475,14 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 | Số ngày trễ | `forecast_date` − `target_date` | Tổng quan |
 | Đèn tín hiệu | Theo bảng ngưỡng bên dưới | Tổng quan |
 
-**Ngưỡng đèn tín hiệu** (đề xuất, bạn chỉnh được)
+**Ngưỡng đèn tín hiệu** (đã chốt; cố định trong tệp cấu hình `config/gonviec.php`, không lưu trong database, không có màn hình chỉnh)
 
 | Đèn | Điều kiện |
 | --- | --- |
 | Đỏ – Có rủi ro | Trễ hơn 5 ngày, hoặc % ngân sách đã dùng cao hơn % tiến độ từ 20 điểm trở lên |
 | Vàng – Cần chú ý | Trễ 1–5 ngày, hoặc có việc ưu tiên `urgent`/`high` đang quá hạn |
+
+"Trễ" là Số ngày trễ ở bảng trên; `forecast_date` rỗng thì coi là 0.
 | Xanh – Đúng tiến độ | Các trường hợp còn lại |
 
 **Chỉ mục cần tạo** để màn hình mở nhanh: `tasks(assignee_id, status)` cho Việc của tôi · `tasks(process_id)` · `tasks(due_date)` · `processes(lead_id)` · `time_entries(project_id, work_date)` · `time_entries(user_id, work_date)` · `employee_rates(user_id, effective_from)` · `holidays(holiday_date)` · `project_members(user_id)` · `questions(asked_to, status)` · `documents(process_id)` · `activity_logs(project_id, created_at)` · `notifications(user_id, read_at)`.
@@ -515,6 +502,7 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 | Ngày lễ | Có trang thiết lập ngày lễ riêng cho từng công ty |
 | Giới hạn file | Tối đa 50 MB; mọi loại file trừ file chứa mã chạy được |
 | Dữ liệu xóa mềm | Giữ 90 ngày rồi xóa hẳn |
-| Ngưỡng đèn tín hiệu | Dùng tạm theo đề xuất ở mục trên |
+| Ngưỡng đèn tín hiệu | Theo bảng ở mục trên, cố định trong tệp cấu hình |
+| Kết quả thay đổi | Lấy từ danh sách yêu cầu (`requirements`) khai lúc mở quá trình; không có bảng kết quả riêng |
 
 Đã chốt thêm: ngày lễ rơi vào cuối tuần thì đặt ngày nghỉ bù (đi làm ngày lễ × 3, đi làm ngày nghỉ bù × 2); người duyệt (Trưởng nhóm hoặc Quản lý) tự duyệt được giờ của chính mình, có ghi nhật ký.
