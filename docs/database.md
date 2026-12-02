@@ -2,11 +2,11 @@
 
 Nov 23, 2026 · @Chuong
 
-**Tên vai trò hiển thị:** `admin` = **Quản lý** · `pm` = **Trưởng nhóm** · `member` = **Nhân viên** · `guest` = **Khách**. Trong tài liệu này, "Lãnh đạo công ty" nghĩa là Quản lý; "trưởng nhóm của quá trình" là người ở `processes.lead_id`. Dự án **không có** trưởng nhóm cố định; mỗi quá trình (giai đoạn) có một trưởng nhóm riêng.
+**Tên vai trò hiển thị:** `admin` = **Quản lý** · `pm` = **Trưởng nhóm** · `member` = **Nhân viên** · `guest` = **Khách**. "Trưởng nhóm của quá trình" là người ở `processes.lead_id`. Dự án **không có** trưởng nhóm cố định; mỗi quá trình (giai đoạn) có một trưởng nhóm riêng.
 
 ## Tổng quan
 
-Cơ sở dữ liệu gồm **22 bảng nghiệp vụ chia 8 nhóm**, chạy trên **MySQL 8** và viết bằng **Laravel**. Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cài một bản riêng (mã nguồn và cơ sở dữ liệu riêng). Đăng nhập bằng **email và mật khẩu**. Thiết kế bám theo bản thiết kế giao diện "Web quản lý công việc".
+Cơ sở dữ liệu gồm **22 bảng nghiệp vụ chia 8 nhóm**, chạy trên **MySQL 8 hoặc MariaDB 10.6 trở lên** và viết bằng **Laravel**. Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cài một bản riêng (mã nguồn và cơ sở dữ liệu riêng). Đăng nhập bằng **email và mật khẩu**. Thiết kế bám theo bản thiết kế giao diện "Web quản lý công việc".
 
 **Nguyên tắc chung áp dụng cho mọi bảng**
 
@@ -18,7 +18,7 @@ Cơ sở dữ liệu gồm **22 bảng nghiệp vụ chia 8 nhóm**, chạy trê
 - **Xóa mềm**: dữ liệu nghiệp vụ ghi `deleted_at` thay vì xóa hẳn (tính năng SoftDeletes của Laravel). Sau **90 ngày**, một tác vụ chạy hằng đêm xóa hẳn các dòng này và file đi kèm.
 - **Lịch sử không ghi đè**: tiến độ, câu trả lời, giờ làm việc đã duyệt và nhật ký hoạt động chỉ được *thêm dòng mới*.
 - **Khóa quá trình**: khi quá trình đã đóng (`locked_at` có giá trị), mọi dữ liệu con của nó chỉ được đọc, trừ việc thêm câu trả lời (`answers`); `admin` mở lại thì hết khóa.
-- **Phân quyền**: MySQL không có phân quyền theo dòng, nên mọi kiểm tra quyền nằm trong Laravel (Policy và Gate), dựa trên các bảng ở nhóm 1.
+- **Phân quyền**: MySQL và MariaDB không có phân quyền theo dòng, nên mọi kiểm tra quyền nằm trong Laravel (Policy và Gate), dựa trên các bảng ở nhóm 1.
 - **Đa ngôn ngữ**: chữ giao diện nằm trong file ngôn ngữ của Laravel (`lang/vi`, `lang/ja`, `lang/en`), *không* nằm trong database. Database chỉ lưu ngôn ngữ người dùng chọn và bản dịch dữ liệu khi bấm "Dịch".
 - **Tiền**: kiểu `BIGINT` (số nguyên, không dùng số thực). Cả hệ thống dùng **một loại tiền** lưu ở `company_settings.currency` (`VND` hoặc `JPY`, cả hai không có số lẻ); các bảng khác không có cột tiền tệ riêng. Màn hình hiển thị theo loại tiền đó, ví dụ `1.250.000 ₫` hoặc `¥1,250,000`. Không quy đổi tỷ giá.
 - **Mật khẩu** lưu dạng băm (bcrypt) trong `users.password`, không bao giờ lưu nguyên văn. Các bảng có sẵn của Laravel (`password_reset_tokens`, `sessions`, `cache`, `jobs`, `failed_jobs`) được dùng nguyên, không tính vào 22 bảng.
@@ -33,7 +33,7 @@ Cơ sở dữ liệu gồm **22 bảng nghiệp vụ chia 8 nhóm**, chạy trê
 
 Mỗi người có **một tài khoản** (một email, một mật khẩu) và **một vai trò** trong công ty. Quyền trong từng dự án do bảng `project_members` quyết định.
 
-**`company_settings` – Cài đặt công ty** (chỉ một dòng, tạo sẵn khi cài đặt; Lãnh đạo công ty sửa được)
+**`company_settings` – Cài đặt công ty** (chỉ một dòng, tạo sẵn khi cài đặt; Quản lý sửa được)
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
@@ -57,11 +57,11 @@ Mỗi người có **một tài khoản** (một email, một mật khẩu) và 
 | remember\_token | VARCHAR(100) | "Ghi nhớ đăng nhập" |
 | email\_verified\_at | TIMESTAMP | Ghi khi kích hoạt qua thư mời |
 | two\_factor\_secret | TEXT | Mã hóa; dùng cho xác minh 2 bước |
-| two\_factor\_confirmed\_at | TIMESTAMP | Rỗng = chưa bật 2 bước |
+| two\_factor\_confirmed\_at | TIMESTAMP | Rỗng = chưa bật 2 bước; với `admin` thì hiện thanh nhắc bật |
 | full\_name | VARCHAR(100) | Bắt buộc |
 | avatar\_path | VARCHAR(255) |  |
 | locale | VARCHAR(5) | `vi` · `ja` · `en`; theo người, không theo công ty |
-| role\_id | BIGINT → roles | Vai trò trong công ty: admin (Lãnh đạo công ty) · pm · member · guest |
+| role\_id | BIGINT → roles | Vai trò trong công ty: `admin` Quản lý · `pm` Trưởng nhóm · `member` Nhân viên · `guest` Khách |
 | job\_title | VARCHAR(100) | Chức danh, ví dụ "Kế toán" |
 | status | VARCHAR(20) | pending chờ kích hoạt · active · locked |
 | locked\_reason | VARCHAR(255) |  |
@@ -74,7 +74,7 @@ Số lần đăng nhập sai (tối đa 5 lần, khóa 15 phút) do bộ giới 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
 | id | BIGINT UNSIGNED |  |
-| code | VARCHAR(20) | `admin` Lãnh đạo công ty (toàn quyền) · `pm` · `member` · `guest`; duy nhất |
+| code | VARCHAR(20) | `admin` Quản lý (toàn quyền) · `pm` Trưởng nhóm · `member` Nhân viên · `guest` Khách; duy nhất |
 | name\_key | VARCHAR(60) | Mã chữ để dịch, ví dụ `role.pm` |
 | is\_system | TINYINT(1) | Vai trò có sẵn, không xóa được |
 
@@ -119,7 +119,7 @@ Không có dòng = "Không tham gia". Quyền của vai trò `pm` và `member` c
 | expires\_at | TIMESTAMP | 7 ngày sau khi mời |
 | accepted\_at | TIMESTAMP | Rỗng = chưa kích hoạt |
 
-Không mời được email đã có tài khoản; nếu tài khoản đang bị khóa thì Lãnh đạo công ty mở khóa thay vì mời lại.
+Không mời được email đã có tài khoản; nếu tài khoản đang bị khóa thì Quản lý mở khóa thay vì mời lại.
 
 ## 2. Dự án và quá trình
 
@@ -134,7 +134,7 @@ Một dự án gồm nhiều **quá trình** (v0.1, v1.0, v1.1…). Mọi công 
 | code | VARCHAR(10) | Mã viết tắt, duy nhất, chữ in hoa không dấu, ví dụ WEB |
 | description | TEXT | Mô tả ngắn |
 | client\_name | VARCHAR(150) | Khách hàng / bộ phận yêu cầu |
-| created\_by | BIGINT → users | Lãnh đạo công ty đã tạo dự án |
+| created\_by | BIGINT → users | Quản lý đã tạo dự án |
 | color | CHAR(7) | Màu nhận diện trên menu, ví dụ `#3B82F6` |
 | status | VARCHAR(20) | `active` đang làm · `done` đã hoàn thành · `archived` |
 | start\_date | DATE |  |
@@ -171,7 +171,7 @@ Một dự án gồm nhiều **quá trình** (v0.1, v1.0, v1.1…). Mọi công 
 
 "Ngân sách đã dùng" chỉ gồm **chi phí nhân sự** = tổng (giờ làm × đơn giá theo giờ × hệ số làm thêm), không có chi phí khác. Giờ làm phải được **trưởng nhóm của quá trình hoặc Quản lý duyệt** mới được tính. Phục vụ trang **Quản lý chi phí**, trang **Thiết lập ngày lễ** (cả hai sẽ thiết kế) và ô "Ngân sách đã dùng" ở Tổng quan.
 
-**Hệ số đơn giá** (lưu trong `company_settings`, Lãnh đạo công ty chỉnh được)
+**Hệ số đơn giá** (lưu trong `company_settings`, Quản lý chỉnh được)
 
 | Loại ngày | Giờ được tính | Hệ số |
 | --- | --- | --- |
@@ -190,7 +190,7 @@ Một dự án gồm nhiều **quá trình** (v0.1, v1.0, v1.1…). Mọi công 
 | holiday\_date | DATE | Duy nhất |
 | name | VARCHAR(100) | Ví dụ "Giỗ Tổ Hùng Vương" |
 | repeats\_yearly | TINYINT(1) | 1 = lặp lại cùng ngày dương lịch mỗi năm (ví dụ 1/1, 30/4, 1/5, 2/9) |
-| kind | ENUM('holiday','compensatory') | holiday = ngày lễ (đi làm × 3) · compensatory = ngày nghỉ bù (đi làm × 2 như Thứ Bảy, Chủ nhật). Mặc định holiday |
+| kind | VARCHAR(20) | holiday = ngày lễ (đi làm × 3) · compensatory = ngày nghỉ bù (đi làm × 2 như Thứ Bảy, Chủ nhật). Mặc định holiday |
 | compensates\_holiday\_id | BIGINT → holidays, NULL | Chỉ dùng khi kind = compensatory: ngày lễ rơi vào cuối tuần được bù. Duy nhất (một ngày lễ chỉ có một ngày nghỉ bù). Xóa ngày lễ thì xóa luôn ngày nghỉ bù (ON DELETE CASCADE) |
 | created\_by | BIGINT → users |  |
 
@@ -198,7 +198,7 @@ Ngày lễ theo âm lịch (Tết, Giỗ Tổ) đổi ngày mỗi năm nên nh�
 
 **Ngày nghỉ bù**: ngày lễ rơi vào Thứ Bảy, Chủ nhật thì công ty đặt một ngày nghỉ bù (một dòng `kind = compensatory`, trỏ về ngày lễ qua `compensates_holiday_id`). Quy tắc khi lưu: ngày nghỉ bù phải là Thứ Hai đến Thứ Sáu, không trùng ngày lễ khác, và không lặp lại hằng năm (`repeats_yearly = 0`). Màn hình gợi ý ngày làm việc đầu tiên sau ngày lễ. Ngày nghỉ bù không tính vào số ngày làm việc; đi làm ngày đó tính hệ số Thứ Bảy, Chủ nhật (× 2). Khi sao chép ngày lễ lặp lại sang năm sau, ngày nghỉ bù không được chép mà hệ thống nhắc đặt lại.
 
-**`employee_rates` – Đơn giá theo giờ của nhân viên** (theo từng công ty)
+**`employee_rates` – Đơn giá theo giờ của nhân viên**
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
@@ -452,7 +452,7 @@ Duy nhất theo (`entity_type`, `entity_id`, `field`, `locale`). Bản gốc v�
 
 ## Quy tắc toàn vẹn và chỉ số tự động
 
-Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằm ở hai lớp: **ràng buộc trong MySQL** (khóa ngoại, duy nhất) và **Laravel** (Global Scope, Policy, kiểm tra dữ liệu nhập, giao dịch).
+Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dưới đây nằm ở hai lớp: **ràng buộc trong cơ sở dữ liệu** (khóa ngoại, duy nhất) và **Laravel** (Policy, Gate, kiểm tra dữ liệu nhập, giao dịch).
 
 **Quy tắc bắt buộc**
 
@@ -463,8 +463,8 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 5. **Ai duyệt giờ**: người duyệt (hoặc trả lại) một dòng giờ phải là **Quản lý** (vai trò `admin`, duyệt được giờ của mọi quá trình) hoặc **trưởng nhóm của quá trình chứa dòng giờ đó** (`processes.lead_id` với `processes.id = time_entries.process_id`). Trưởng nhóm của quá trình khác, kể cả cùng dự án, không duyệt được. Người duyệt **được tự duyệt giờ của chính mình**; mỗi lần tự duyệt ghi một dòng `activity_logs` với `action = time.self_approve` để Quản lý xem lại. Quyền duyệt xét theo `lead_id` **hiện tại**, nên khi đổi trưởng nhóm thì giờ đang chờ duyệt tự chuyển cho người mới.
 6. **Đơn giá không chồng nhau.** Mỗi người, mỗi ngày chỉ có đúng một đơn giá đang áp dụng. Nhập giờ vào ngày không có đơn giá bị từ chối và báo cho Quản lý (`admin`).
 7. **Không tự hạ quyền mình**: người dùng không đổi được vai trò của chính mình, và công ty luôn còn ít nhất một `admin` đang hoạt động.
-8. **Dữ liệu chỉ thêm** (`task_progress_logs`, `answers`, `activity_logs`, `time_entries` đã duyệt) không có thao tác sửa hoặc xóa trong Laravel, kể cả với quản trị viên.
-9. **Quyền xem dự án**: người dùng chỉ thấy dự án có mình trong `project_members`; vai trò `admin` (Lãnh đạo công ty) thấy mọi dự án. Thành viên, ngày lễ và ngày nghỉ bù, đơn giá, hệ số làm thêm, việc tạo dự án, thành viên dự án và mở quá trình mới chỉ `admin` quản lý. Trưởng nhóm xem được chi phí của dự án có quá trình mình đang hoặc đã là trưởng nhóm.
+8. **Dữ liệu chỉ thêm** (`task_progress_logs`, `answers`, `activity_logs`, `time_entries` đã duyệt) không có thao tác sửa hoặc xóa trong Laravel, kể cả với Quản lý.
+9. **Quyền xem dự án**: người dùng chỉ thấy dự án có mình trong `project_members`; vai trò `admin` (Quản lý) thấy mọi dự án. Thành viên, ngày lễ và ngày nghỉ bù, đơn giá, hệ số làm thêm, việc tạo dự án, thành viên dự án và mở quá trình mới chỉ `admin` quản lý. Trưởng nhóm xem được chi phí của dự án có quá trình mình đang hoặc đã là trưởng nhóm.
 10. **Dọn dữ liệu**: tác vụ hằng đêm (Laravel Scheduler) xóa hẳn các dòng có `deleted_at` quá 90 ngày và file đi kèm.
 
 **Chỉ số tính tự động, không nhập tay**
@@ -497,15 +497,15 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 
 | Nội dung | Quyết định |
 | --- | --- |
-| Công nghệ | Laravel + MySQL 8 |
-| Số công ty | Chỉ một công ty; công ty khác dùng thì cài bản riêng. Mỗi người một vai trò; Quản trị và Lãnh đạo gộp thành Lãnh đạo công ty |
-| Đăng nhập | Email và mật khẩu; xác minh 2 bước cho quản trị viên |
+| Công nghệ | Laravel + MySQL 8 hoặc MariaDB 10.6 trở lên (máy phát triển dùng MariaDB của XAMPP) |
+| Số công ty | Chỉ một công ty; công ty khác dùng thì cài bản riêng. Mỗi người một vai trò; vai trò cao nhất là Quản lý (`admin`) |
+| Đăng nhập | Email và mật khẩu; xác minh 2 bước cho Quản lý (chưa bật thì hiện thanh nhắc) |
 | Ngân sách đã dùng | Chỉ chi phí nhân sự: giờ làm × đơn giá theo giờ của từng nhân viên, đơn giá có thời gian áp dụng |
 | Đơn giá làm thêm | Ngày thường quá 8 giờ × 1,5 · Thứ Bảy, Chủ nhật × 2 · Ngày lễ × 3 |
 | Trưởng nhóm | Không có trưởng nhóm dự án; mỗi quá trình có đúng một trưởng nhóm (`processes.lead_id`) do Quản lý chọn |
 | Duyệt giờ làm | Trưởng nhóm duyệt giờ của quá trình mình phụ trách; Quản lý duyệt được giờ của mọi quá trình |
 | Trọng số công việc | Tự tính theo số ngày làm việc (bỏ Thứ Bảy, Chủ nhật, ngày lễ); quản lý được sửa |
-| Ngày lễ | Có trang thiết lập ngày lễ riêng cho từng công ty |
+| Ngày lễ | Có trang thiết lập ngày lễ và ngày nghỉ bù |
 | Giới hạn file | Tối đa 50 MB; mọi loại file trừ file chứa mã chạy được |
 | Dữ liệu xóa mềm | Giữ 90 ngày rồi xóa hẳn |
 | Ngưỡng đèn tín hiệu | Theo bảng ở mục trên, cố định trong tệp cấu hình |

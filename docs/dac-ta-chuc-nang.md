@@ -41,8 +41,11 @@ Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cà
 - Nhập email, mật khẩu (có nút hiện/ẩn), ô "Ghi nhớ đăng nhập".
 - Sai quá **5 lần** liên tiếp: khóa tạm 15 phút. Thông báo lỗi chung "Email hoặc mật khẩu không đúng", không tiết lộ email có tồn tại hay không.
 - Tài khoản bị khóa: báo "Tài khoản đã bị khóa, liên hệ quản lý".
-- Quản lý (`admin`) phải qua **xác minh 2 bước** (mã 6 số từ ứng dụng xác thực).
-- Sau khi đăng nhập, mỗi vai trò vào thẳng màn hình phù hợp: `admin`, `pm` → Tổng quan; `member` → Việc của tôi; `guest` → Lịch sử dự án được mời.
+- **Xác minh 2 bước** (mã 6 số từ ứng dụng xác thực) dành cho Quản lý (`admin`):
+  - Đã bật thì mỗi lần đăng nhập phải nhập mã (hoặc một mã dự phòng).
+  - Chưa bật thì vẫn vào được hệ thống, nhưng mọi trang hiện **thanh nhắc** "Hãy bật xác minh 2 bước" kèm nút đến trang cài (quét mã QR, nhập mã 6 số, lưu mã dự phòng). Thanh nhắc không tắt được cho đến khi bật xong. Người được đổi sang vai trò Quản lý cũng vậy.
+  - Vai trò khác không có xác minh 2 bước.
+- Sau khi đăng nhập, mỗi vai trò vào thẳng màn hình phù hợp: `admin`, `pm` → Tổng quan; `member` → Việc của tôi; `guest` → nếu được mời vào **một** dự án thì vào thẳng Lịch sử dự án đó, **nhiều** dự án thì vào trang danh sách gọn các dự án được mời để chọn, **chưa có** dự án nào thì trang báo "Bạn chưa được mời vào dự án nào".
 
 ### F-AUTH-02 Quên mật khẩu và kích hoạt tài khoản
 

@@ -33,9 +33,10 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 
 ### Giai đoạn 0 – Chuẩn bị
 
-- Cài môi trường trên máy: PHP, Composer, MySQL 8, Node.js, Git, Claude Code (hoặc dùng Laravel Herd cho nhanh).
+- Cài môi trường trên máy: XAMPP (PHP 8.x, Apache, MariaDB, phpMyAdmin), Composer, Node.js, Git, Claude Code.
 - Tạo kho mã riêng tư trên GitHub; dựng dự án Laravel mới; cài Livewire, Tailwind, Pest.
-- Đưa tài liệu vào `docs/`, viết `CLAUDE.md`. Chốt KT-03 (giao diện).
+- Đưa tài liệu vào `docs/`, viết `CLAUDE.md` (đã xong). KT-03 đã chốt Livewire.
+- Gửi thư trên máy mình: dùng trình gửi thư `log` của Laravel (thư ghi vào `storage/logs`, không gửi thật) để thử thư mời và quên mật khẩu.
 - Tạo **khung giao diện chung**: menu trái, nút ngôn ngữ, màu và phông chữ theo bản thiết kế.
 
 **Xong khi:** mở được trang trống có menu trái đúng thiết kế trên máy; lệnh kiểm thử chạy được; mã đã lên GitHub.
@@ -43,15 +44,17 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 ### Giai đoạn 1 – Nền móng: đăng nhập, thành viên, quyền
 
 - Migration cho nhóm bảng tài khoản: `company_settings`, `users`, `roles`, `permissions`, `role_permissions`, `invitations`, `activity_logs`.
-- Cơ chế kiểm tra quyền (KT-06), gồm quyền theo vai trò và quyền quản lý từng dự án.
+- Migration sớm cho `projects` và `project_members` (chỉ bảng và dữ liệu mẫu, **chưa có màn hình dự án**), để form mời chọn được dự án tham gia, `activity_logs.project_id` có khóa ngoại và kiểm tra quyền theo dự án thử được ngay.
+- Cơ chế kiểm tra quyền (KT-06), gồm quyền theo vai trò và quyền theo dự án.
 - Chức năng F-AUTH-01 đến F-AUTH-03, F-USR-01.
-- Dữ liệu mẫu (seeder): đủ 4 vai trò, vài người cho mỗi vai trò, một tài khoản bị khóa.
+- Dữ liệu mẫu (seeder): đủ 4 vai trò, vài người cho mỗi vai trò, một tài khoản bị khóa, vài dự án mẫu có thành viên (có một Khách được mời vào hai dự án).
+- Trang đầu của vai trò chưa làm tới (Tổng quan, Việc của tôi, Lịch sử dự án) dùng trang tạm có tiêu đề đúng.
 
-**Xong khi:** đăng nhập được bằng từng vai trò và vào đúng trang đầu; Lãnh đạo công ty qua xác minh 2 bước; mời, khóa, đổi vai trò hoạt động; người không có quyền không mở được trang quản trị bằng cách sửa đường dẫn.
+**Xong khi:** đăng nhập được bằng từng vai trò và vào đúng trang đầu (Khách một dự án vào thẳng, nhiều dự án thì chọn); Quản lý đã bật 2 bước phải nhập mã, chưa bật thì thấy thanh nhắc; mời (kèm dự án), khóa, đổi vai trò hoạt động; người không có quyền không mở được trang quản trị bằng cách sửa đường dẫn.
 
 ### Giai đoạn 2 – Dự án, quá trình, phân công
 
-- Bảng: `projects`, `project_members`, `processes`, `requirements`, `tasks`, `holidays` (chỉ phần dữ liệu, cần cho tính trọng số).
+- Bảng: `processes`, `requirements`, `tasks`, `holidays` (chỉ phần dữ liệu, cần cho tính trọng số). `projects`, `project_members` đã có từ giai đoạn 1.
 - F-PRJ-00 Tạo dự án (kèm Thiết lập dự án); chọn và đổi trưởng nhóm cho từng quá trình (trong F-PRJ-03); F-PRJ-02 Lịch sử dự án; F-PRJ-03 Mở quá trình mới; F-TSK-01 Bảng phân công việc (Gantt, bảng cột, thêm/sửa/xóa việc, trọng số).
 
 **Xong khi:** đi được trọn luồng "tạo dự án → mở quá trình → giao việc → thấy trên Gantt"; trọng số tính đúng khi khoảng ngày có cuối tuần và ngày lễ.

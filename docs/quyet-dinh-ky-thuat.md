@@ -13,10 +13,10 @@ Tài liệu này ghi lại **các lựa chọn kỹ thuật và lý do**, để 
 | # | Chủ đề | Quyết định | Trạng thái |
 | --- | --- | --- | --- |
 | KT-01 | Ngôn ngữ và khung | PHP + Laravel (bản ổn định mới nhất lúc bắt đầu) | Đã chốt |
-| KT-02 | Cơ sở dữ liệu | MySQL 8, bảng mã `utf8mb4` | Đã chốt |
-| KT-03 | Giao diện | Blade + Livewire + Alpine.js + Tailwind CSS | Đề xuất |
+| KT-02 | Cơ sở dữ liệu | MySQL 8 hoặc MariaDB 10.6 trở lên, bảng mã `utf8mb4` | Đã chốt |
+| KT-03 | Giao diện | Blade + Livewire + Alpine.js + Tailwind CSS | Đã chốt |
 | KT-04 | Một công ty | Mỗi công ty một bản cài đặt riêng; không có `organization_id` | Đã chốt |
-| KT-05 | Đăng nhập | Email + mật khẩu, Laravel Fortify, xác minh 2 bước cho `admin` | Đã chốt |
+| KT-05 | Đăng nhập | Email + mật khẩu, Laravel Fortify, xác minh 2 bước cho `admin` (chưa bật thì hiện thanh nhắc) | Đã chốt |
 | KT-06 | Phân quyền | Bảng vai trò/quyền riêng + Laravel Gate/Policy | Đã chốt |
 | KT-07 | Lưu tệp | Laravel Storage; máy mình khi phát triển, kho S3 tương thích khi chạy thật | Đề xuất |
 | KT-08 | Việc chạy nền | Hàng đợi Laravel dùng bảng database + lịch chạy (scheduler) | Đề xuất |
@@ -30,9 +30,9 @@ Tài liệu này ghi lại **các lựa chọn kỹ thuật và lý do**, để 
 
 ## 2. Chi tiết và lý do
 
-### KT-01, KT-02 Laravel + MySQL
+### KT-01, KT-02 Laravel + MySQL / MariaDB
 
-Bạn đã chọn. Laravel có sẵn đăng nhập, hàng đợi, gửi thư, lưu tệp, lịch chạy, nên ít phải tự viết; tài liệu và cộng đồng lớn, Claude Code viết tốt. MySQL 8 có sẵn ở hầu hết gói máy chủ. Quy ước: mọi bảng dùng InnoDB, `utf8mb4_unicode_ci` để lưu đúng tiếng Việt và tiếng Nhật; tạo bảng bằng migration, không sửa tay trên máy chủ.
+Bạn đã chọn. Laravel có sẵn đăng nhập, hàng đợi, gửi thư, lưu tệp, lịch chạy, nên ít phải tự viết; tài liệu và cộng đồng lớn, Claude Code viết tốt. Máy phát triển dùng **MariaDB** của XAMPP; máy chủ thật dùng **MySQL 8 hoặc MariaDB 10.6 trở lên** đều được. Vì vậy code chỉ dùng tính năng chung của hai bên: tạo bảng qua migration, truy vấn qua Eloquent/Query Builder; không viết SQL riêng của một bên (ví dụ hàm JSON đặc thù, cú pháp chỉ MySQL 8 có). Quy ước: mọi bảng dùng InnoDB, `utf8mb4_unicode_ci` để lưu đúng tiếng Việt và tiếng Nhật; tạo bảng bằng migration, không sửa tay trên máy chủ.
 
 ### KT-03 Giao diện: Blade + Livewire
 
@@ -54,7 +54,7 @@ Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứn
 ### KT-07 Lưu tệp
 
 - Tệp lưu qua Laravel Storage với tên ngẫu nhiên, không lưu ở thư mục công khai; tải xuống qua đường dẫn có kiểm tra quyền.
-- Giới hạn 50MB (cấu hình cả PHP `upload_max_filesize`, `post_max_size` và Nginx `client_max_body_size`).
+- Giới hạn 50MB: cấu hình cả PHP (`upload_max_filesize`, `post_max_size`) và máy chủ web (Apache `LimitRequestBody` khi dùng XAMPP; Nginx `client_max_body_size` nếu máy chủ thật dùng Nginx).
 - Chặn tệp mã và tệp chạy theo cả đuôi tên lẫn nội dung thật của tệp.
 - Đổi từ máy mình sang kho S3 tương thích chỉ là đổi cấu hình, không sửa code.
 
@@ -89,9 +89,8 @@ Những điểm dưới đây chưa cần ngay khi bắt đầu code, nhưng ph�
 
 | Việc | Các lựa chọn | Gợi ý | Chốt trước |
 | --- | --- | --- | --- |
-| Giao diện (KT-03) | Livewire · Inertia + Vue | Livewire, vì ít code và một ngôn ngữ | Giai đoạn 0 |
 | Máy chủ chạy thật (KT-15) | VPS tự quản lý · dịch vụ quản lý máy chủ cho Laravel · hosting chia sẻ | VPS + công cụ cài đặt tự động, vì cần hàng đợi và lịch chạy mà hosting chia sẻ thường không hỗ trợ tốt | Giai đoạn 6 |
-| Dịch vụ gửi email | SMTP của công ty · dịch vụ gửi thư chuyên dụng | Dịch vụ chuyên dụng để thư không vào hộp thư rác | Giai đoạn 1 |
+| Dịch vụ gửi email (chạy thật) | SMTP của công ty · dịch vụ gửi thư chuyên dụng | Dịch vụ chuyên dụng để thư không vào hộp thư rác. Khi phát triển dùng trình gửi thư `log` (không gửi thật), nên chưa cần chốt ở giai đoạn 1 | Giai đoạn 6 |
 | Kho lưu tệp chạy thật | Ổ đĩa máy chủ · kho S3 tương thích | Kho S3 tương thích nếu tệp nhiều | Giai đoạn 6 |
 | Sao lưu | Hằng ngày, giữ bao lâu, lưu ở đâu | Sao lưu cơ sở dữ liệu và tệp hằng ngày, giữ 30 ngày, ở nơi khác máy chủ | Giai đoạn 6 |
 | Tên miền và tên sản phẩm | "Gọn Việc" hiện là tên tạm | — | Giai đoạn 6 |
