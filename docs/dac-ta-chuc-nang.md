@@ -75,7 +75,7 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 - Tóm tắt gọn: số dự án đang chạy, số việc trễ hạn, ngân sách đã dùng so với tổng ngân sách.
 - Biểu đồ dưới phần tóm tắt; danh sách dự án với tiến độ %, quá trình hiện tại, hạn chót, ngân sách và **đèn tình trạng** xanh / vàng / đỏ.
 - Đèn tình trạng mặc định: đỏ khi có việc ưu tiên "Ngay lập tức" trễ hạn hoặc tỷ lệ ngân sách đã dùng vượt tiến độ từ 20 điểm; vàng khi lệch 10–20 điểm hoặc có việc trễ; còn lại xanh. Ngưỡng nằm trong cài đặt công ty.
-- Khối "Rủi ro cần chú ý" liệt kê việc trễ, câu hỏi chờ lâu, người báo vướng mắc. Bấm dự án hoặc rủi ro thì mở Lịch sử dự án đó.
+- Khối "Rủi ro cần chú ý" liệt kê việc trễ, việc chờ kiểm tra đã qua hạn chót, câu hỏi chờ lâu, người báo vướng mắc. Bấm dự án hoặc rủi ro thì mở Lịch sử dự án đó.
 - Dự án đã hoàn thành hiện ở nhóm riêng "Đã hoàn thành".
 - `pm` và `member` chỉ thấy dự án mình tham gia; `guest` không vào được Tổng quan.
 
@@ -107,7 +107,7 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 
 - **Ai đóng:** trưởng nhóm của quá trình đó hoặc Quản lý.
 - Biểu mẫu gồm: kết quả nghiệm thu (đạt / đạt có điều kiện / không đạt), người ký duyệt (người trong công ty hoặc tên người bên ngoài), biên bản đính kèm, ghi chú.
-- Việc chưa xong: chọn chuyển sang quá trình sau hoặc bỏ (ghi lý do). Câu hỏi còn mở: chuyển theo.
+- Việc chưa xong (mọi trạng thái trừ Hoàn thành và Hủy): chọn chuyển sang quá trình sau hoặc bỏ (ghi lý do, việc thành Hủy). Câu hỏi còn mở: chuyển theo.
 - **Chỉ đóng được khi:** có biên bản nghiệm thu, mọi việc chưa xong đã chuyển hoặc bỏ, mọi câu hỏi mở đã chuyển, mọi giờ làm đã duyệt. Thiếu điều kiện nào thì nút đóng báo rõ điều kiện đó.
 - Quá trình đã đóng chỉ xem, không tải tài liệu hay sửa việc được nữa.
 
@@ -125,21 +125,30 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 - **Ai thao tác:** trưởng nhóm của quá trình này hoặc Quản lý được thêm/sửa/xóa việc, sửa trọng số, xác nhận/trả lại việc. Thành viên khác của dự án chỉ xem.
 - Đường dẫn vị trí: Dự án › Quá trình. Thanh tóm tắt gọn: số việc theo trạng thái, tiến độ chung, số việc trễ.
 - **Biểu đồ Gantt** theo ngày: mỗi việc một thanh từ ngày bắt đầu đến hạn chót, tô theo tiến độ; có vạch "hôm nay".
-- **Bảng cột** theo trạng thái: Chưa làm / Đang làm / Chờ kiểm tra / Xong. Thẻ việc hiện tên, người làm, hạn, ưu tiên, % và nền màu theo trạng thái; có nút "Chỉnh sửa".
+- **Trạng thái công việc** (thống nhất cho mọi màn hình): **Chưa làm · Đang làm · Đã làm, chờ kiểm tra · Lỗi, sửa lại · Hoàn thành · Hủy**. Cách chuyển:
+  - Người được giao cập nhật % ở Việc của tôi: 0% là Chưa làm, 1–99% là Đang làm. Lên 100% và bấm "Báo hoàn thành" → **Đã làm, chờ kiểm tra**; trưởng nhóm nhận thông báo.
+  - Trưởng nhóm của quá trình (hoặc Quản lý) với việc đang chờ kiểm tra: **"Xác nhận hoàn thành"** → Hoàn thành; hoặc **"Trả lại"** (bắt buộc ghi lý do) → **Lỗi, sửa lại**, người làm nhận thông báo. Khi trả lại, % giữ nguyên; người làm tự hạ % ở Việc của tôi (giảm % bắt buộc ghi chú). Việc ở "Lỗi, sửa lại" giữ trạng thái này cho đến khi người làm báo hoàn thành lại.
+  - **Hủy** (trưởng nhóm hoặc Quản lý, bắt buộc lý do): việc ở mọi trạng thái trừ Hoàn thành. Việc hủy không tính vào tiến độ quá trình. Khi đóng quá trình, việc chọn "bỏ" cũng thành Hủy.
+  - **Mở lại** (trưởng nhóm hoặc Quản lý, bắt buộc lý do, chỉ khi quá trình chưa đóng): việc Hoàn thành → Lỗi, sửa lại; việc Hủy → về trạng thái theo % hiện tại (0% Chưa làm, 1–99% Đang làm, 100% Đã làm, chờ kiểm tra).
+  - **Trễ hạn** = qua hạn chót và đang Chưa làm, Đang làm hoặc Lỗi, sửa lại. Việc "Đã làm, chờ kiểm tra" qua hạn không tính trễ, nhưng hiện ở khối Rủi ro để nhắc trưởng nhóm kiểm tra.
+  - Mọi lần chuyển trạng thái được ghi vào nhật ký cập nhật của việc.
+- **Bảng cột** theo trạng thái: Chưa làm / Đang làm / Đã làm, chờ kiểm tra / Lỗi, sửa lại / Hoàn thành. Việc Hủy không có cột riêng mà gom ở nhóm thu gọn "Đã hủy (n)" bên dưới bảng. Thẻ việc hiện tên, người làm, hạn, ưu tiên, % và nền màu theo trạng thái; có nút "Chỉnh sửa".
 - Nút "+ Thêm công việc" ngay trên bảng cột. Biểu mẫu thêm/sửa: tên, giao cho, ngày bắt đầu, hạn chót (ngày đầy đủ), ưu tiên (Ngay lập tức / Cao / Bình thường / Thấp), mô tả, tài liệu đính kèm, hỏi đáp. Xóa việc phải bấm hai lần.
 - **Trọng số công việc** tự tính = số ngày làm việc từ ngày bắt đầu đến hạn chót, bỏ Thứ Bảy, Chủ nhật, ngày lễ và ngày nghỉ bù (tối thiểu 1). Trưởng nhóm của quá trình hoặc Quản lý sửa tay được; khi đã sửa tay thì không tự tính lại nữa.
 - Tiến độ quá trình = trung bình % các việc theo trọng số.
-- **Không sửa % tiến độ trên màn hình này.** Trưởng nhóm chỉ xác nhận hoặc trả lại việc đã báo hoàn thành.
+- **Không sửa % tiến độ trên màn hình này.** Trưởng nhóm chỉ xác nhận, trả lại, hủy hoặc mở lại việc.
+
+**Tiêu chí chấp nhận (trạng thái):** người làm báo hoàn thành ở 100% thì việc thành "Đã làm, chờ kiểm tra", không tự thành Hoàn thành; trả lại hoặc hủy mà không có lý do thì bị từ chối; việc "Lỗi, sửa lại" hạ xuống 60% vẫn là "Lỗi, sửa lại"; Nhân viên không xác nhận, trả lại, hủy hay mở lại được (kể cả gửi thẳng không qua giao diện); việc Hủy không làm thay đổi tiến độ quá trình; việc chờ kiểm tra qua hạn không bị đếm là trễ.
 - Nút "Đóng quá trình và nghiệm thu" dẫn sang F-PRJ-04.
 
 ### F-TSK-02 Việc của tôi (màn hình của người được giao)
 
-- Danh sách việc của mình ở mọi dự án, chia nhóm: **Trễ hạn · Sắp đến hạn (≤ 3 ngày) · Đang làm · Chưa làm · Đã xong**.
+- Danh sách việc của mình ở mọi dự án, chia nhóm: **Lỗi, sửa lại · Trễ hạn · Sắp đến hạn (≤ 3 ngày) · Đang làm · Chưa làm · Đã làm, chờ kiểm tra · Hoàn thành**. Việc "Lỗi, sửa lại" hiện lý do trả lại. Việc Hủy không hiện.
 - Chọn một việc để mở khung cập nhật:
   - Thanh kéo tiến độ bước 5% và nút nhanh 0 / 25 / 50 / 75 / 100.
   - Ghi chú "Đã làm được gì?" (trưởng nhóm thấy). **Giảm %** thì bắt buộc ghi chú.
   - Ô "Cần hỗ trợ / vướng mắc": gửi thông báo cho trưởng nhóm của quá trình chứa việc đó và đưa lên khối rủi ro ở Tổng quan.
-  - Kéo lên 100% thì nút đổi thành "Báo hoàn thành"; việc chuyển sang "Chờ kiểm tra".
+  - Kéo lên 100% thì nút đổi thành "Báo hoàn thành"; việc chuyển sang "Đã làm, chờ kiểm tra". Việc đang chờ kiểm tra, Hoàn thành hoặc Hủy thì không cập nhật % được.
 - **F-TSK-03 Số giờ đã làm** (trong cùng khung, không bắt buộc): ngày làm (không được là ngày tương lai) và số giờ (0,25–24, bước 0,25). Khi nhập, hiện ngay loại ngày và cách tính, ví dụ "ngày này bạn đã nhập 6 giờ → 2 giờ thường + 1,5 giờ làm thêm × 1,5". Giờ được gửi cùng nút "Lưu cập nhật" với trạng thái Chờ duyệt.
 - Danh sách "Giờ đã nhập" của việc: ngày, số giờ, cách tính, trạng thái Chờ duyệt / Đã duyệt / Trả lại (kèm lý do). Dòng chờ duyệt hoặc bị trả lại thì người nhập sửa hoặc xóa được; dòng đã duyệt thì không.
 - Nhật ký cập nhật, tài liệu của việc (tải lên được), hỏi đáp của việc.
@@ -197,5 +206,5 @@ Mỗi dòng có nút **Sửa** bên cạnh nút **Xóa**. Sửa ngay trên dòng
 
 ### F-NTF-01 Thông báo và nhật ký
 
-- Thông báo trong ứng dụng (biểu tượng chuông có số chưa đọc) và qua email cho các sự kiện: được giao việc, việc sắp đến hạn (trước 1 ngày), báo vướng mắc, báo hoàn thành, được hỏi, câu hỏi được trả lời, giờ bị trả lại, được mời vào dự án.
+- Thông báo trong ứng dụng (biểu tượng chuông có số chưa đọc) và qua email cho các sự kiện: được giao việc, việc sắp đến hạn (trước 1 ngày), báo vướng mắc, báo hoàn thành, việc bị trả lại (Lỗi, sửa lại), việc bị hủy hoặc mở lại, được hỏi, câu hỏi được trả lời, giờ bị trả lại, được mời vào dự án.
 - Nhật ký hoạt động ghi ai, làm gì, lúc nào, trên dữ liệu nào; Quản lý xem và lọc được.

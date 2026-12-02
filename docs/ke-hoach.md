@@ -61,7 +61,7 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 - Bảng: `task_progress_logs`, `questions`, `answers`, `documents`.
 - F-TSK-02 Việc của tôi (chưa có ô nhập giờ), F-QA-01, F-DOC-01; tải tệp 50MB và chặn tệp mã.
 
-**Xong khi:** thành viên cập nhật %, báo vướng mắc, báo hoàn thành; quản lý thấy ngay trên Bảng phân công việc và xác nhận hoặc trả lại được; hỏi đáp và tài liệu nhiều phiên bản hoạt động.
+**Xong khi:** thành viên cập nhật %, báo vướng mắc, báo hoàn thành; trưởng nhóm thấy ngay trên Bảng phân công việc và xác nhận, trả lại (Lỗi, sửa lại), hủy, mở lại được; hỏi đáp và tài liệu nhiều phiên bản hoạt động.
 
 ### Giai đoạn 4 – Giờ làm, chi phí, ngày lễ
 

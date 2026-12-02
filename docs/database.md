@@ -303,15 +303,31 @@ Trưởng nhóm của quá trình (hoặc Quản lý) tạo và giao việc ở 
 | planned\_days | SMALLINT UNSIGNED | Tự tính: số ngày làm việc từ `start_date` đến `due_date`, bỏ Thứ Bảy, Chủ nhật và ngày lễ trong bảng holidays; tối thiểu 1 |
 | weight\_override | DECIMAL(6,2) | Trưởng nhóm của quá trình hoặc Quản lý tự nhập; rỗng = dùng `planned_days` |
 | progress\_pct | TINYINT UNSIGNED | 0–100; lấy từ lần cập nhật gần nhất |
-| status | VARCHAR(20) | `todo` chưa bắt đầu · `doing` đang làm · `done` hoàn thành · `dropped` bỏ |
+| status | VARCHAR(20) | `todo` Chưa làm · `doing` Đang làm · `review` Đã làm, chờ kiểm tra · `rework` Lỗi, sửa lại · `done` Hoàn thành · `cancelled` Hủy. Cách chuyển: xem "Trạng thái công việc" bên dưới |
 | needs\_help | TINYINT(1) | 1 khi người làm báo đang vướng mắc |
 | change\_kind | VARCHAR(20) | `add` · `edit` · `remove`; dùng để gợi ý kết quả thay đổi |
 | is\_internal | TINYINT(1) | Việc nội bộ, không đưa vào kết quả thay đổi |
 | carried\_from\_task\_id | BIGINT → tasks | Việc chuyển sang từ quá trình trước |
-| completed\_at | TIMESTAMP | Ghi khi đạt 100% |
+| completed\_at | TIMESTAMP | Ghi khi trưởng nhóm xác nhận Hoàn thành; xóa về rỗng khi mở lại |
 | created\_by | BIGINT → users |  |
 
-**Trọng số** của việc = `weight_override` nếu quản lý đã nhập, nếu không thì = `planned_days`. `planned_days` được tính lại mỗi khi đổi ngày bắt đầu hoặc hạn chót. "Quá hạn" không lưu thành trường riêng mà tính lúc hiển thị: `due_date` đã qua và `status` chưa là `done` hay `dropped`.
+**Trọng số** của việc = `weight_override` nếu quản lý đã nhập, nếu không thì = `planned_days`. `planned_days` được tính lại mỗi khi đổi ngày bắt đầu hoặc hạn chót. "Quá hạn" không lưu thành trường riêng mà tính lúc hiển thị: `due_date` đã qua và `status` là `todo`, `doing` hoặc `rework`. Việc `review` qua hạn **không** tính trễ (người làm đã báo xong) nhưng hiện ở khối Rủi ro là "chờ kiểm tra đã qua hạn".
+
+**Trạng thái công việc** (mọi lần chuyển đều ghi một dòng `task_progress_logs`):
+
+| Từ | Sang | Ai làm | Điều kiện |
+| --- | --- | --- | --- |
+| (tạo mới) | `todo` | Trưởng nhóm của quá trình, Quản lý | Tiến độ 0% |
+| `todo` · `doing` | `todo` · `doing` | Người được giao | Cập nhật %: 0% là `todo`, 1–99% là `doing` |
+| `todo` · `doing` · `rework` | `review` | Người được giao | Tiến độ 100% và bấm "Báo hoàn thành"; trưởng nhóm nhận thông báo |
+| `review` | `done` | Trưởng nhóm của quá trình, Quản lý | "Xác nhận hoàn thành"; ghi `completed_at` |
+| `review` | `rework` | Trưởng nhóm của quá trình, Quản lý | "Trả lại", **bắt buộc lý do**; người làm nhận thông báo. % giữ nguyên, người làm tự hạ % ở Việc của tôi |
+| `rework` | `rework` | Người được giao | Cập nhật % (0–100) vẫn giữ `rework` cho đến khi báo hoàn thành lại |
+| mọi trạng thái trừ `done` | `cancelled` | Trưởng nhóm của quá trình, Quản lý | "Hủy", **bắt buộc lý do**; hoặc chọn "bỏ" khi đóng quá trình |
+| `done` | `rework` | Trưởng nhóm của quá trình, Quản lý | "Mở lại", **bắt buộc lý do**; xóa `completed_at` |
+| `cancelled` | theo % hiện tại | Trưởng nhóm của quá trình, Quản lý | "Mở lại", **bắt buộc lý do**: 0% → `todo`, 1–99% → `doing`, 100% → `review` |
+
+Quá trình đã khóa thì không chuyển trạng thái được. Việc `cancelled` không tính vào tiến độ quá trình.
 
 **`task_progress_logs` – Nhật ký cập nhật tiến độ** (chỉ thêm, không sửa)
 
@@ -319,14 +335,17 @@ Trưởng nhóm của quá trình (hoặc Quản lý) tạo và giao việc ở 
 | --- | --- | --- |
 | id | BIGINT UNSIGNED |  |
 | task\_id | BIGINT → tasks |  |
-| user\_id | BIGINT → users | Người cập nhật |
+| user\_id | BIGINT → users | Người thực hiện (người làm, hoặc trưởng nhóm/Quản lý khi xác nhận, trả lại, hủy, mở lại) |
+| action | VARCHAR(20) | `progress` cập nhật % · `submit` báo hoàn thành · `confirm` xác nhận · `return` trả lại · `cancel` hủy · `reopen` mở lại |
 | pct\_before | TINYINT UNSIGNED |  |
 | pct\_after | TINYINT UNSIGNED | 0–100 |
-| note | TEXT | "Đã làm được gì?"; bắt buộc khi tiến độ giảm |
+| status\_before | VARCHAR(20) | Trạng thái trước |
+| status\_after | VARCHAR(20) | Trạng thái sau |
+| note | TEXT | "Đã làm được gì?" hoặc lý do; bắt buộc khi tiến độ giảm và khi `return`, `cancel`, `reopen` |
 | needs\_help | TINYINT(1) |  |
 | created\_at | TIMESTAMP |  |
 
-Mỗi dòng mới tự cập nhật `tasks.progress_pct` và `tasks.status`: 0% là `todo`, 1–99% là `doing`, 100% là `done`. Nếu người làm nhập số giờ cùng lúc, hệ thống tạo thêm một dòng `time_entries`.
+Mỗi dòng mới tự cập nhật `tasks.progress_pct` và `tasks.status` theo bảng "Trạng thái công việc" ở trên. Nếu người làm nhập số giờ cùng lúc, hệ thống tạo thêm một dòng `time_entries`.
 
 ## 6. Tài liệu
 
@@ -462,10 +481,10 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 | Chỉ số | Cách tính | Hiện ở |
 | --- | --- | --- |
 | Trọng số việc | `weight_override`, nếu rỗng thì `planned_days` | Bảng phân công (quản lý sửa được) |
-| Tiến độ quá trình | Σ(`progress_pct` × trọng số) ÷ Σ trọng số, bỏ việc `dropped` | Lịch sử dự án, Bảng phân công |
+| Tiến độ quá trình | Σ(`progress_pct` × trọng số) ÷ Σ trọng số, bỏ việc `cancelled` | Lịch sử dự án, Bảng phân công |
 | Tiến độ dự án | Tiến độ của quá trình đang làm | Tổng quan |
 | Tiến độ kế hoạch | Số ngày đã qua ÷ tổng số ngày của quá trình | Vạch đen ở Tổng quan |
-| Việc quá hạn | `due_date` < hôm nay (theo múi giờ công ty) và chưa `done`/`dropped` | Mọi màn hình |
+| Việc quá hạn | `due_date` < hôm nay (theo múi giờ công ty) và `status` là `todo`, `doing` hoặc `rework` | Mọi màn hình |
 | Chi phí nhân sự | Σ `time_entries.cost_amount` có `status = approved` | Tổng quan, Quản lý chi phí |
 | Ngân sách đã dùng (%) | Chi phí nhân sự ÷ `projects.budget_amount` | Tổng quan |
 | Số ngày trễ | `forecast_date` − `target_date` | Tổng quan |
