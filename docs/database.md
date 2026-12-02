@@ -334,7 +334,9 @@ Mỗi dòng mới tự cập nhật `tasks.progress_pct` và `tasks.status` theo
 
 ## 6. Tài liệu
 
-File thật nằm trong **kho lưu trữ file** của Laravel (ổ đĩa máy chủ, hoặc kho tương thích S3); database chỉ lưu thông tin về file. Mỗi tài liệu thuộc một quá trình, có thể gắn thêm vào một công việc.
+File thật nằm trong **kho lưu trữ file** của Laravel (ổ đĩa máy chủ, hoặc kho tương thích S3); database chỉ lưu thông tin về file. Mỗi tài liệu thuộc một quá trình, có thể gắn thêm vào một công việc hoặc một câu hỏi. Câu trả lời không có tệp đính kèm.
+
+**Phiên bản:** mỗi phiên bản là một dòng `documents`. Bản đầu có `version_no = 1`, `root_document_id` rỗng. Bấm "Tải phiên bản mới" tạo dòng mới với `root_document_id` = id bản đầu, `version_no` tăng 1, chép `process_id`, `task_id`, `question_id`, `kind` từ bản đầu. Bản mới nhất là dòng có `version_no` lớn nhất trong nhóm. Xóa mềm tài liệu là xóa mềm mọi dòng trong nhóm.
 
 **`documents` – Tài liệu**
 
@@ -344,10 +346,13 @@ File thật nằm trong **kho lưu trữ file** của Laravel (ổ đĩa máy ch
 | project\_id | BIGINT → projects |  |
 | process\_id | BIGINT → processes | Bắt buộc |
 | task\_id | BIGINT → tasks | Không bắt buộc |
+| question\_id | BIGINT → questions | Tệp đính kèm câu hỏi; không bắt buộc |
+| root\_document\_id | BIGINT → documents | Bản đầu của tài liệu; rỗng = chính dòng này là bản đầu |
+| version\_no | SMALLINT UNSIGNED | 1, 2, 3…; duy nhất trong nhóm (`root_document_id` hoặc `id`) |
 | name | VARCHAR(255) | Tên hiển thị |
-| kind | VARCHAR(20) | `design` thiết kế · `change` chỉnh sửa · `minutes` biên bản |
+| kind | VARCHAR(20) | `requirement` yêu cầu · `design` thiết kế · `change` chỉnh sửa · `minutes` biên bản · `other` khác |
 | disk | VARCHAR(20) | Ổ lưu, ví dụ `local` hoặc `s3` |
-| storage\_path | VARCHAR(500) | Ví dụ `org-3/project-12/v1.0/<tên ngẫu nhiên>` |
+| storage\_path | VARCHAR(500) | Ví dụ `project-12/v1.0/<tên ngẫu nhiên>` |
 | original\_name | VARCHAR(255) | Tên file lúc tải lên |
 | extension | VARCHAR(20) | Viết thường, ví dụ `pdf` |
 | mime\_type | VARCHAR(100) | Do máy chủ tự nhận diện, không tin theo trình duyệt |
@@ -373,12 +378,13 @@ Câu hỏi và câu trả lời tách hai bảng để **giữ được mọi c�
 | id | BIGINT UNSIGNED |  |
 | process\_id | BIGINT → processes | Quá trình mà câu hỏi đang thuộc về |
 | task\_id | BIGINT → tasks | Không bắt buộc |
+| title | VARCHAR(255) | Tiêu đề câu hỏi; bắt buộc |
 | body | TEXT | Nội dung câu hỏi |
 | asked\_by | BIGINT → users |  |
 | asked\_by\_label | VARCHAR(100) | Nguồn không phải người dùng, ví dụ "Từ biên bản họp" |
 | asked\_to | BIGINT → users | Người cần trả lời |
 | urgent | TINYINT(1) | Nhãn "Gấp" |
-| status | VARCHAR(20) | `open` chờ trả lời · `answered` |
+| status | VARCHAR(20) | `open` chờ trả lời · `answered` đã trả lời. Không có trạng thái đóng. Thêm câu trả lời → `answered`; người hỏi hỏi tiếp → `open` |
 | carried\_from\_question\_id | BIGINT → questions | Câu hỏi chuyển sang từ quá trình trước |
 
 **`answers` – Câu trả lời** (chỉ thêm, không sửa)
@@ -389,12 +395,12 @@ Câu hỏi và câu trả lời tách hai bảng để **giữ được mọi c�
 | question\_id | BIGINT → questions |  |
 | process\_id | BIGINT → processes | Quá trình lúc trả lời, để hiện "đổi ở v1.2" |
 | body | TEXT |  |
-| answered\_by | BIGINT → users |  |
-| kind | VARCHAR(20) | `first` trả lời đầu · `replace` thay thế · `supplement` bổ sung |
+| answered\_by | BIGINT → users | Người viết dòng này (người trả lời, hoặc người hỏi khi `kind = followup`) |
+| kind | VARCHAR(20) | `first` trả lời đầu · `replace` thay thế · `supplement` bổ sung · `followup` người hỏi hỏi tiếp |
 | superseded\_by | BIGINT → answers | Câu trả lời đã thay nó; rỗng = còn hiệu lực |
 | created\_at | TIMESTAMP |  |
 
-Một câu trả lời `replace` mới sẽ ghi `superseded_by` cho các câu cũ; câu cũ vẫn còn và vẫn hiện trong lịch sử.
+Một câu trả lời `replace` mới sẽ ghi `superseded_by` cho các câu cũ; câu cũ vẫn còn và vẫn hiện trong lịch sử. Dòng `followup` chỉ người hỏi (`questions.asked_by`) viết được và đưa câu hỏi về `open`. Khi quá trình đã khóa: thêm được dòng `first`, `replace`, `supplement`; không thêm được `followup` (quy tắc 1).
 
 ## 8. Hệ thống
 
@@ -450,7 +456,7 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 
 **Quy tắc bắt buộc**
 
-1. **Quá trình đã khóa chỉ được đọc.** Khi `processes.locked_at` có giá trị, mọi thao tác thêm, sửa, xóa trên `tasks`, `documents`, `requirements`, `questions`, `time_entries` của nó bị từ chối. **Ngoại lệ:** vẫn thêm được dòng `answers` cho câu hỏi của quá trình đó, và `questions.status` được cập nhật theo câu trả lời.
+1. **Quá trình đã khóa chỉ được đọc.** Khi `processes.locked_at` có giá trị, mọi thao tác thêm, sửa, xóa trên `tasks`, `documents`, `requirements`, `questions`, `time_entries` của nó bị từ chối. **Ngoại lệ:** vẫn thêm được dòng `answers` (trừ `kind = followup`) cho câu hỏi của quá trình đó, và `questions.status` được cập nhật theo câu trả lời.
 2. **Đóng quá trình** chạy trong một giao dịch và chỉ thành công khi: không còn dòng `time_entries` chờ duyệt của quá trình, và người đóng là trưởng nhóm của quá trình (`processes.lead_id`) hoặc `admin`. Biên bản, kết quả nghiệm thu, việc chưa xong, câu hỏi chưa trả lời **không** chặn việc đóng; việc và câu hỏi giữ nguyên trạng thái. **Mở lại** chỉ `admin`, bắt buộc lý do: `status` về `doing`, xóa `locked_at` và `actual_end_date`, ghi `activity_logs` `process.reopen`; `time_entries` đã duyệt vẫn không sửa được (quy tắc 8).
 3. **Người được giao việc** phải có dòng trong `project_members` của dự án đó, với quyền `member`.
 4. **Chỉ người được giao** mới cập nhật tiến độ và nhập giờ cho việc đó.
@@ -485,7 +491,7 @@ Vì MySQL không có phân quyền theo dòng, các quy tắc dưới đây nằ
 "Trễ" là Số ngày trễ ở bảng trên; `forecast_date` rỗng thì coi là 0.
 | Xanh – Đúng tiến độ | Các trường hợp còn lại |
 
-**Chỉ mục cần tạo** để màn hình mở nhanh: `tasks(assignee_id, status)` cho Việc của tôi · `tasks(process_id)` · `tasks(due_date)` · `processes(lead_id)` · `time_entries(project_id, work_date)` · `time_entries(user_id, work_date)` · `employee_rates(user_id, effective_from)` · `holidays(holiday_date)` · `project_members(user_id)` · `questions(asked_to, status)` · `documents(process_id)` · `activity_logs(project_id, created_at)` · `notifications(user_id, read_at)`.
+**Chỉ mục cần tạo** để màn hình mở nhanh: `tasks(assignee_id, status)` cho Việc của tôi · `tasks(process_id)` · `tasks(due_date)` · `processes(lead_id)` · `time_entries(project_id, work_date)` · `time_entries(user_id, work_date)` · `employee_rates(user_id, effective_from)` · `holidays(holiday_date)` · `project_members(user_id)` · `questions(asked_to, status)` · `documents(process_id)` · `documents(question_id)` · `documents(root_document_id)` · `activity_logs(project_id, created_at)` · `notifications(user_id, read_at)`.
 
 ## Quyết định đã chốt
 

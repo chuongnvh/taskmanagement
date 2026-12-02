@@ -116,8 +116,8 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 
 ### F-DOC-01 Tài liệu theo quá trình
 
-- Trang tài liệu của từng quá trình: lọc theo loại (yêu cầu, thiết kế, biên bản, khác), xem trước PDF và ảnh, tải xuống.
-- Tài liệu có nhiều **phiên bản**: tải lên tệp cùng tên thì tạo phiên bản mới, giữ bản cũ.
+- Trang tài liệu của từng quá trình: lọc theo loại (**Yêu cầu · Thiết kế · Chỉnh sửa · Biên bản · Khác**), xem trước PDF và ảnh, tải xuống.
+- Tài liệu có nhiều **phiên bản**: mỗi tài liệu có nút **"Tải phiên bản mới"**; tệp mới có thể khác tên. Bản cũ được giữ. Danh sách chỉ hiện bản mới nhất kèm số phiên bản (v1, v2…); bấm vào xem và tải được các bản cũ. Tải tệp trùng tên bằng nút tải lên thông thường thì tạo **tài liệu riêng**, không tự thành phiên bản mới. Phiên bản mới cùng quá trình, cùng loại và cùng chỗ gắn (công việc, câu hỏi) với bản đầu. Xóa tài liệu là xóa mọi phiên bản; không xóa riêng một bản cũ.
 - Tài liệu tải lên từ công việc hoặc câu hỏi cũng hiện trong trang này.
 - Quá trình đã đóng: khóa tải lên.
 
@@ -159,9 +159,11 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 
 ### F-QA-01 Hỏi & đáp
 
-- Câu hỏi gắn với một quá trình, có thể gắn thêm một công việc. Trường: tiêu đề, nội dung, hỏi ai, mức cần gấp, tài liệu đính kèm.
-- Người được hỏi nhận thông báo; trả lời xong thì câu hỏi chuyển "Đã trả lời"; người hỏi đóng lại hoặc hỏi tiếp.
-- Câu trả lời không sửa được, chỉ bổ sung câu trả lời mới.
+- Câu hỏi gắn với một quá trình, có thể gắn thêm một công việc. Trường: tiêu đề, nội dung, hỏi ai, mức cần gấp, tài liệu đính kèm. **Chỉ câu hỏi đính kèm được tệp**; câu trả lời chỉ có chữ.
+- Câu hỏi có **hai trạng thái**: **Chờ trả lời · Đã trả lời**. Không có trạng thái "đóng".
+- Người được hỏi nhận thông báo; trả lời xong thì câu hỏi chuyển "Đã trả lời". Người hỏi muốn **hỏi tiếp** thì viết thêm một dòng vào chính câu hỏi đó (không tạo câu hỏi mới); câu hỏi về "Chờ trả lời" và người được hỏi nhận thông báo.
+- Câu trả lời và dòng hỏi tiếp không sửa được, chỉ bổ sung dòng mới.
+- Quá trình đã đóng: vẫn trả lời được (xem F-PRJ-04), nhưng không đặt câu hỏi mới, không hỏi tiếp và không đính kèm tệp.
 - Khách (`guest`) đặt câu hỏi được trong dự án được mời.
 
 ## 5. Quản trị: thành viên, chi phí, ngày lễ, thông báo
