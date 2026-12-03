@@ -19,6 +19,9 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Cố định địa chỉ gốc cho kiểm thử, không phụ thuộc APP_URL trong .env
+             (máy phát triển có thể chạy trong thư mục con, ví dụ /taskmanagement). -->
+        <env name="APP_URL" value="http://localhost"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
