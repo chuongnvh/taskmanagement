@@ -18,6 +18,13 @@ return [
         'en' => 'EN',
     ],
 
+    // Tên đầy đủ trên nút chuyển ngôn ngữ ở trang Đăng nhập (theo thiết kế).
+    'locale_names' => [
+        'vi' => 'Tiếng Việt',
+        'ja' => '日本語',
+        'en' => 'English',
+    ],
+
     /*
     | Mật khẩu chung của các tài khoản dữ liệu mẫu (php artisan migrate:fresh --seed).
     | Chỉ dùng trên máy phát triển; cài thật không chạy dữ liệu mẫu.

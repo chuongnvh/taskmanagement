@@ -30,6 +30,12 @@ class Project extends Model
         ];
     }
 
+    /** Đường dẫn dùng mã dự án (dễ đọc), ví dụ /projects/WEB. */
+    public function getRouteKeyName(): string
+    {
+        return 'code';
+    }
+
     /** Mã dự án luôn chữ in hoa. */
     protected function setCodeAttribute(string $value): void
     {

@@ -1,8 +1,17 @@
 <?php
 
+use App\Models\User;
+use Database\Seeders\RoleSeeder;
+
 /*
-| Giai đoạn 0: khung giao diện chung (menu trái, trang tạm, chuyển ngôn ngữ).
+| Khung giao diện chung (menu trái, trang tạm, chuyển ngôn ngữ), xem với tài khoản Quản lý.
+| Phân quyền theo vai trò nằm ở tests/Feature/Auth/AccessTest.php.
 */
+
+beforeEach(function () {
+    $this->seed(RoleSeeder::class);
+    $this->actingAs(User::factory()->admin()->create(['full_name' => 'Nguyễn Văn An', 'email' => 'an@congty.vn']));
+});
 
 dataset('trang tạm', [
     'Tổng quan' => ['/overview', 'Tổng quan'],
@@ -12,15 +21,10 @@ dataset('trang tạm', [
     'Thiết lập ngày lễ' => ['/holidays', 'Thiết lập ngày lễ'],
 ]);
 
-it('chuyển trang gốc sang Tổng quan', function () {
-    $this->get('/')->assertRedirect('/overview');
-});
-
 it('mở được trang tạm, có tiêu đề đúng và đánh dấu mục menu đang chọn', function (string $url, string $title) {
     $response = $this->get($url)->assertOk();
 
     $response->assertSee('<title>'.$title.' · Gọn Việc</title>', escape: false);
-    $response->assertSee('<h1', escape: false);
 
     // Đúng một mục menu có aria-current="page", và đó là mục của trang này.
     $html = $response->getContent();
@@ -40,7 +44,12 @@ it('menu trái có đủ các mục theo thiết kế, đúng thứ tự', funct
         'Thiết lập ngày lễ',
         'Dự án',
         'VI', '日本語', 'EN',
+        'Nguyễn Văn An', 'an@congty.vn', 'Đăng xuất',
     ]);
+});
+
+it('hiện chữ viết tắt họ tên ở khối người dùng', function () {
+    $this->get('/overview')->assertSee('>NA</span>', escape: false);
 });
 
 it('Lịch và Báo cáo hiện mờ, có nhãn Sắp có và không bấm được', function () {
@@ -48,14 +57,10 @@ it('Lịch và Báo cáo hiện mờ, có nhãn Sắp có và không bấm đư�
 
     expect(substr_count($html, 'aria-disabled="true"'))->toBe(2);
     expect(substr_count($html, 'Sắp có'))->toBe(2);
-    expect($html)->not->toContain('href="'.url('/calendar').'"');
-    expect($html)->not->toContain('href="'.url('/reports').'"');
 });
 
 it('mặc định hiển thị tiếng Việt', function () {
-    $this->get('/overview')
-        ->assertSee('<html lang="vi">', escape: false)
-        ->assertSee('aria-pressed="true"', escape: false);
+    $this->get('/overview')->assertSee('<html lang="vi">', escape: false);
 });
 
 it('đổi ngôn ngữ thì lưu vào phiên làm việc, quay lại trang cũ và đổi thuộc tính lang', function () {

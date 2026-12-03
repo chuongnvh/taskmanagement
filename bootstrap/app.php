@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SetLocale;
+use App\Support\HomeRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,8 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Đặt ngôn ngữ giao diện cho mọi trang web (đọc sau khi phiên làm việc đã mở).
         $middleware->web(append: [
-            \App\Http\Middleware\SetLocale::class,
+            SetLocale::class,
+            // Tài khoản bị khóa giữa chừng thì đăng xuất ngay ở yêu cầu tiếp theo.
+            EnsureUserIsActive::class,
         ]);
+
+        // Chưa đăng nhập → trang Đăng nhập. Đã đăng nhập mà mở trang Đăng nhập → trang đầu theo vai trò.
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn (Request $request) => HomeRoute::for($request->user()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,24 +1,46 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Models\Project;
+use App\Support\HomeRoute;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Giai đoạn 0: chỉ có khung giao diện. Mỗi mục menu mở một trang tạm có tiêu đề đúng;
-| màn hình thật được làm ở giai đoạn ghi trong docs/ke-hoach.md.
-| Giai đoạn 1 sẽ thêm đăng nhập và chuyển trang đầu theo vai trò.
+| Đăng nhập, đăng xuất: do Laravel Fortify tạo (/login, /logout). Xem FortifyServiceProvider.
+|
+| Mọi trang dưới đây phải đăng nhập. Quyền vào từng trang kiểm tra ở máy chủ bằng Gate/Policy
+| (AppServiceProvider::defineGates, App\Policies\ProjectPolicy), kể cả khi gõ thẳng đường dẫn.
+| Các trang chưa làm tới vẫn là trang tạm có tiêu đề đúng (giai đoạn ghi trong docs/ke-hoach.md).
 */
 
-// Tạo đường dẫn theo tên route (không viết cứng "/overview") để chạy đúng cả khi
-// dự án nằm trong thư mục con, ví dụ http://localhost:8888/taskmanagement.
-Route::get('/', fn () => redirect()->route('overview'));
-
-Route::view('/overview', 'placeholder', ['titleKey' => 'nav.overview', 'phase' => 5])->name('overview');
-Route::view('/my-tasks', 'placeholder', ['titleKey' => 'nav.my_tasks', 'phase' => 3])->name('my-tasks');
-Route::view('/users', 'placeholder', ['titleKey' => 'nav.users', 'phase' => 1])->name('users');
-Route::view('/costs', 'placeholder', ['titleKey' => 'nav.costs', 'phase' => 4])->name('costs');
-Route::view('/holidays', 'placeholder', ['titleKey' => 'nav.holidays', 'phase' => 4])->name('holidays');
-
+// Chuyển ngôn ngữ: dùng được cả ở trang Đăng nhập (chưa đăng nhập).
 Route::post('/locale/{locale}', LocaleController::class)
     ->whereIn('locale', array_keys(config('gonviec.locales')))
     ->name('locale.update');
+
+Route::middleware('auth')->group(function () {
+    // Trang gốc: vào trang đầu theo vai trò.
+    Route::get('/', fn () => redirect(HomeRoute::for(auth()->user())))->name('home');
+
+    Route::view('/overview', 'placeholder', ['titleKey' => 'nav.overview', 'phase' => 5])
+        ->middleware('can:view-overview')->name('overview');
+    Route::view('/my-tasks', 'placeholder', ['titleKey' => 'nav.my_tasks', 'phase' => 3])
+        ->middleware('can:view-my-tasks')->name('my-tasks');
+    Route::view('/users', 'placeholder', ['titleKey' => 'nav.users', 'phase' => 1])
+        ->middleware('can:manage-users')->name('users');
+    Route::view('/costs', 'placeholder', ['titleKey' => 'nav.costs', 'phase' => 4])
+        ->middleware('can:view-costs')->name('costs');
+    Route::view('/holidays', 'placeholder', ['titleKey' => 'nav.holidays', 'phase' => 4])
+        ->middleware('can:manage-holidays')->name('holidays');
+
+    // Dự án của tôi: trang đầu của Khách được mời vào nhiều (hoặc chưa có) dự án.
+    Route::get('/my-projects', fn () => view('projects.mine', [
+        'projects' => auth()->user()->projects()->orderBy('name')->get(),
+    ]))->name('my-projects');
+
+    // Trang một dự án (Lịch sử dự án làm ở giai đoạn 2). Đường dẫn theo mã dự án, ví dụ /projects/WEB.
+    Route::get('/projects/{project}', fn (Project $project) => view('placeholder', [
+        'title' => $project->name,
+        'phase' => 2,
+    ]))->middleware('can:view,project')->name('projects.show');
+});

@@ -1,7 +1,12 @@
-{{-- Trang tạm cho các mục menu chưa làm tới (giai đoạn 0). --}}
-<x-layouts::app :title="__($titleKey)">
+{{--
+    Trang tạm cho các mục chưa làm tới.
+    Truyền $titleKey (mã chữ để dịch) hoặc $title (chữ có sẵn, ví dụ tên dự án), và $phase (giai đoạn sẽ làm).
+--}}
+@php($pageTitle = isset($titleKey) ? __($titleKey) : $title)
+
+<x-layouts::app :title="$pageTitle">
     <header class="flex flex-col gap-1">
-        <h1 class="text-[30px] font-bold tracking-[-0.02em]">{{ __($titleKey) }}</h1>
+        <h1 class="text-[30px] font-bold tracking-[-0.02em]">{{ $pageTitle }}</h1>
     </header>
 
     <section class="rounded-[14px] border border-gray-200 bg-white p-6">

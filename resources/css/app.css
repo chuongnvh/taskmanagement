@@ -12,6 +12,11 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Alpine.js: ẩn phần tử có x-cloak cho tới khi Alpine chạy xong (tránh nháy hình). */
+[x-cloak] {
+    display: none !important;
+}
+
 /*
 | Màu và chữ theo bản thiết kế (docs/design).
 | Thang xám đặt đúng mã màu trong thiết kế để giao diện khớp từng điểm ảnh.
