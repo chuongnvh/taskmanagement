@@ -41,7 +41,7 @@ Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứn
 ### KT-04 Một công ty cho mỗi bản cài đặt
 
 - Hệ thống phục vụ **một công ty**. Các bảng không có cột `organization_id`; cài đặt chung nằm trong bảng `company_settings` (một dòng).
-- Công ty khác muốn dùng: cài một bản riêng từ cùng mã nguồn, với cơ sở dữ liệu, tệp `.env`, tên miền và kho tệp riêng. Khi nâng cấp thì cập nhật code và chạy `php artisan migrate` trên từng bản.
+- Công ty khác muốn dùng: cài một bản riêng từ cùng mã nguồn, với cơ sở dữ liệu, tệp `.env`, tên miền và kho tệp riêng. Cài lần đầu: `php artisan migrate` rồi `php artisan gonviec:install` (nhập tên công ty và tài khoản Quản lý đầu tiên; lệnh từ chối chạy nếu đã có Quản lý). Khi nâng cấp thì cập nhật code và chạy `php artisan migrate` trên từng bản.
 - Không đưa tên công ty, logo, màu chính vào code: đọc từ `company_settings` hoặc `.env`, để cài cho công ty khác không phải sửa code.
 - Lý do: đơn giản hơn nhiều, không có rủi ro lộ dữ liệu giữa công ty, dữ liệu mỗi công ty tách hẳn. Đánh đổi: mỗi bản cài phải cập nhật riêng.
 

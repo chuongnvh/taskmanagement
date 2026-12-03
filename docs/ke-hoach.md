@@ -44,6 +44,7 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 ### Giai đoạn 1 – Nền móng: đăng nhập, thành viên, quyền
 
 - Migration cho nhóm bảng tài khoản: `company_settings`, `users`, `roles`, `permissions`, `role_permissions`, `invitations`, `activity_logs`.
+- Lệnh cài đặt `php artisan gonviec:install`: hỏi tên công ty và tạo tài khoản Quản lý đầu tiên khi cài bản mới cho một công ty; chỉ chạy được khi chưa có Quản lý nào.
 - Migration sớm cho `projects` và `project_members` (chỉ bảng và dữ liệu mẫu, **chưa có màn hình dự án**), để form mời chọn được dự án tham gia, `activity_logs.project_id` có khóa ngoại và kiểm tra quyền theo dự án thử được ngay.
 - Cơ chế kiểm tra quyền (KT-06), gồm quyền theo vai trò và quyền theo dự án.
 - Chức năng F-AUTH-01 đến F-AUTH-03, F-USR-01.

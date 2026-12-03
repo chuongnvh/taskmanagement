@@ -13,7 +13,7 @@ Cơ sở dữ liệu gồm **22 bảng nghiệp vụ chia 8 nhóm**, chạy trê
 - **Một công ty**: các bảng không có cột `organization_id`. Cài đặt chung của công ty (tên, giờ chuẩn, hệ số làm thêm) nằm trong bảng `company_settings`, chỉ có một dòng.
 - **Khóa chính** là `id` kiểu `BIGINT UNSIGNED AUTO_INCREMENT` (mặc định của Laravel). Khóa ngoại cùng kiểu, có ràng buộc `FOREIGN KEY`. Tên bảng tiếng Anh, số nhiều, chữ thường, nối bằng dấu gạch dưới.
 - **Bảng mã**: `utf8mb4` và `utf8mb4_unicode_ci`, để lưu đúng tiếng Việt có dấu và tiếng Nhật.
-- **Mốc thời gian**: mọi bảng có `created_at`, `updated_at` kiểu `TIMESTAMP`, lưu giờ UTC. Ngày không có giờ như hạn chót dùng kiểu `DATE`.
+- **Mốc thời gian**: mọi bảng có `created_at`, `updated_at` kiểu `TIMESTAMP`, lưu giờ UTC (kể cả bảng nối như `role_permissions`, `project_members`). Riêng `activity_logs` chỉ có `created_at` vì không bao giờ sửa. Hai cột này cho biết *khi nào*; *ai* sửa và sửa *gì* nằm ở `activity_logs`. Ngày không có giờ như hạn chót dùng kiểu `DATE`.
 - **Giá trị cố định** (trạng thái, ưu tiên…) lưu kiểu `VARCHAR(20)` và ánh xạ sang Enum của PHP, thay cho kiểu `ENUM` của MySQL, để thêm giá trị mới không phải sửa cấu trúc bảng.
 - **Xóa mềm**: dữ liệu nghiệp vụ ghi `deleted_at` thay vì xóa hẳn (tính năng SoftDeletes của Laravel). Sau **90 ngày**, một tác vụ chạy hằng đêm xóa hẳn các dòng này và file đi kèm.
 - **Lịch sử không ghi đè**: tiến độ, câu trả lời, giờ làm việc đã duyệt và nhật ký hoạt động chỉ được *thêm dòng mới*.
@@ -57,6 +57,7 @@ Mỗi người có **một tài khoản** (một email, một mật khẩu) và 
 | remember\_token | VARCHAR(100) | "Ghi nhớ đăng nhập" |
 | email\_verified\_at | TIMESTAMP | Ghi khi kích hoạt qua thư mời |
 | two\_factor\_secret | TEXT | Mã hóa; dùng cho xác minh 2 bước |
+| two\_factor\_recovery\_codes | TEXT | Mã hóa; danh sách mã dự phòng của xác minh 2 bước, mỗi mã dùng một lần |
 | two\_factor\_confirmed\_at | TIMESTAMP | Rỗng = chưa bật 2 bước; với `admin` thì hiện thanh nhắc bật |
 | full\_name | VARCHAR(100) | Bắt buộc |
 | avatar\_path | VARCHAR(255) |  |
