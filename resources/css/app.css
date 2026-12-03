@@ -1,9 +1,35 @@
+/*
+| Phông Be Vietnam Pro đóng gói cùng mã nguồn (không tải từ Google), đủ dấu tiếng Việt.
+| Mỗi tệp chứa các bộ ký tự latin, latin-ext, vietnamese; trình duyệt chỉ tải bộ cần dùng.
+*/
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+| Màu và chữ theo bản thiết kế (docs/design).
+| Thang xám đặt đúng mã màu trong thiết kế để giao diện khớp từng điểm ảnh.
+*/
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+
+    --color-primary: #2563EB;
+    --color-page: #F4F5F7;
+
+    --color-gray-50: #F9FAFB;
+    --color-gray-100: #F3F4F6;
+    --color-gray-200: #E5E7EB;
+    --color-gray-300: #D1D5DB;
+    --color-gray-400: #9CA3AF;
+    --color-gray-500: #6B7280;
+    --color-gray-600: #4B5563;
+    --color-gray-700: #374151;
+    --color-gray-800: #1F2937;
+    --color-gray-900: #111827;
 }
