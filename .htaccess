@@ -1,0 +1,28 @@
+# Chỉ dùng khi chạy dự án trong thư mục con của Apache (XAMPP),
+# ví dụ http://localhost:8888/taskmanagement.
+# Máy chủ thật nên trỏ thẳng thư mục gốc web vào public/ và không cần tệp này.
+
+# Không hiện danh sách tệp trong thư mục.
+Options -Indexes
+
+# Chặn mọi tệp và thư mục ẩn (.env, .git, .editorconfig…), kể cả khi mod_rewrite tắt.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chặn đường dẫn có thành phần bắt đầu bằng dấu chấm (ví dụ /.git/config).
+    RewriteRule (^|/)\. - [F,L]
+
+    # Mọi yêu cầu chuyển vào public/: chỉ public/ được phép phục vụ ra web,
+    # nên code, cấu hình, storage, vendor… không đọc được từ trình duyệt.
+    RewriteRule ^$ public/ [L]
+    RewriteRule ^((?!public/).*)$ public/$1 [L]
+</IfModule>
+
+# Không có mod_rewrite thì chặn hẳn, thay vì lộ mã nguồn.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
