@@ -18,6 +18,14 @@ it('dùng bảng mã utf8mb4_unicode_ci', function () {
     expect($collation)->toBe('utf8mb4_unicode_ci');
 });
 
+it('phiên kết nối dùng UTC để cột TIMESTAMP lưu đúng giờ (CLAUDE.md quy tắc 7)', function () {
+    expect(DB::selectOne('SELECT @@session.time_zone AS tz')->tz)->toBe('+00:00');
+
+    // Giờ cơ sở dữ liệu tự sinh (CURRENT_TIMESTAMP) khớp giờ UTC của Laravel, lệch tối đa vài giây.
+    $dbNow = DB::selectOne('SELECT NOW() AS t')->t;
+    expect(abs(strtotime($dbNow.' UTC') - now('UTC')->getTimestamp()))->toBeLessThan(5);
+});
+
 it('lưu và đọc lại đúng tiếng Việt có dấu và tiếng Nhật', function () {
     $text = 'Gọn Việc – Thiết lập ngày lễ · 日本語';
 

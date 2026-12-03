@@ -59,6 +59,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // Laravel ghi giờ UTC (CLAUDE.md quy tắc 7): báo cho cơ sở dữ liệu biết phiên này dùng UTC,
+            // để cột TIMESTAMP được lưu đúng và công cụ khác (phpMyAdmin) tự đổi sang giờ máy khi hiển thị.
+            'timezone' => '+00:00',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
@@ -79,6 +82,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // Laravel ghi giờ UTC (CLAUDE.md quy tắc 7): báo cho cơ sở dữ liệu biết phiên này dùng UTC,
+            // để cột TIMESTAMP được lưu đúng và công cụ khác (phpMyAdmin) tự đổi sang giờ máy khi hiển thị.
+            'timezone' => '+00:00',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
