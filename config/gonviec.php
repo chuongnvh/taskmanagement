@@ -18,4 +18,10 @@ return [
         'en' => 'EN',
     ],
 
+    /*
+    | Mật khẩu chung của các tài khoản dữ liệu mẫu (php artisan migrate:fresh --seed).
+    | Chỉ dùng trên máy phát triển; cài thật không chạy dữ liệu mẫu.
+    */
+    'seed_password' => env('SEED_PASSWORD', 'Matkhau@123'),
+
 ];

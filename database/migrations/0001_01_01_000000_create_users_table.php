@@ -4,21 +4,34 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/*
+| Tài khoản người dùng theo docs/database.md mục 1 (bảng users),
+| cùng hai bảng có sẵn của Laravel: password_reset_tokens, sessions.
+*/
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('email', 191)->unique()->comment('Duy nhất, lưu chữ thường');
+            $table->string('password')->nullable()->comment('Bản băm bcrypt; rỗng khi chưa kích hoạt');
             $table->rememberToken();
+            $table->timestamp('email_verified_at')->nullable()->comment('Ghi khi kích hoạt qua thư mời');
+            $table->text('two_factor_secret')->nullable()->comment('Mã hóa');
+            $table->text('two_factor_recovery_codes')->nullable()->comment('Mã hóa; mã dự phòng');
+            $table->timestamp('two_factor_confirmed_at')->nullable()->comment('Rỗng = chưa bật 2 bước');
+            $table->string('full_name', 100);
+            $table->string('avatar_path')->nullable();
+            $table->string('locale', 5)->default('vi')->comment('vi · ja · en');
+            $table->foreignId('role_id')->constrained('roles')->restrictOnDelete();
+            $table->string('job_title', 100)->nullable()->comment('Chức danh');
+            $table->string('status', 20)->default('pending')->comment('pending · active · locked');
+            $table->string('locked_reason')->nullable();
+            $table->timestamp('last_login_at')->nullable();
             $table->timestamps();
+
+            $table->index(['role_id', 'status']);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -37,9 +50,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('users');
