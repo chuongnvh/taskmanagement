@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\PermissionCode;
 use App\Enums\RoleCode;
 use App\Enums\UserStatus;
 use App\Notifications\ResetPasswordNotification;
+use App\Support\RolePermissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -77,6 +79,20 @@ class User extends Authenticatable
         return $this->hasRole(RoleCode::Admin);
     }
 
+    /**
+     * Vai trò của người này có quyền $code trong bảng quyền không (đặc tả F-USR-01).
+     * Quản lý luôn có mọi quyền. Phạm vi (dự án tham gia, quá trình mình làm trưởng nhóm)
+     * kiểm tra thêm ở Policy. Mọi màn hình hỏi quyền qua Gate cùng tên mã (AppServiceProvider).
+     */
+    public function hasPermission(PermissionCode|string $code): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return RolePermissions::roleHas($this->role_id, $code instanceof PermissionCode ? $code->value : $code);
+    }
+
     /** Quản lý đã bật xác minh 2 bước (đã quét mã và xác nhận). */
     public function hasTwoFactorEnabled(): bool
     {
@@ -86,6 +102,14 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === UserStatus::Active;
+    }
+
+    /** Chữ viết tắt trên ảnh đại diện: chữ đầu của từ đầu và từ cuối, ví dụ "Nguyễn Văn An" → "NA". */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim((string) $this->full_name)) ?: [''];
+
+        return mb_strtoupper(mb_substr($words[0], 0, 1).(count($words) > 1 ? mb_substr(end($words), 0, 1) : ''));
     }
 
     /**

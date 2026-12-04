@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Users\Index as UsersIndex;
 use App\Models\Project;
 use App\Support\HomeRoute;
 use Illuminate\Support\Facades\Route;
@@ -33,15 +34,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/', fn () => redirect(HomeRoute::for(auth()->user())))->name('home');
 
     Route::view('/overview', 'placeholder', ['titleKey' => 'nav.overview', 'phase' => 5])
-        ->middleware('can:view-overview')->name('overview');
+        ->middleware('can:overview.view')->name('overview');
     Route::view('/my-tasks', 'placeholder', ['titleKey' => 'nav.my_tasks', 'phase' => 3])
-        ->middleware('can:view-my-tasks')->name('my-tasks');
-    Route::view('/users', 'placeholder', ['titleKey' => 'nav.users', 'phase' => 1])
-        ->middleware('can:manage-users')->name('users');
+        ->middleware('can:task.update_own')->name('my-tasks');
+    // Nhân viên và phân quyền (F-USR-01): component Livewire, mọi thao tác kiểm tra admin.manage ở máy chủ.
+    Route::get('/users', UsersIndex::class)->middleware('can:admin.manage')->name('users');
     Route::view('/costs', 'placeholder', ['titleKey' => 'nav.costs', 'phase' => 4])
-        ->middleware('can:view-costs')->name('costs');
+        ->middleware('can:budget.view')->name('costs');
     Route::view('/holidays', 'placeholder', ['titleKey' => 'nav.holidays', 'phase' => 4])
-        ->middleware('can:manage-holidays')->name('holidays');
+        ->middleware('can:admin.manage')->name('holidays');
 
     // Xác minh 2 bước của chính mình (chỉ Quản lý). Vào trang phải nhập lại mật khẩu (password.confirm),
     // sau đó các nút bật/tắt/tạo lại mã dự phòng gửi tới route của Fortify.
