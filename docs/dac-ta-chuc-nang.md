@@ -44,7 +44,10 @@ Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cà
 - **Xác minh 2 bước** (mã 6 số từ ứng dụng xác thực) dành cho Quản lý (`admin`):
   - Đã bật thì mỗi lần đăng nhập phải nhập mã (hoặc một mã dự phòng).
   - Chưa bật thì vẫn vào được hệ thống, nhưng mọi trang hiện **thanh nhắc** "Hãy bật xác minh 2 bước" kèm nút đến trang cài (quét mã QR, nhập mã 6 số, lưu mã dự phòng). Thanh nhắc không tắt được cho đến khi bật xong. Người được đổi sang vai trò Quản lý cũng vậy.
-  - Vai trò khác không có xác minh 2 bước.
+  - Vai trò khác không có xác minh 2 bước. Người bị đổi từ Quản lý sang vai trò khác thì xác minh 2 bước của họ bị xóa.
+  - Trang cài đặt (mở từ thanh nhắc hoặc bấm vào tên ở cuối menu, chỉ Quản lý): bật (quét mã QR, nhập mã 6 số để xác nhận, nhận 8 mã dự phòng), tạo lại mã dự phòng, tự tắt (ví dụ khi đổi điện thoại; tắt xong thanh nhắc hiện lại). Vào trang này phải nhập lại mật khẩu.
+  - Mã lấy từ ứng dụng xác thực, không gửi qua email, nên không có nút "Gửi lại mã".
+  - Quản lý mất cả điện thoại lẫn mã dự phòng: người quản trị máy chủ chạy `php artisan gonviec:reset-2fa <email>` để tắt xác minh 2 bước của tài khoản đó (có ghi nhật ký).
 - Sau khi đăng nhập, mỗi vai trò vào thẳng màn hình phù hợp: `admin`, `pm` → Tổng quan; `member` → Việc của tôi; `guest` → nếu được mời vào **một** dự án thì vào thẳng Lịch sử dự án đó, **nhiều** dự án thì vào trang danh sách gọn các dự án được mời để chọn, **chưa có** dự án nào thì trang báo "Bạn chưa được mời vào dự án nào".
 
 ### F-AUTH-02 Quên mật khẩu và kích hoạt tài khoản

@@ -44,4 +44,13 @@ class CompanySetting extends Model
     {
         return static::query()->firstOrFail();
     }
+
+    /**
+     * Múi giờ hiển thị của công ty (CLAUDE.md quy tắc 7: lưu UTC, hiển thị theo giờ công ty).
+     * Dùng: $model->created_at->timezone(CompanySetting::timezone())->format('d/m/Y H:i').
+     */
+    public static function timezone(): string
+    {
+        return once(fn () => static::query()->value('timezone') ?? 'Asia/Ho_Chi_Minh');
+    }
 }

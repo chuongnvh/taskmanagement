@@ -103,10 +103,21 @@
 
     <div class="flex items-center gap-2.5 border-t border-gray-700 px-2 pt-3">
         <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-gray-700 text-xs font-bold text-white">{{ $initials }}</span>
-        <span class="flex min-w-0 flex-auto flex-col">
+        {{-- Quản lý bấm vào tên để mở cài đặt xác minh 2 bước; vai trò khác chỉ hiện tên. --}}
+        @can('manage-own-two-factor')
+            <a href="{{ route('security') }}" title="{{ __('security.open_settings') }}"
+               @if (request()->routeIs('security')) aria-current="page" @endif
+               class="flex min-w-0 flex-auto flex-col rounded-md hover:bg-gray-800/60">
+        @else
+            <span class="flex min-w-0 flex-auto flex-col">
+        @endcan
             <span class="truncate text-[13px] font-semibold text-white">{{ $user->full_name }}</span>
             <span class="truncate text-xs text-gray-400">{{ $user->email }}</span>
-        </span>
+        @can('manage-own-two-factor')
+            </a>
+        @else
+            </span>
+        @endcan
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="inline-flex min-h-10 cursor-pointer items-center rounded-lg px-2.5 text-[13px] whitespace-nowrap font-semibold text-gray-300 shadow-[inset_0_0_0_1px_#4B5563] hover:text-white">

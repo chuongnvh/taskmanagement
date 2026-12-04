@@ -6,7 +6,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Nút chuyển ngôn ngữ ở menu trái: lưu lựa chọn rồi quay lại trang đang xem.
+ * Nút chuyển ngôn ngữ (F-AUTH-03): lưu lựa chọn rồi quay lại trang đang xem.
+ * Đã đăng nhập thì lưu vào users.locale để lần sau, ở máy khác, vẫn đúng ngôn ngữ.
  */
 class LocaleController extends Controller
 {
@@ -16,6 +17,7 @@ class LocaleController extends Controller
         abort_unless(array_key_exists($locale, config('gonviec.locales')), 404);
 
         $request->session()->put('locale', $locale);
+        $request->user()?->update(['locale' => $locale]);
 
         return back();
     }

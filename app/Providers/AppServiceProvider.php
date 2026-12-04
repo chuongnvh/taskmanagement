@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\ProjectStatus;
 use App\Enums\RoleCode;
+use App\Models\ActivityLog;
 use App\Models\Project;
 use App\Models\User;
 use App\Rules\HasUppercase;
@@ -13,6 +14,9 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Events\RecoveryCodesGenerated;
+use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
+use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
                 User::whereKey($event->user->id)->toBase()->update(['last_login_at' => now()]);
             }
         });
+
+        // Nhật ký các thay đổi xác minh 2 bước (thay đổi quan trọng về bảo mật).
+        Event::listen(TwoFactorAuthenticationConfirmed::class, fn ($e) => ActivityLog::record('user.2fa_enable', $e->user));
+        Event::listen(TwoFactorAuthenticationDisabled::class, fn ($e) => ActivityLog::record('user.2fa_disable', $e->user));
+        Event::listen(RecoveryCodesGenerated::class, fn ($e) => ActivityLog::record('user.2fa_recovery_regenerate', $e->user));
 
         // Menu trái: danh sách dự án người dùng được xem.
         View::composer('layouts.partials.sidebar', function ($view) {
@@ -64,6 +73,9 @@ class AppServiceProvider extends ServiceProvider
         // Nhân viên và phân quyền, Thiết lập ngày lễ: chỉ Quản lý (F-USR-01, F-HOL-01).
         Gate::define('manage-users', fn (User $user) => $user->isAdmin());
         Gate::define('manage-holidays', fn (User $user) => $user->isAdmin());
+
+        // Trang cài xác minh 2 bước của chính mình: chỉ Quản lý (F-AUTH-01).
+        Gate::define('manage-own-two-factor', fn (User $user) => $user->isAdmin());
 
         // Quản lý chi phí: Quản lý và Trưởng nhóm (F-COST-01).
         Gate::define('view-costs', fn (User $user) => $user->hasRole(RoleCode::Admin, RoleCode::Pm));

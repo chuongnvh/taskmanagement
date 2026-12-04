@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * Tài khoản người dùng. Mỗi người một vai trò trong công ty (role_id)
@@ -18,7 +19,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     protected $fillable = [
         'email', 'password', 'full_name', 'avatar_path', 'locale', 'role_id', 'job_title',
@@ -73,6 +74,12 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->hasRole(RoleCode::Admin);
+    }
+
+    /** Quản lý đã bật xác minh 2 bước (đã quét mã và xác nhận). */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
     }
 
     public function isActive(): bool

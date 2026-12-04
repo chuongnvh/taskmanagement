@@ -1,5 +1,7 @@
 <?php
 
+use Laravel\Fortify\Features;
+
 /*
 | Cấu hình Laravel Fortify (đăng nhập). Giao diện tự làm theo bản thiết kế (views = true).
 | Chỉ bật đúng chức năng có trong đặc tả; các bước sau bật thêm:
@@ -42,7 +44,14 @@ return [
     'views' => true,
 
     'features' => [
-        //
+        // Xác minh 2 bước (F-AUTH-01), chỉ dành cho Quản lý: mã 6 số từ ứng dụng xác thực.
+        // confirm: phải nhập mã một lần để xác nhận đã cài đúng thì mới có hiệu lực.
+        // confirmPassword: bật, tắt, xem mã dự phòng phải nhập lại mật khẩu.
+        // Chặn vai trò khác: App\Http\Middleware\RestrictTwoFactorToAdmins.
+        Features::twoFactorAuthentication([
+            'confirm' => true,
+            'confirmPassword' => true,
+        ]),
     ],
 
 ];

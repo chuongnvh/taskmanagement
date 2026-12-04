@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RestrictTwoFactorToAdmins;
 use App\Http\Middleware\SetLocale;
 use App\Support\HomeRoute;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             // Tài khoản bị khóa giữa chừng thì đăng xuất ngay ở yêu cầu tiếp theo.
             EnsureUserIsActive::class,
+            // Route bật/tắt xác minh 2 bước của Fortify chỉ dành cho Quản lý.
+            RestrictTwoFactorToAdmins::class,
         ]);
 
         // Chưa đăng nhập → trang Đăng nhập. Đã đăng nhập mà mở trang Đăng nhập → trang đầu theo vai trò.

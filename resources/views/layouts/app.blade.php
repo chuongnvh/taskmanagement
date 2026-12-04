@@ -22,6 +22,15 @@
         @include('layouts.partials.sidebar')
 
         <main class="flex min-w-0 flex-[999_1_560px] flex-col gap-6 px-8 pt-7 pb-10">
+            {{-- Quản lý chưa bật xác minh 2 bước: thanh nhắc ở mọi trang, không có nút đóng (F-AUTH-01). --}}
+            @if (auth()->user()?->isAdmin() && ! auth()->user()->hasTwoFactorEnabled() && ! request()->routeIs('security'))
+                <div role="alert" class="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-sm text-[#78350F]">
+                    <svg aria-hidden="true" class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M12 9v4M12 16h.01"/></svg>
+                    <span class="flex-1">{{ __('security.banner') }}</span>
+                    <a href="{{ route('security') }}" class="inline-flex min-h-9 items-center rounded-lg bg-[#78350F] px-3 text-[13px] font-semibold text-white hover:bg-[#92400E]">{{ __('security.banner_action') }}</a>
+                </div>
+            @endif
+
             {{ $slot }}
         </main>
     </div>

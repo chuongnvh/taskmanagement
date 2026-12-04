@@ -33,6 +33,11 @@ Route::middleware('auth')->group(function () {
     Route::view('/holidays', 'placeholder', ['titleKey' => 'nav.holidays', 'phase' => 4])
         ->middleware('can:manage-holidays')->name('holidays');
 
+    // Xác minh 2 bước của chính mình (chỉ Quản lý). Vào trang phải nhập lại mật khẩu (password.confirm),
+    // sau đó các nút bật/tắt/tạo lại mã dự phòng gửi tới route của Fortify.
+    Route::view('/security', 'security')
+        ->middleware(['can:manage-own-two-factor', 'password.confirm'])->name('security');
+
     // Dự án của tôi: trang đầu của Khách được mời vào nhiều (hoặc chưa có) dự án.
     Route::get('/my-projects', fn () => view('projects.mine', [
         'projects' => auth()->user()->projects()->orderBy('name')->get(),
