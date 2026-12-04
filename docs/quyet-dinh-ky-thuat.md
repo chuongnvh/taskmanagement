@@ -48,7 +48,7 @@ Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứn
 ### KT-05, KT-06 Đăng nhập và phân quyền
 
 - Laravel Fortify lo đăng nhập, quên mật khẩu, xác minh 2 bước; giao diện tự làm theo bản thiết kế. Giới hạn 5 lần sai bằng rate limiter có sẵn.
-- Quyền đọc từ các bảng `roles`, `permissions`, `role_permissions`, `project_members` (đã thiết kế). Mỗi loại dữ liệu có một Policy (ví dụ `TaskPolicy`, `TimeEntryPolicy`). **Kiểm tra quyền ở máy chủ**, ẩn nút trên giao diện chỉ để gọn mắt.
+- Quyền đọc từ các bảng `roles`, `permissions`, `role_permissions`, `project_members` (đã thiết kế). Bản đầu quyền theo vai trò **cố định** (không chỉnh trên giao diện); mọi màn hình hỏi quyền qua **một chỗ kiểm tra duy nhất** (vai trò có quyền + đúng phạm vi dự án/quá trình), để sau này mở chức năng chỉnh bảng quyền không phải sửa từng màn hình. Mỗi loại dữ liệu có một Policy (ví dụ `TaskPolicy`, `TimeEntryPolicy`). **Kiểm tra quyền ở máy chủ**, ẩn nút trên giao diện chỉ để gọn mắt.
 - Không dùng gói phân quyền bên ngoài vì quy tắc có hai tầng (vai trò trong công ty + quyền theo dự án/quá trình; trưởng nhóm của một quá trình có quyền quản trị riêng quá trình đó, lưu ở `processes.lead_id`), tự viết rõ ràng hơn.
 
 ### KT-07 Lưu tệp

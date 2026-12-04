@@ -16,8 +16,8 @@ Tài liệu này mô tả **phần mềm phải làm gì**, dùng cùng với b�
 | --- | --- | --- |
 | Quản lý | `admin` | Toàn quyền: tạo dự án, thành viên dự án, mở quá trình mới và chọn trưởng nhóm cho từng quá trình, thêm nhân viên, phân quyền, ngày lễ và nghỉ bù, đơn giá, hệ số làm thêm; xem mọi dự án, Tổng quan và chi phí; làm được mọi việc của trưởng nhóm ở mọi quá trình |
 | Trưởng nhóm | `pm` | Trong **quá trình (giai đoạn) mình được chọn làm trưởng nhóm**: giao việc, xác nhận/trả lại việc, duyệt giờ (kể cả giờ của mình), trả lời câu hỏi, quản lý tài liệu, đóng và nghiệm thu quá trình đó |
-| Nhân viên | `member` | Xem dự án mình tham gia, cập nhật tiến độ việc được giao, nhập giờ, hỏi đáp, tải tài liệu |
-| Khách / Đối tác | `guest` | Xem dự án được mời, đặt câu hỏi; không thấy chi phí |
+| Nhân viên | `member` | Xem dự án mình tham gia, cập nhật tiến độ việc được giao, nhập giờ, hỏi đáp, xem và tải lên tài liệu; không xem ngân sách, chi phí |
+| Khách / Đối tác | `guest` | Xem dự án được mời, đặt câu hỏi; không thấy chi phí, không xem và không tải tài liệu |
 
 Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cài một bản riêng. Mỗi người một tài khoản và một vai trò. Quyền `pm` và `member` chỉ có hiệu lực trong dự án người đó là thành viên.
 
@@ -179,7 +179,29 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 - Thanh tóm tắt gọn: lọc theo vai trò, đếm theo trạng thái (Đang hoạt động / Chờ kích hoạt / Đã khóa).
 - Chỉ Quản lý dùng trang này. Mời nhân viên bằng email + vai trò + dự án tham gia; hệ thống gửi thư mời. Không mời được email đã có tài khoản.
 - Sửa vai trò, dự án, khóa/mở khóa: thay đổi giữ ở dạng nháp có dấu "Chưa lưu", chỉ có hiệu lực khi bấm "Lưu thay đổi".
-- **Ma trận phân quyền:** hàng là quyền (ví dụ `process.close`, `task.assign`, `cost.view`, `time.approve`, `holiday.manage`), cột là vai trò. Quản lý bật/tắt được từng ô.
+- **Bảng quyền theo vai trò (chỉ để xem):** hàng là quyền, cột là vai trò. Bản đầu quyền **cố định** theo bảng dưới, không có nút chỉnh (phương án B). Mọi màn hình kiểm tra quyền qua **một chỗ duy nhất** và quyền vẫn lưu trong `permissions`, `role_permissions`, để sau này mở chức năng bật/tắt từng ô mà không phải sửa các màn hình.
+
+  Quyền có hai lớp: vai trò có quyền (bảng dưới) **và** đúng phạm vi. "Quá trình mình" = quá trình người đó là trưởng nhóm (`processes.lead_id`). Quyền của Trưởng nhóm, Nhân viên, Khách chỉ có hiệu lực trong dự án người đó tham gia. Quản lý có mọi quyền ở mọi dự án.
+
+  | Mã | Quyền | Quản lý | Trưởng nhóm | Nhân viên | Khách |
+  | --- | --- | --- | --- | --- | --- |
+  | `overview.view` | Xem Tổng quan | ✓ | ✓ | ✓ | ✗ |
+  | `budget.view` | Xem ngân sách, chi phí dự án (ở Tổng quan, Lịch sử dự án, Quản lý chi phí) | ✓ | ✓ *(dự án có quá trình mình đang hoặc đã làm trưởng nhóm)* | ✗ | ✗ |
+  | `process.close` | Đóng quá trình | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
+  | `task.view` | Xem Bảng phân công việc | ✓ | ✓ | ✓ | ✗ |
+  | `task.manage` | Tạo, giao, sửa, xóa việc; xác nhận, trả lại, hủy, mở lại việc; sửa trọng số | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
+  | `task.update_own` | Cập nhật tiến độ việc được giao cho mình | ✓ | ✓ | ✓ | ✗ |
+  | `document.view` | Xem và tải tài liệu | ✓ | ✓ | ✓ | ✗ |
+  | `document.upload` | Tải lên tài liệu (kể cả đính kèm câu hỏi) | ✓ | ✓ | ✓ | ✗ |
+  | `document.delete` | Xóa tài liệu | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
+  | `qa.ask` | Đặt câu hỏi | ✓ | ✓ | ✓ | ✓ |
+  | `qa.answer` | Trả lời câu hỏi | ✓ | ✓ | ✓ | ✗ |
+  | `qa.replace_answer` | Thay thế câu trả lời cũ | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
+  | `time.log` | Nhập giờ làm | ✓ | ✓ | ✓ | ✗ |
+  | `time.approve` | Duyệt giờ | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
+  | `admin.manage` | Quản trị: mời, khóa nhân viên, đổi vai trò; tạo dự án, thành viên dự án, mở quá trình, chọn và đổi trưởng nhóm, mở lại quá trình; ngày lễ; đơn giá, hệ số, loại tiền | ✓ | ✗ | ✗ | ✗ |
+
+  Nhân viên vào được Tổng quan nhưng không thấy các phần ngân sách. Khách không thấy danh sách tài liệu, không tải và không đính kèm tệp.
 - Không tự khóa hoặc tự hạ quyền của chính mình; công ty luôn phải còn ít nhất một `admin`.
 
 ### F-COST-01 Quản lý chi phí

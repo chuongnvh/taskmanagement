@@ -88,7 +88,9 @@ Số lần đăng nhập sai (tối đa 5 lần, khóa 15 phút) do bộ giới 
 | group\_code | VARCHAR(20) | overview, process, task, document, qa, cost, admin |
 | name\_key | VARCHAR(60) | Mã chữ để dịch |
 
-**`role_permissions` – Vai trò nào có quyền nào** (bảng tích ở tab "Vai trò và quyền")
+**`role_permissions` – Vai trò nào có quyền nào** (hiển thị ở tab "Bảng quyền theo vai trò")
+
+Bản đầu quyền **cố định**: seeder nạp đúng bảng quyền ở đặc tả F-USR-01, không có màn hình chỉnh. Mọi kiểm tra quyền đi qua một chỗ duy nhất (vai trò có quyền trong bảng này **và** đúng phạm vi: dự án tham gia, quá trình mình là trưởng nhóm), nên sau này mở chức năng bật/tắt từng ô chỉ cần thêm màn hình chỉnh.
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
