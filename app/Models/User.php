@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\RoleCode;
 use App\Enums\UserStatus;
+use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -85,5 +86,17 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === UserStatus::Active;
+    }
+
+    /**
+     * Thư "Quên mật khẩu" (F-AUTH-02): chỉ gửi cho tài khoản đang hoạt động.
+     * Tài khoản chờ kích hoạt đi qua thư mời; tài khoản bị khóa có đặt lại cũng không đăng nhập được.
+     * Người bấm "Quên mật khẩu" luôn thấy cùng một câu, nên không lộ trạng thái tài khoản.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        if ($this->isActive()) {
+            $this->notify(new ResetPasswordNotification($token));
+        }
     }
 }

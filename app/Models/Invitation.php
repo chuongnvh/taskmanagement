@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\Auth\InviteUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -26,6 +27,22 @@ class Invitation extends Model
     protected function setEmailAttribute(string $value): void
     {
         $this->attributes['email'] = mb_strtolower(trim($value));
+    }
+
+    /** Tìm lời mời theo mã trong link (so bản băm). */
+    public static function findByToken(string $token): ?self
+    {
+        return static::where('token_hash', InviteUser::hash($token))->first();
+    }
+
+    public function isAccepted(): bool
+    {
+        return $this->accepted_at !== null;
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->expires_at->isPast();
     }
 
     public function role(): BelongsTo

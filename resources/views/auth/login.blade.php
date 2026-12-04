@@ -12,6 +12,11 @@
             <p class="text-sm text-gray-600">{{ __('login.subheading') }}</p>
         </div>
 
+        {{-- Ví dụ: "Mật khẩu của bạn đã được đặt lại." sau khi đặt mật khẩu mới (F-AUTH-02). --}}
+        @if (session('status') && ! $errors->any())
+            <p role="status" class="rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-3 text-sm leading-normal text-[#14532D]">{{ session('status') }}</p>
+        @endif
+
         @if ($errors->any())
             @php($locked = $errors->first('email') === __('auth.locked'))
             <div role="alert" class="flex gap-2.5 rounded-[10px] border px-3.5 py-3 text-sm leading-normal {{ $locked ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#78350F]' : 'border-[#FCA5A5] bg-[#FEF2F2] text-[#7F1D1D]' }}">
@@ -31,7 +36,7 @@
         <div class="flex flex-col gap-1.5" x-data="{ shown: false }">
             <div class="flex items-center justify-between">
                 <label for="password" class="text-[13px] font-semibold text-gray-700">{{ __('login.password') }}</label>
-                {{-- Quên mật khẩu: bật ở bước 1d (F-AUTH-02). --}}
+                {{-- Quên mật khẩu (F-AUTH-02). --}}
                 @if (Route::has('password.request'))
                     <a href="{{ route('password.request') }}" class="min-h-8 text-[13px] font-semibold text-[#1D4ED8] hover:underline">{{ __('login.forgot') }}</a>
                 @endif
@@ -62,12 +67,10 @@
             {{ __('login.submit') }}
         </button>
 
-        {{-- Kích hoạt tài khoản qua thư mời: bật ở bước 1d (F-AUTH-02). --}}
-        @if (Route::has('invitation.accept'))
-            <p class="text-center text-[13px] text-gray-600">
-                {{ __('login.first_time') }}
-                <a href="{{ route('invitation.accept') }}" class="font-semibold text-[#1D4ED8] hover:underline">{{ __('login.activate') }}</a>
-            </p>
-        @endif
+        {{-- Kích hoạt cần link trong thư mời; liên kết này mở trang hướng dẫn (F-AUTH-02). --}}
+        <p class="text-center text-[13px] text-gray-600">
+            {{ __('login.first_time') }}
+            <a href="{{ route('invitation.help') }}" class="font-semibold text-[#1D4ED8] hover:underline">{{ __('login.activate') }}</a>
+        </p>
     </form>
 </x-layouts::auth>

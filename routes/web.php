@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Models\Project;
 use App\Support\HomeRoute;
@@ -17,6 +18,15 @@ use Illuminate\Support\Facades\Route;
 Route::post('/locale/{locale}', LocaleController::class)
     ->whereIn('locale', array_keys(config('gonviec.locales')))
     ->name('locale.update');
+
+// Kích hoạt tài khoản qua thư mời (F-AUTH-02): chỉ khi chưa đăng nhập.
+// Quên mật khẩu (/forgot-password, /reset-password/{token}) do Fortify tạo.
+Route::middleware('guest')->group(function () {
+    Route::get('/invitations', [InvitationController::class, 'help'])->name('invitation.help');
+    Route::get('/invitations/{token}', [InvitationController::class, 'show'])->name('invitation.show');
+    Route::post('/invitations/{token}', [InvitationController::class, 'store'])
+        ->middleware('throttle:10,1')->name('invitation.store');
+});
 
 Route::middleware('auth')->group(function () {
     // Trang gốc: vào trang đầu theo vai trò.

@@ -2,18 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Auth\InviteUser;
 use App\Enums\ProjectRole;
 use App\Enums\ProjectStatus;
 use App\Enums\RoleCode;
 use App\Enums\UserStatus;
 use App\Models\CompanySetting;
-use App\Models\Invitation;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * Dữ liệu mẫu để thử trên máy (php artisan migrate:fresh --seed).
@@ -65,13 +64,6 @@ class DatabaseSeeder extends Seeder
         $make('nv-khoa@gonviec.test', 'Bùi Văn Khoa', RoleCode::Member, 'Lập trình viên', [
             'status' => UserStatus::Locked,
             'locked_reason' => 'Đã nghỉ việc',
-        ]);
-
-        // Một tài khoản chờ kích hoạt (đã được mời, chưa đặt mật khẩu)
-        $make('nv-moi@gonviec.test', 'Ngô Thị Lan', RoleCode::Member, 'Kế toán', [
-            'status' => UserStatus::Pending,
-            'password' => null,
-            'email_verified_at' => null,
         ]);
 
         // Khách: một người được mời vào hai dự án, một người vào một dự án
@@ -133,14 +125,15 @@ class DatabaseSeeder extends Seeder
             $dung->id => $member, $giang->id => $member, $hai->id => $member,
         ]);
 
-        // Lời mời đang chờ của tài khoản chờ kích hoạt (mã gốc không lưu; liên kết thật tạo ở F-USR-01)
-        Invitation::create([
-            'email' => 'nv-moi@gonviec.test',
-            'role_id' => Role::byCode(RoleCode::Member)->id,
-            'project_roles' => [(string) $web->id => ProjectRole::Member->value],
-            'token_hash' => hash('sha256', Str::random(40)),
-            'invited_by' => $an->id,
-            'expires_at' => now()->addDays(7),
-        ]);
+        // Một tài khoản chờ kích hoạt: mời bằng đúng luồng thật (InviteUser), thư mời ghi vào
+        // storage/logs/laravel.log. Link kích hoạt được in ra khi chạy migrate:fresh --seed.
+        $invite = app(InviteUser::class)->handle(
+            'nv-moi@gonviec.test',
+            'Ngô Thị Lan',
+            Role::byCode(RoleCode::Member),
+            [$web->id => ProjectRole::Member->value],
+            $an,
+        );
+        $this->command?->info('Link kích hoạt mẫu (nv-moi@gonviec.test): '.$invite['url']);
     }
 }
