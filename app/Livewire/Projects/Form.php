@@ -65,6 +65,9 @@ class Form extends Component
 
     public string $guestName = '';
 
+    /** Khi tạo: lưu xong thì chuyển thẳng sang Mở quá trình đầu tiên (F-PRJ-03). */
+    public bool $openFirst = false;
+
     /** Vừa tạo xong: hiện khung "Đã tạo dự án". */
     public ?string $createdCode = null;
 
@@ -206,6 +209,12 @@ class Form extends Component
         if ($project) {
             session()->flash('status', __('project.form.saved'));
             $this->redirectRoute('projects.settings', $saved, navigate: false);
+
+            return;
+        }
+
+        if ($this->openFirst) {
+            $this->redirectRoute('processes.create', $saved, navigate: false);
 
             return;
         }

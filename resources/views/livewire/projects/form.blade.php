@@ -44,7 +44,8 @@
             <h2 class="text-lg font-bold text-[#14532D]">{{ __('project.form.done_title') }}</h2>
             <p class="text-sm text-[#14532D]">{{ __('project.form.done_text', ['name' => $name, 'code' => $createdCode]) }}</p>
             <div class="flex flex-wrap gap-2.5">
-                <a href="{{ route('projects.show', $createdCode) }}" class="{{ $button }} bg-primary text-white hover:bg-[#1D4ED8]">{{ __('project.form.view_history') }}</a>
+                <a href="{{ route('processes.create', $createdCode) }}" class="{{ $button }} bg-primary text-white hover:bg-[#1D4ED8]">{{ __('process.open.first_button') }}</a>
+                <a href="{{ route('projects.show', $createdCode) }}" class="{{ $button }} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">{{ __('project.form.view_history') }}</a>
                 <a href="{{ route('projects.create') }}" class="{{ $button }} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">{{ __('project.form.create_another') }}</a>
             </div>
         </section>
@@ -238,6 +239,12 @@
                     <dt class="text-gray-500">{{ __('project.form.summary_guests') }}</dt>
                     <dd>{{ count($keepGuests) + count($newGuests) }}</dd>
                 </dl>
+                @unless ($isEdit)
+                    <label class="flex cursor-pointer items-start gap-2.5 text-sm">
+                        <input type="checkbox" wire:model="openFirst" class="mt-0.5 size-[18px] shrink-0 accent-primary">
+                        <span>{{ __('project.form.open_first') }}</span>
+                    </label>
+                @endunless
                 <button type="submit" class="{{ $button }} w-full bg-primary text-white hover:bg-[#1D4ED8]">
                     {{ $isEdit ? __('project.form.save') : __('project.form.create') }}
                 </button>

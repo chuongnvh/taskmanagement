@@ -81,6 +81,7 @@ return [
         'save' => 'Lưu thay đổi',
         'cancel' => 'Hủy',
         'admin_only' => 'Chỉ Quản lý tạo và sửa được dự án.',
+        'open_first' => 'Mở luôn quá trình đầu tiên (v1.0) sau khi tạo',
         'saved' => 'Đã lưu thiết lập dự án.',
 
         'done_title' => 'Đã tạo dự án',

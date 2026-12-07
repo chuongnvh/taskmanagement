@@ -77,17 +77,33 @@
         </div>
     </header>
 
+    @if (session('status'))
+        <p role="status" class="rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-3 text-sm text-[#14532D]">{{ session('status') }}</p>
+    @endif
+
     {{-- Danh sách quá trình --}}
     <section aria-label="{{ __('history.processes') }}" class="flex flex-col gap-3 rounded-[14px] border border-gray-200 bg-white p-5">
-        <h2 class="text-lg font-bold">
-            {{ __('history.processes') }}
-            <span class="text-sm font-normal text-gray-500">· {{ __('history.process_count', ['count' => $this->processes->count()]) }}</span>
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-bold">
+                {{ __('history.processes') }}
+                <span class="text-sm font-normal text-gray-500">· {{ __('history.process_count', ['count' => $this->processes->count()]) }}</span>
+            </h2>
+            @if ($this->processes->isNotEmpty())
+                @can('create', [\App\Models\Process::class, $project])
+                    <a href="{{ route('processes.create', $project) }}" class="{{ $button }} h-9 border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">
+                        + {{ __('process.open.button') }}
+                    </a>
+                @endcan
+            @endif
+        </div>
 
         @if ($this->processes->isEmpty())
             <p class="text-sm text-gray-600">{{ __('history.empty') }}</p>
-            @can('admin.manage')
+            @can('create', [\App\Models\Process::class, $project])
                 <p class="text-sm text-gray-600">{{ __('history.empty_admin') }}</p>
+                <a href="{{ route('processes.create', $project) }}" class="{{ $button }} w-fit bg-primary text-white hover:bg-[#1D4ED8]">
+                    {{ __('process.open.first_button') }}
+                </a>
             @endcan
         @else
             <ol class="flex flex-col gap-2">

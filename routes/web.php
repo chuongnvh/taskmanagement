@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Processes\Create as ProcessCreate;
 use App\Livewire\Projects\Form as ProjectForm;
 use App\Livewire\Projects\History as ProjectHistory;
 use App\Livewire\Users\Index as UsersIndex;
@@ -71,6 +72,11 @@ Route::middleware('auth')->group(function () {
 
     // Lịch sử dự án (F-PRJ-02). Đường dẫn theo mã dự án, ví dụ /projects/WEB (?v=v1.1 chọn quá trình).
     Route::get('/projects/{project}', ProjectHistory::class)->middleware('can:view,project')->name('projects.show');
+
+    // Mở quá trình mới (F-PRJ-03): chỉ Quản lý (ProcessPolicy::create). Đặt trước route có {process:code};
+    // mã "new" bị cấm đặt cho quá trình (App\Support\ProcessCode::RESERVED).
+    Route::get('/projects/{project}/processes/new', ProcessCreate::class)
+        ->middleware('can:create,App\Models\Process,project')->name('processes.create');
 
     // Bảng phân công việc của một quá trình (F-TSK-01, làm ở bước 2e). Ví dụ /projects/WEB/processes/v1.1.
     Route::get('/projects/{project}/processes/{process:code}', fn (Project $project, Process $process) => view('placeholder', [
