@@ -56,14 +56,14 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 
 ### Giai đoạn 2 – Dự án, quá trình, phân công
 
-- Bảng: `processes`, `requirements`, `tasks`, `holidays` (chỉ phần dữ liệu, cần cho tính trọng số). `projects`, `project_members` đã có từ giai đoạn 1.
+- Bảng: `processes`, `requirements`, `tasks`, `task_progress_logs` (cần cho xác nhận, trả lại, hủy, mở lại việc), `holidays` (chỉ phần dữ liệu, cần cho tính trọng số). `projects`, `project_members` đã có từ giai đoạn 1.
 - F-PRJ-00 Tạo dự án (kèm Thiết lập dự án); chọn và đổi trưởng nhóm cho từng quá trình (trong F-PRJ-03); F-PRJ-02 Lịch sử dự án; F-PRJ-03 Mở quá trình mới; F-TSK-01 Bảng phân công việc (Gantt, bảng cột, thêm/sửa/xóa việc, trọng số).
 
 **Xong khi:** đi được trọn luồng "tạo dự án → mở quá trình → giao việc → thấy trên Gantt"; trọng số tính đúng khi khoảng ngày có cuối tuần và ngày lễ.
 
 ### Giai đoạn 3 – Việc của tôi, hỏi đáp, tài liệu
 
-- Bảng: `task_progress_logs`, `questions`, `answers`, `documents`.
+- Bảng: `questions`, `answers`, `documents` (`task_progress_logs` đã có từ giai đoạn 2).
 - F-TSK-02 Việc của tôi (chưa có ô nhập giờ), F-QA-01, F-DOC-01; tải tệp 50MB và chặn tệp mã.
 
 **Xong khi:** thành viên cập nhật %, báo vướng mắc, báo hoàn thành; trưởng nhóm thấy ngay trên Bảng phân công việc và xác nhận, trả lại (Lỗi, sửa lại), hủy, mở lại được; hỏi đáp và tài liệu nhiều phiên bản hoạt động.

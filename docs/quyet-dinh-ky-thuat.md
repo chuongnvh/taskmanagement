@@ -94,4 +94,4 @@ Những điểm dưới đây chưa cần ngay khi bắt đầu code, nhưng ph�
 | Kho lưu tệp chạy thật | Ổ đĩa máy chủ · kho S3 tương thích | Kho S3 tương thích nếu tệp nhiều | Giai đoạn 6 |
 | Sao lưu | Hằng ngày, giữ bao lâu, lưu ở đâu | Sao lưu cơ sở dữ liệu và tệp hằng ngày, giữ 30 ngày, ở nơi khác máy chủ | Giai đoạn 6 |
 | Tên miền và tên sản phẩm | "Gọn Việc" hiện là tên tạm | — | Giai đoạn 6 |
-| Thư viện biểu đồ Gantt | Vài thư viện mã nguồn mở | Claude Code đề xuất và so sánh khi đến giai đoạn 2 | Giai đoạn 2 |
+| Thư viện biểu đồ Gantt | Vài thư viện mã nguồn mở · tự vẽ | **Đã chốt: tự vẽ bằng HTML/CSS** (thanh theo ngày, tô theo tiến độ, vạch hôm nay, không kéo thả), không dùng thư viện: khớp thiết kế, không phụ thuộc gói ngoài | Giai đoạn 2 |
