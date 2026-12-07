@@ -70,9 +70,11 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 - **Chỉ Quản lý** tạo được dự án, bằng nút "+ Tạo dự án" ở Tổng quan.
 - Biểu mẫu: tên dự án, mã dự án (2–10 ký tự in hoa không dấu, duy nhất), màu nhận diện, mô tả, khách hàng / bộ phận yêu cầu, ngày bắt đầu, ngày kết thúc dự kiến, ngân sách nhân sự (theo loại tiền của hệ thống).
 - Dự án **không có trưởng nhóm cố định**; trưởng nhóm được chọn cho từng quá trình ở F-PRJ-03.
-- Chọn thành viên dự án, mỗi người là "Nhân viên" hoặc "Chỉ xem"; mời khách/đối tác bằng email (chỉ xem và đặt câu hỏi). Mời khách dùng chung luồng mời của F-USR-01: email chưa có tài khoản thì tạo tài khoản Khách chờ kích hoạt và gửi thư mời, khách được "Chỉ xem" dự án này khi kích hoạt; email đã có tài khoản thì thêm thẳng vào dự án, không mời lại.
+- Chọn thành viên dự án, mỗi người là "Nhân viên" hoặc "Chỉ xem". Danh sách chọn gồm người **đang hoạt động** và **không phải Khách** (Quản lý vẫn có trong danh sách để chọn dự án mình trực tiếp làm việc). Mời khách/đối tác bằng **email và tên khách / đối tác** (bắt buộc) (chỉ xem và đặt câu hỏi).
+- Không bỏ được thành viên đang là **trưởng nhóm của quá trình chưa đóng** hoặc đang có **việc chưa xong** trong dự án; màn hình báo rõ lý do (ví dụ "đang là trưởng nhóm v1.1", "còn 2 việc chưa xong").
+- Màu nhận diện chọn trong 6 màu: Xanh dương `#3B82F6`, Cam `#F97316`, Tím `#A855F7`, Xanh lá `#22C55E`, Hồng `#EC4899`, Xám `#64748B`. Mời khách dùng chung luồng mời của F-USR-01: email chưa có tài khoản thì tạo tài khoản Khách chờ kích hoạt và gửi thư mời, khách được "Chỉ xem" dự án này khi kích hoạt; email đã có tài khoản thì thêm thẳng vào dự án, không mời lại.
 - Tùy chọn "Mở luôn quá trình đầu tiên (v1.0)" để chuyển thẳng sang F-PRJ-03.
-- **Thiết lập dự án** (nút ở Lịch sử dự án): chỉ Quản lý sửa thông tin, thời gian, ngân sách và thành viên dự án. Đây là **nơi duy nhất** sửa thành viên dự án (thêm, bỏ, đổi "Nhân viên" / "Chỉ xem"); trang Nhân viên và phân quyền chỉ hiển thị. Khách chỉ được "Chỉ xem".
+- **Thiết lập dự án** (nút ở Lịch sử dự án): chỉ Quản lý sửa thông tin, thời gian, ngân sách và thành viên dự án. Riêng khi sửa (không có khi tạo) có thêm: **ngày dự kiến xong**, **ghi chú tình trạng** (một dòng hiện ở Tổng quan) và **trạng thái dự án** (Đang làm / Đã hoàn thành / Lưu trữ). Đây là **nơi duy nhất** sửa thành viên dự án (thêm, bỏ, đổi "Nhân viên" / "Chỉ xem"); trang Nhân viên và phân quyền chỉ hiển thị. Khách chỉ được "Chỉ xem".
 
 **Tiêu chí chấp nhận:** không lưu được dự án khi thiếu tên, mã hoặc ngày; người không phải Quản lý không mở được trang tạo dự án và trang thiết lập dự án (kể cả gõ thẳng đường dẫn).
 
