@@ -35,6 +35,19 @@ return [
         'remove' => 'Bỏ',
     ],
 
+    // Đổi trưởng nhóm của quá trình (F-PRJ-03).
+    'lead_change' => [
+        'button' => 'Đổi trưởng nhóm',
+        'title' => 'Đổi trưởng nhóm của :code',
+        'intro' => ':name sẽ mất quyền trưởng nhóm ở quá trình này ngay, nhưng vẫn ở lại dự án với quyền "Nhân viên". Giờ đang chờ duyệt của quá trình chuyển cho người mới duyệt.',
+        'new_lead' => 'Trưởng nhóm mới',
+        'save' => 'Đổi trưởng nhóm',
+        'done' => 'Đã đổi trưởng nhóm của :code.',
+        'errors' => [
+            'same' => 'Người này đang là trưởng nhóm của quá trình.',
+        ],
+    ],
+
     // F-PRJ-03 Mở quá trình mới.
     'open' => [
         'title' => 'Mở quá trình mới',

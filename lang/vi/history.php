@@ -30,6 +30,10 @@ return [
     'first_process' => 'Quá trình đầu tiên của dự án.',
     'no_requirements' => 'Quá trình này chưa có yêu cầu nào.',
     'qa_later' => 'Hỏi đáp sẽ có ở giai đoạn 3.',
+    'edit_requirements' => 'Sửa yêu cầu',
+    'save_requirements' => 'Lưu yêu cầu',
+    'requirements_saved' => 'Đã lưu yêu cầu của :code.',
+    'requirements_delete_hint' => 'Yêu cầu được đánh số lại Y1, Y2… theo thứ tự trên. Xóa một yêu cầu thì các việc đang gắn với nó vẫn còn, chỉ không còn gắn với yêu cầu nào.',
 
     'board_title' => 'Bảng phân công việc · :code',
 ];

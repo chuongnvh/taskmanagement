@@ -164,8 +164,44 @@
                         {{ $fmt($selected->start_date) }} → {{ $fmt($selected->actual_end_date ?? $selected->planned_end_date) }}
                         · {{ __('history.in_charge') }}: <b class="text-gray-900">{{ $selected->lead->full_name }}</b>
                     </span>
+                    @can('changeLead', $selected)
+                        @unless ($changingLead)
+                            <button type="button" wire:click="startChangeLead" class="cursor-pointer text-[13px] font-semibold text-[#1D4ED8] hover:underline">
+                                {{ __('process.lead_change.button') }}
+                            </button>
+                        @endunless
+                    @endcan
                 </div>
             </div>
+
+            @if ($notice !== '')
+                <p role="status" class="rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-3 text-sm text-[#14532D]">{{ $notice }}</p>
+            @endif
+
+            {{-- Đổi trưởng nhóm (chỉ Quản lý, quá trình chưa đóng) --}}
+            @if ($changingLead)
+                <form wire:submit="changeLead" class="flex flex-col gap-3 rounded-[12px] border border-gray-200 bg-gray-50 p-4">
+                    <h3 class="text-[15px] font-bold">{{ __('process.lead_change.title', ['code' => $selected->code]) }}</h3>
+                    <p class="text-[13px] text-gray-600">{{ __('process.lead_change.intro', ['name' => $selected->lead->full_name]) }}</p>
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div class="flex min-w-0 flex-[1_1_280px] flex-col gap-1.5">
+                            <label for="truong-nhom-moi" class="text-[13px] font-semibold text-gray-700">{{ __('process.lead_change.new_lead') }}</label>
+                            <select id="truong-nhom-moi" wire:model="newLeadId" @error('newLeadId') aria-invalid="true" aria-describedby="truong-nhom-moi-loi" @enderror
+                                    class="h-10 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:outline-none @error('newLeadId') border-[#DC2626] @enderror">
+                                <option value="">— {{ __('process.open.choose_lead') }} —</option>
+                                @foreach ($this->leadCandidates as $user)
+                                    @if ($user->id !== $selected->lead_id)
+                                        <option value="{{ $user->id }}">{{ $user->full_name }} · {{ $user->roleCode()->label() }}</option>
+                                    @endif
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="{{ $button }} cursor-pointer bg-primary text-white hover:bg-[#1D4ED8]">{{ __('process.lead_change.save') }}</button>
+                        <button type="button" wire:click="cancelEdits" class="{{ $button }} cursor-pointer border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">{{ __('process.open.cancel') }}</button>
+                    </div>
+                    @error('newLeadId') <span id="truong-nhom-moi-loi" class="text-[13px] font-semibold text-[#B91C1C]">{{ $message }}</span> @enderror
+                </form>
+            @endif
 
             @if ($selected->reason)
                 <p class="text-sm"><b>{{ __('history.reason') }}:</b> {{ $selected->reason }}</p>
@@ -181,10 +217,58 @@
             </div>
 
             @if ($tab === 'changes')
-                <p class="text-[13px] text-gray-600">
-                    {{ $selected->previous ? __('history.compared_to', ['code' => $selected->previous->code]) : __('history.first_process') }}
-                </p>
-                @if ($selected->requirements->isEmpty())
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-[13px] text-gray-600">
+                        {{ $selected->previous ? __('history.compared_to', ['code' => $selected->previous->code]) : __('history.first_process') }}
+                    </p>
+                    @if ($reqDraft === null && ! $selected->isLocked())
+                        @can('manage', $selected)
+                            <button type="button" wire:click="startEditRequirements" class="{{ $button }} h-9 cursor-pointer border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">
+                                {{ __('history.edit_requirements') }}
+                            </button>
+                        @endcan
+                    @endif
+                </div>
+                @if ($reqDraft !== null)
+                    {{-- Sửa yêu cầu: thứ tự trong danh sách là Y1, Y2… sau khi lưu --}}
+                    <form wire:submit="saveRequirements" class="flex flex-col gap-3">
+                        @forelse ($reqDraft as $i => $row)
+                            <div wire:key="draft-{{ $i }}-{{ $row['id'] ?? 'moi' }}" class="flex flex-col gap-2 rounded-[10px] border border-gray-200 p-3">
+                                <div class="grid grid-cols-[auto_minmax(0,1.2fr)_minmax(0,5fr)_auto] items-start gap-2.5">
+                                    <span class="mt-2.5 text-xs font-bold text-gray-500">Y{{ $i + 1 }}</span>
+                                    <select wire:model="reqDraft.{{ $i }}.kind" aria-label="{{ __('process.open.requirement_kind', ['code' => 'Y'.($i + 1)]) }}"
+                                            class="h-10 rounded-[8px] border border-gray-300 bg-white px-2.5 text-sm focus:border-primary focus:outline-none">
+                                        @foreach (RequirementKind::cases() as $case)
+                                            <option value="{{ $case->value }}">{{ $case->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div class="flex min-w-0 flex-col gap-1">
+                                        <input type="text" maxlength="255" wire:model="reqDraft.{{ $i }}.title" aria-label="{{ __('process.open.requirement_title_of', ['code' => 'Y'.($i + 1)]) }}"
+                                               placeholder="{{ __('process.open.requirement_placeholder') }}"
+                                               class="h-10 w-full rounded-[8px] border border-gray-300 bg-white px-2.5 text-sm focus:border-primary focus:outline-none @error('reqDraft.'.$i.'.title') border-[#DC2626] @enderror">
+                                        @error('reqDraft.'.$i.'.title') <span class="text-[13px] font-semibold text-[#B91C1C]">{{ __('process.open.errors.requirement_title', ['code' => 'Y'.($i + 1)]) }}</span> @enderror
+                                    </div>
+                                    <button type="button" wire:click="removeDraftRequirement({{ $i }})" aria-label="{{ __('process.open.remove_requirement', ['code' => 'Y'.($i + 1)]) }}"
+                                            class="flex size-10 cursor-pointer items-center justify-center rounded-[8px] text-gray-500 hover:bg-gray-100 hover:text-[#B91C1C]">✕</button>
+                                </div>
+                                <input type="text" maxlength="2000" wire:model="reqDraft.{{ $i }}.note" aria-label="{{ __('process.open.requirement_note_of', ['code' => 'Y'.($i + 1)]) }}"
+                                       placeholder="{{ __('process.open.requirement_note_placeholder') }}"
+                                       class="h-10 w-full rounded-[8px] border border-gray-300 bg-white px-2.5 text-sm focus:border-primary focus:outline-none">
+                            </div>
+                        @empty
+                            <p class="text-sm text-gray-600">{{ __('history.no_requirements') }}</p>
+                        @endforelse
+                        <p class="text-[13px] text-gray-600">{{ __('history.requirements_delete_hint') }}</p>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" wire:click="addDraftRequirement" class="{{ $button }} cursor-pointer border border-dashed border-gray-400 bg-white text-gray-900 hover:bg-gray-50">
+                                + {{ __('process.open.add_requirement') }}
+                            </button>
+                            <span class="flex-1"></span>
+                            <button type="button" wire:click="cancelEdits" class="{{ $button }} cursor-pointer border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">{{ __('process.open.cancel') }}</button>
+                            <button type="submit" class="{{ $button }} cursor-pointer bg-primary text-white hover:bg-[#1D4ED8]">{{ __('history.save_requirements') }}</button>
+                        </div>
+                    </form>
+                @elseif ($selected->requirements->isEmpty())
                     <p class="text-sm text-gray-600">{{ __('history.no_requirements') }}</p>
                 @else
                     <ul class="flex flex-col gap-2">

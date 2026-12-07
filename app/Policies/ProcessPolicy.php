@@ -21,7 +21,7 @@ class ProcessPolicy
 
     public function manage(User $user, Process $process): bool
     {
-        return $user->isAdmin() || $process->lead_id === $user->id;
+        return $user->isAdmin() || (int) $process->lead_id === (int) $user->id;
     }
 
     public function changeLead(User $user, Process $process): bool

@@ -2,12 +2,17 @@
 
 namespace App\Livewire\Projects;
 
+use App\Actions\Processes\ChangeProcessLead;
+use App\Actions\Processes\OpenProcess;
+use App\Actions\Processes\SaveRequirements;
 use App\Enums\ProjectStatus;
+use App\Enums\RequirementKind;
 use App\Enums\TaskStatus;
 use App\Models\Process;
 use App\Models\Project;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -50,14 +55,122 @@ class History extends Component
         }
     }
 
+    /** Dòng báo sau khi lưu (đổi trưởng nhóm, sửa yêu cầu). */
+    public string $notice = '';
+
+    /** Đang mở khung Đổi trưởng nhóm. */
+    public bool $changingLead = false;
+
+    public string $newLeadId = '';
+
+    /** Đang sửa yêu cầu: [['id' => ?int, 'kind' => 'add', 'title' => '', 'note' => '']]. */
+    public ?array $reqDraft = null;
+
     public function select(string $code): void
     {
         $this->selectedCode = $code;
+        $this->cancelEdits();
+    }
+
+    public function cancelEdits(): void
+    {
+        $this->changingLead = false;
+        $this->newLeadId = '';
+        $this->notice = '';
+        $this->reqDraft = null;
+        $this->resetValidation();
+    }
+
+    // ---- Đổi trưởng nhóm (chỉ Quản lý, quá trình chưa đóng) ----
+
+    public function startChangeLead(): void
+    {
+        $this->authorize('changeLead', $this->selected);
+        $this->cancelEdits();
+        $this->changingLead = true;
+    }
+
+    public function changeLead(ChangeProcessLead $action): void
+    {
+        $process = $this->selected;
+        $this->authorize('changeLead', $process);
+
+        $this->validate(
+            ['newLeadId' => ['required', Rule::in(OpenProcess::leadCandidates()->pluck('id')->map(fn ($id) => (string) $id)->all())]],
+            ['newLeadId.required' => __('process.open.errors.lead_required'), 'newLeadId.in' => __('process.open.errors.lead_invalid')],
+        );
+
+        $action->handle(auth()->user(), $process, (int) $this->newLeadId);
+
+        $this->cancelEdits();
+        unset($this->processes, $this->selected);
+        $this->notice = __('process.lead_change.done', ['code' => $process->code]);
+    }
+
+    // ---- Sửa yêu cầu (trưởng nhóm của quá trình hoặc Quản lý, quá trình chưa đóng) ----
+
+    public function startEditRequirements(): void
+    {
+        $process = $this->selected;
+        $this->authorize('manage', $process);
+        abort_if($process->isLocked(), 403);
+
+        $this->cancelEdits();
+        $this->tab = 'changes';
+        $this->reqDraft = $process->requirements->map(fn ($r) => [
+            'id' => $r->id, 'kind' => $r->kind->value, 'title' => $r->title, 'note' => (string) $r->note,
+        ])->all();
+    }
+
+    public function addDraftRequirement(): void
+    {
+        if ($this->reqDraft !== null) {
+            $this->reqDraft[] = ['id' => null, 'kind' => RequirementKind::Add->value, 'title' => '', 'note' => ''];
+        }
+    }
+
+    public function removeDraftRequirement(int $i): void
+    {
+        unset($this->reqDraft[$i]);
+        $this->reqDraft = array_values($this->reqDraft ?? []);
+    }
+
+    public function saveRequirements(SaveRequirements $action): void
+    {
+        $process = $this->selected;
+        $this->authorize('manage', $process);
+
+        $this->validate([
+            'reqDraft' => ['array', 'max:50'],
+            'reqDraft.*.kind' => ['required', Rule::enum(RequirementKind::class)],
+            'reqDraft.*.title' => ['required', 'string', 'max:255'],
+            'reqDraft.*.note' => ['nullable', 'string', 'max:2000'],
+        ], [], [
+            'reqDraft.*.title' => __('process.open.requirement_title'),
+        ]);
+
+        $action->handle(auth()->user(), $process, array_map(fn ($r) => [
+            'id' => $r['id'] ?? null,
+            'kind' => $r['kind'],
+            'title' => trim($r['title']),
+            'note' => trim($r['note'] ?? ''),
+        ], $this->reqDraft ?? []));
+
+        $this->cancelEdits();
+        unset($this->processes, $this->selected);
+        $this->notice = __('history.requirements_saved', ['code' => $process->code]);
     }
 
     public function showTab(string $tab): void
     {
         $this->tab = $tab === 'qa' ? 'qa' : 'changes';
+    }
+
+    /** Danh sách chọn trưởng nhóm mới. */
+    #[Computed]
+    public function leadCandidates(): Collection
+    {
+        return OpenProcess::leadCandidates();
     }
 
     #[Computed]
