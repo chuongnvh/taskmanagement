@@ -161,40 +161,41 @@ describe('sửa và lưu (nháp)', function () {
         $page->assertSee('1 người có thay đổi chưa lưu');
     });
 
-    it('đổi quyền theo dự án: thêm, đổi, bỏ dự án; ghi nhật ký', function () {
+    it('dự án tham gia chỉ hiển thị (tên, quyền, link mở dự án), không có ô chọn để sửa', function () {
         trang()->call('select', $this->member->id)
-            ->set("drafts.{$this->member->id}.projects.{$this->web->id}", 'view')
-            ->set("drafts.{$this->member->id}.projects.{$this->appProject->id}", 'member')
-            ->call('save')->assertHasNoErrors();
+            ->assertSee('Dự án tham gia')
+            ->assertSee('Chỉ để xem. Thêm, bỏ hoặc đổi quyền ở Thiết lập dự án.')
+            ->assertSee('Ra mắt website')
+            ->assertSee('href="'.route('projects.show', $this->web).'"', escape: false)
+            ->assertDontSee('Ứng dụng nội bộ')
+            ->assertDontSee('Không tham gia')
+            ->assertDontSee('aria-label="Quyền ở dự án', escape: false);
 
-        $roles = $this->member->fresh()->projects->mapWithKeys(fn ($p) => [$p->code => $p->pivot->project_role]);
-        expect($roles->all())->toEqual(['WEB' => ProjectRole::View, 'APP' => ProjectRole::Member])
-            ->and(ActivityLog::where('action', 'user.projects_change')->count())->toBe(1);
-
-        trang()->call('select', $this->member->id)
-            ->set("drafts.{$this->member->id}.projects.{$this->web->id}", 'none')
-            ->call('save');
-        expect($this->member->fresh()->projects->pluck('code')->all())->toBe(['APP']);
+        // Nháp chỉ có vai trò và khóa: không còn chỗ gửi dữ liệu dự án.
+        expect(array_keys(trang()->call('select', $this->member->id)->get('drafts')[$this->member->id]))
+            ->toBe(['role', 'locked', 'locked_reason']);
     });
 
-    it('đổi sang Khách thì các dự án Nhân viên tự hạ xuống Chỉ xem', function () {
+    it('chưa tham gia dự án nào thì ghi rõ', function () {
+        $other = User::factory()->create();
+
+        trang()->call('select', $other->id)->assertSee('Chưa tham gia dự án nào.');
+    });
+
+    it('Quản lý: ghi chú xem và quản trị mọi dự án, danh sách là dự án trực tiếp làm việc', function () {
+        trang()->call('select', $this->admin->id)
+            ->assertSee('Dự án trực tiếp làm việc')
+            ->assertSee('Quản lý xem và quản trị được mọi dự án.');
+    });
+
+    it('đổi sang Khách thì khi lưu các dự án Nhân viên chuyển thành Chỉ xem, có ghi nhật ký', function () {
         trang()->call('select', $this->member->id)
             ->set("drafts.{$this->member->id}.role", 'guest')
-            ->assertSet("drafts.{$this->member->id}.projects.{$this->web->id}", 'view')
             ->call('save')->assertHasNoErrors();
 
-        expect($this->member->fresh()->projects->sole()->pivot->project_role)->toBe(ProjectRole::View);
-    });
-
-    it('máy chủ từ chối Khách làm Nhân viên ở dự án, kể cả gửi thẳng', function () {
-        $guest = User::factory()->guest()->create();
-
-        trang()->call('select', $guest->id)
-            ->set("drafts.{$guest->id}.projects.{$this->web->id}", 'member')
-            ->call('save')
-            ->assertHasErrors('projects');
-
-        expect($guest->fresh()->projects)->toBeEmpty();
+        expect($this->member->fresh()->projects->sole()->pivot->project_role)->toBe(ProjectRole::View)
+            ->and(ActivityLog::where('action', 'user.projects_change')->sole()->data)
+            ->toEqual(['before' => [$this->web->id => 'member'], 'after' => [$this->web->id => 'view']]);
     });
 
     it('khóa và mở khóa là nháp, có lý do, ghi nhật ký', function () {
@@ -248,8 +249,8 @@ describe('quy tắc bảo vệ', function () {
         $action = app(UpdateUserAccess::class);
 
         expect(fn () => $change === 'role'
-            ? $action->handle($this->admin, $b, RoleCode::Member, [], false)
-            : $action->handle($this->admin, $b, RoleCode::Admin, [], true))
+            ? $action->handle($this->admin, $b, RoleCode::Member, false)
+            : $action->handle($this->admin, $b, RoleCode::Admin, true))
             ->toThrow(ValidationException::class, 'ít nhất một Quản lý');
 
         expect($b->fresh()->isAdmin())->toBeTrue()
@@ -310,21 +311,21 @@ describe('mời nhân viên', function () {
             ->assertSee('Email này đã có tài khoản');
     });
 
-    it('người chờ kích hoạt: sửa vai trò, dự án thì ghi vào lời mời; gửi lại lời mời', function () {
+    it('người chờ kích hoạt: hiện dự án từ lời mời, đổi vai trò thì ghi vào lời mời; gửi lại lời mời', function () {
         trang()->set('inviteEmail', 'lan@congty.vn')->set('inviteName', 'Ngô Thị Lan')
             ->set('inviteProjects', [$this->web->id])->call('invite');
         $user = User::where('email', 'lan@congty.vn')->sole();
 
         trang()->call('select', $user->id)
             ->assertSee('Người này chưa kích hoạt')
-            ->assertSet("drafts.{$user->id}.projects.{$this->web->id}", 'member')
+            ->assertSee('Sẽ tham gia khi kích hoạt tài khoản.')
+            ->assertSee('Ra mắt website')
             ->set("drafts.{$user->id}.role", 'pm')
-            ->set("drafts.{$user->id}.projects.{$this->appProject->id}", 'member')
             ->call('save')->assertHasNoErrors();
 
         expect($user->fresh()->projects)->toBeEmpty()
-            ->and(Invitation::whereNull('accepted_at')->sole()->project_roles)
-            ->toEqual([(string) $this->web->id => 'member', (string) $this->appProject->id => 'member']);
+            ->and(Invitation::whereNull('accepted_at')->sole()->role->code)->toBe(RoleCode::Pm)
+            ->and(Invitation::whereNull('accepted_at')->sole()->project_roles)->toEqual([(string) $this->web->id => 'member']);
 
         trang()->call('select', $user->id)->call('resendInvite')
             ->assertSee('Đã gửi lại lời mời tới lan@congty.vn.');

@@ -7,31 +7,27 @@ use App\Enums\RoleCode;
 use App\Enums\UserStatus;
 use App\Models\ActivityLog;
 use App\Models\Invitation;
-use App\Models\Project;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Lưu thay đổi của một người ở trang Nhân viên và phân quyền (F-USR-01):
- * vai trò, quyền theo từng dự án, khóa/mở khóa. Chạy trong một giao dịch, ghi nhật ký từng thay đổi.
+ * Lưu thay đổi của một người ở trang Nhân viên và phân quyền (F-USR-01): vai trò, khóa/mở khóa.
+ * Dự án tham gia KHÔNG sửa ở đây (chỉ sửa ở Thiết lập dự án, F-PRJ-00).
+ * Chạy trong một giao dịch, ghi nhật ký từng thay đổi.
  *
  * Quy tắc (kiểm tra ở máy chủ):
  * - Không tự đổi vai trò, không tự khóa chính mình.
  * - Công ty luôn còn ít nhất một Quản lý đang hoạt động.
- * - Khách chỉ "Chỉ xem" ở dự án.
+ * - Đổi sang Khách: các dự án đang "Nhân viên" chuyển thành "Chỉ xem" (Khách chỉ được xem).
  * - Hạ Quản lý xuống vai trò khác thì xóa xác minh 2 bước (vai trò khác không có xác minh 2 bước).
- * - Người chờ kích hoạt: vai trò và dự án ghi vào lời mời đang chờ, có hiệu lực khi kích hoạt.
+ * - Người chờ kích hoạt: vai trò ghi cả vào lời mời đang chờ, có hiệu lực khi kích hoạt.
  */
 class UpdateUserAccess
 {
-    /**
-     * @param  array<int|string, string>  $projectRoles  id dự án → 'view' | 'member' (không có = không tham gia)
-     */
-    public function handle(User $actor, User $user, RoleCode $role, array $projectRoles, bool $locked, ?string $lockedReason = null): void
+    public function handle(User $actor, User $user, RoleCode $role, bool $locked, ?string $lockedReason = null): void
     {
-        $projectRoles = $this->cleanProjectRoles($projectRoles, $role);
         $currentRole = $user->roleCode();
         $currentlyLocked = $user->status === UserStatus::Locked;
 
@@ -39,7 +35,7 @@ class UpdateUserAccess
             throw ValidationException::withMessages(['user' => __('users.errors.self')]);
         }
 
-        DB::transaction(function () use ($actor, $user, $role, $projectRoles, $locked, $lockedReason, $currentRole, $currentlyLocked) {
+        DB::transaction(function () use ($actor, $user, $role, $locked, $lockedReason, $currentRole, $currentlyLocked) {
             $user = User::lockForUpdate()->findOrFail($user->id);
 
             // Hạ vai trò hoặc khóa một Quản lý đang hoạt động: phải còn Quản lý hoạt động khác.
@@ -81,58 +77,47 @@ class UpdateUserAccess
 
             $user->save();
 
-            $this->saveProjectRoles($actor, $user, $role, $projectRoles);
+            if ($role !== $currentRole) {
+                $this->syncPendingInvitation($user, $role);
+
+                if ($role === RoleCode::Guest) {
+                    $this->downgradeToViewOnly($actor, $user);
+                }
+            }
         });
     }
 
-    /** Bỏ dự án không tồn tại hoặc giá trị lạ; Khách chỉ được "Chỉ xem". */
-    private function cleanProjectRoles(array $projectRoles, RoleCode $role): array
+    /** Người chờ kích hoạt: vai trò trong lời mời đang chờ cũng đổi theo. */
+    private function syncPendingInvitation(User $user, RoleCode $role): void
     {
-        $existing = Project::whereIn('id', array_keys($projectRoles))->pluck('id')->all();
-        $clean = [];
-
-        foreach ($projectRoles as $projectId => $value) {
-            $projectRole = ProjectRole::tryFrom((string) $value);
-
-            if ($projectRole === null || ! in_array((int) $projectId, $existing, true)) {
-                continue;
-            }
-
-            if ($role === RoleCode::Guest && $projectRole !== ProjectRole::View) {
-                throw ValidationException::withMessages(['projects' => __('users.errors.guest_view_only')]);
-            }
-
-            $clean[(int) $projectId] = $projectRole->value;
+        if ($user->status !== UserStatus::Pending) {
+            return;
         }
 
-        ksort($clean);
-
-        return $clean;
+        $invitation = Invitation::where('email', $user->email)->whereNull('accepted_at')->latest('id')->first();
+        $invitation?->update(['role_id' => Role::byCode($role)->id]);
     }
 
-    private function saveProjectRoles(User $actor, User $user, RoleCode $role, array $projectRoles): void
+    /** Khách chỉ được "Chỉ xem": các dự án đang "Nhân viên" (hoặc trong lời mời đang chờ) chuyển thành "Chỉ xem". */
+    private function downgradeToViewOnly(User $actor, User $user): void
     {
-        // Người chờ kích hoạt chưa có tên trong dự án: ghi vào lời mời đang chờ.
         if ($user->status === UserStatus::Pending) {
             $invitation = Invitation::where('email', $user->email)->whereNull('accepted_at')->latest('id')->first();
             $before = $invitation?->project_roles ?? [];
-
-            $invitation?->update([
-                'role_id' => Role::byCode($role)->id,
-                'project_roles' => $projectRoles ?: null,
-            ]);
+            $after = array_map(fn () => ProjectRole::View->value, $before);
+            $invitation?->update(['project_roles' => $after ?: null]);
         } else {
             $before = $user->projects()->get()
-                ->mapWithKeys(fn ($p) => [$p->id => $p->pivot->project_role->value])->sort()->all();
-            ksort($before);
+                ->mapWithKeys(fn ($p) => [$p->id => $p->pivot->project_role->value])->all();
+            $after = array_map(fn () => ProjectRole::View->value, $before);
 
-            $user->projects()->sync(array_map(fn ($r) => ['project_role' => $r], $projectRoles));
+            foreach (array_keys($before) as $projectId) {
+                $user->projects()->updateExistingPivot($projectId, ['project_role' => ProjectRole::View->value]);
+            }
         }
 
-        $before = collect($before)->mapWithKeys(fn ($r, $id) => [(int) $id => $r])->sortKeys()->all();
-
-        if ($before !== $projectRoles) {
-            ActivityLog::record('user.projects_change', $user, ['before' => $before, 'after' => $projectRoles], actor: $actor);
+        if ($before != $after) {
+            ActivityLog::record('user.projects_change', $user, ['before' => $before, 'after' => $after], actor: $actor);
         }
     }
 

@@ -239,31 +239,35 @@
                         @endif
                     </div>
 
-                    {{-- Quyền theo dự án --}}
+                    {{-- Dự án tham gia: CHỈ HIỂN THỊ. Sửa thành viên ở Thiết lập dự án (F-PRJ-00). --}}
+                    @php $isAdminRole = $selected->roleCode() === RoleCode::Admin; @endphp
                     <div class="flex flex-col gap-2">
-                        <span class="{{ $label }}">{{ __('users.project_roles') }}</span>
-                        <span class="text-[13px] text-gray-600">{{ __('users.project_roles_hint') }}</span>
-                        @forelse ($this->projects as $project)
-                            <div wire:key="pr-{{ $selected->id }}-{{ $project->id }}" class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center gap-3">
-                                <span class="flex min-w-0 items-center gap-2 text-sm">
-                                    <span aria-hidden="true" class="size-2.5 shrink-0 rounded-[3px]" style="background: {{ $project->color }}"></span>
-                                    <span class="truncate">{{ $project->name }}</span>
-                                    @if ($project->status === \App\Enums\ProjectStatus::Done)
-                                        <span class="text-[11px] font-semibold text-gray-500">{{ __('users.project_done') }}</span>
-                                    @endif
-                                </span>
-                                <select wire:model.live="drafts.{{ $selected->id }}.projects.{{ $project->id }}"
-                                        aria-label="{{ __('users.project_role_for', ['name' => $project->name]) }}" class="{{ $input }} h-9">
-                                    <option value="none">{{ __('users.project_none') }}</option>
-                                    <option value="view">{{ ProjectRole::View->label() }}</option>
-                                    @if ($draftRole !== RoleCode::Guest)
-                                        <option value="member">{{ ProjectRole::Member->label() }}</option>
-                                    @endif
-                                </select>
-                            </div>
-                        @empty
-                            <span class="text-sm text-gray-600">{{ __('users.no_projects_yet') }}</span>
-                        @endforelse
+                        <span class="{{ $label }}">{{ $isAdminRole ? __('users.projects_admin_title') : __('users.project_roles') }}</span>
+                        <span class="text-[13px] text-gray-600">
+                            {{ $isAdminRole ? __('users.projects_admin_hint') : __('users.project_roles_hint') }}
+                        </span>
+                        @if ($selected->status === UserStatus::Pending && $this->memberships->isNotEmpty())
+                            <span class="text-[13px] font-semibold text-[#B45309]">{{ __('users.projects_pending') }}</span>
+                        @endif
+                        <ul class="flex flex-col gap-1">
+                            @forelse ($this->memberships as $row)
+                                <li wire:key="m-{{ $selected->id }}-{{ $row['project']->id }}"
+                                    class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50">
+                                    <a href="{{ route('projects.show', $row['project']) }}" class="flex min-w-0 items-center gap-2 text-sm hover:underline">
+                                        <span aria-hidden="true" class="size-2.5 shrink-0 rounded-[3px]" style="background: {{ $row['project']->color }}"></span>
+                                        <span class="truncate">{{ $row['project']->name }}</span>
+                                        @if ($row['project']->status === \App\Enums\ProjectStatus::Done)
+                                            <span class="text-[11px] font-semibold text-gray-500">{{ __('users.project_done') }}</span>
+                                        @endif
+                                    </a>
+                                    <span class="w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $row['role'] === ProjectRole::Member ? 'bg-[#DBEAFE] text-[#1E40AF]' : 'bg-gray-100 text-gray-700' }}">
+                                        {{ $row['role']->label() }}
+                                    </span>
+                                </li>
+                            @empty
+                                <li class="text-sm text-gray-600">{{ __('users.no_memberships') }}</li>
+                            @endforelse
+                        </ul>
                     </div>
 
                     {{-- Khóa / mở khóa (vào nháp, có hiệu lực khi lưu) --}}

@@ -72,7 +72,7 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 - Dự án **không có trưởng nhóm cố định**; trưởng nhóm được chọn cho từng quá trình ở F-PRJ-03.
 - Chọn thành viên dự án, mỗi người là "Nhân viên" hoặc "Chỉ xem"; mời khách/đối tác bằng email (chỉ xem và đặt câu hỏi).
 - Tùy chọn "Mở luôn quá trình đầu tiên (v1.0)" để chuyển thẳng sang F-PRJ-03.
-- **Thiết lập dự án** (nút ở Lịch sử dự án): chỉ Quản lý sửa thông tin, thời gian, ngân sách và thành viên dự án.
+- **Thiết lập dự án** (nút ở Lịch sử dự án): chỉ Quản lý sửa thông tin, thời gian, ngân sách và thành viên dự án. Đây là **nơi duy nhất** sửa thành viên dự án (thêm, bỏ, đổi "Nhân viên" / "Chỉ xem"); trang Nhân viên và phân quyền chỉ hiển thị. Khách chỉ được "Chỉ xem".
 
 **Tiêu chí chấp nhận:** không lưu được dự án khi thiếu tên, mã hoặc ngày; người không phải Quản lý không mở được trang tạo dự án và trang thiết lập dự án (kể cả gõ thẳng đường dẫn).
 
@@ -178,7 +178,8 @@ Không mở được quá trình mới khi quá trình trước chưa đóng, tr
 
 - Thanh tóm tắt gọn: lọc theo vai trò, đếm theo trạng thái (Đang hoạt động / Chờ kích hoạt / Đã khóa).
 - Chỉ Quản lý dùng trang này. Mời nhân viên bằng email + vai trò + dự án tham gia; hệ thống gửi thư mời. Không mời được email đã có tài khoản.
-- Sửa vai trò, dự án, khóa/mở khóa: thay đổi giữ ở dạng nháp có dấu "Chưa lưu", chỉ có hiệu lực khi bấm "Lưu thay đổi".
+- Sửa vai trò, khóa/mở khóa: thay đổi giữ ở dạng nháp có dấu "Chưa lưu", chỉ có hiệu lực khi bấm "Lưu thay đổi". Đổi sang Khách thì các dự án người đó đang là "Nhân viên" tự chuyển thành "Chỉ xem" (có ghi nhật ký).
+- **Dự án tham gia chỉ hiển thị** (tên dự án, quyền "Nhân viên" / "Chỉ xem", bấm để mở dự án); sửa ở Thiết lập dự án (F-PRJ-00). Với Quản lý, ghi chú rằng Quản lý xem và quản trị mọi dự án, danh sách chỉ là các dự án người đó trực tiếp làm việc. Người chờ kích hoạt: hiện dự án đã chọn lúc mời, "sẽ tham gia khi kích hoạt". Khi mời vẫn chọn dự án tham gia ban đầu.
 - **Bảng quyền theo vai trò (chỉ để xem):** hàng là quyền, cột là vai trò. Bản đầu quyền **cố định** theo bảng dưới, không có nút chỉnh (phương án B). Mọi màn hình kiểm tra quyền qua **một chỗ duy nhất** và quyền vẫn lưu trong `permissions`, `role_permissions`, để sau này mở chức năng bật/tắt từng ô mà không phải sửa các màn hình.
 
   Quyền có hai lớp: vai trò có quyền (bảng dưới) **và** đúng phạm vi. "Quá trình mình" = quá trình người đó là trưởng nhóm (`processes.lead_id`). Quyền của Trưởng nhóm, Nhân viên, Khách chỉ có hiệu lực trong dự án người đó tham gia. Quản lý có mọi quyền ở mọi dự án.

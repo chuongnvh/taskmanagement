@@ -51,8 +51,8 @@ class Index extends Component
     public ?int $selectedId = null;
 
     /**
-     * Nháp theo từng người: id → ['role' => mã vai trò, 'projects' => [id dự án => 'none'|'view'|'member'],
-     * 'locked' => bool, 'locked_reason' => string].
+     * Nháp theo từng người: id → ['role' => mã vai trò, 'locked' => bool, 'locked_reason' => string].
+     * Dự án tham gia không sửa ở đây (chỉ hiển thị; sửa ở Thiết lập dự án, F-PRJ-00).
      */
     public array $drafts = [];
 
@@ -108,20 +108,6 @@ class Index extends Component
         $this->tab = $tab === 'roles' ? 'roles' : 'users';
     }
 
-    /** Đổi vai trò trong nháp: Khách chỉ "Chỉ xem" nên hạ các dự án "Nhân viên" xuống "Chỉ xem". */
-    public function updatedDrafts($value, string $key): void
-    {
-        [$id, $field] = array_pad(explode('.', $key, 3), 2, null);
-
-        if ($field === 'role' && $value === RoleCode::Guest->value && isset($this->drafts[$id]['projects'])) {
-            foreach ($this->drafts[$id]['projects'] as $projectId => $projectRole) {
-                if ($projectRole === ProjectRole::Member->value) {
-                    $this->drafts[$id]['projects'][$projectId] = ProjectRole::View->value;
-                }
-            }
-        }
-    }
-
     public function toggleLock(): void
     {
         $id = $this->selectedId;
@@ -145,9 +131,7 @@ class Index extends Component
             throw ValidationException::withMessages(['user' => __('validation.in', ['attribute' => __('users.role')])]);
         }
 
-        $projects = array_filter($draft['projects'], fn ($r) => $r !== 'none');
-
-        $update->handle(auth()->user(), $user, $role, $projects, (bool) $draft['locked'], $draft['locked_reason'] ?? null);
+        $update->handle(auth()->user(), $user, $role, (bool) $draft['locked'], $draft['locked_reason'] ?? null);
 
         unset($this->drafts[$user->id]);
         $this->ensureDraft($user->id);
@@ -284,6 +268,32 @@ class Index extends Component
         return $this->selectedId ? User::with(['role', 'projects'])->find($this->selectedId) : null;
     }
 
+    /**
+     * Dự án người được chọn tham gia, chỉ để xem: danh sách ['project' => Project, 'role' => ProjectRole].
+     * Người chờ kích hoạt: lấy từ lời mời đang chờ (sẽ tham gia khi kích hoạt).
+     */
+    #[Computed]
+    public function memberships(): Collection
+    {
+        $user = $this->selected;
+
+        if ($user === null) {
+            return collect();
+        }
+
+        if ($user->status === UserStatus::Pending) {
+            $invitation = Invitation::where('email', $user->email)->whereNull('accepted_at')->latest('id')->first();
+            $roles = collect($invitation?->project_roles ?? []);
+
+            return Project::whereIn('id', $roles->keys())->orderBy('name')->get()
+                ->map(fn ($p) => ['project' => $p, 'role' => ProjectRole::tryFrom($roles[$p->id] ?? '')])
+                ->filter(fn ($row) => $row['role'] !== null)->values();
+        }
+
+        return $user->projects->sortBy('name')
+            ->map(fn ($p) => ['project' => $p, 'role' => $p->pivot->project_role])->values();
+    }
+
     /** 5 dòng nhật ký gần nhất: việc người này làm, hoặc việc làm với người này. */
     #[Computed]
     public function activity(): Collection
@@ -345,24 +355,11 @@ class Index extends Component
         }
     }
 
-    /** Giá trị nháp ban đầu lấy từ dữ liệu thật (người chờ kích hoạt: lấy dự án từ lời mời). */
+    /** Giá trị nháp ban đầu lấy từ dữ liệu thật. */
     private function draftFor(User $user): array
     {
-        if ($user->status === UserStatus::Pending) {
-            $invitation = Invitation::where('email', $user->email)->whereNull('accepted_at')->latest('id')->first();
-            $current = collect($invitation?->project_roles ?? [])->mapWithKeys(fn ($r, $id) => [(int) $id => $r]);
-        } else {
-            $current = $user->projects->mapWithKeys(fn ($p) => [$p->id => $p->pivot->project_role->value]);
-        }
-
-        $projects = [];
-        foreach ($this->projects as $project) {
-            $projects[$project->id] = $current[$project->id] ?? 'none';
-        }
-
         return [
             'role' => $user->roleCode()->value,
-            'projects' => $projects,
             'locked' => $user->status === UserStatus::Locked,
             'locked_reason' => (string) $user->locked_reason,
         ];
