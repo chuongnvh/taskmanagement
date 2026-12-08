@@ -9,11 +9,11 @@ use App\Actions\Tasks\SaveTask;
 use App\Enums\PermissionCode;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
-use App\Models\CompanySetting;
 use App\Models\Process;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\TaskDue;
 use App\Support\WorkingDays;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -326,7 +326,7 @@ class Board extends Component
     #[Computed]
     public function today(): CarbonImmutable
     {
-        return self::day(CarbonImmutable::now(CompanySetting::timezone()));
+        return TaskDue::today();
     }
 
     /** Mọi việc của quá trình (kể cả Hủy), xếp theo ngày bắt đầu. */
@@ -432,35 +432,13 @@ class Board extends Component
      */
     public function dueInfo(Task $task): array
     {
-        if ($task->status === TaskStatus::Done) {
-            return ['text' => __('board.due.done'), 'tone' => 'done'];
-        }
-        if ($task->status === TaskStatus::Cancelled) {
-            return ['text' => __('board.due.cancelled'), 'tone' => 'cancelled'];
-        }
-
-        $days = (int) $this->today->diffInDays(self::day($task->due_date));
-
-        if ($days < 0) {
-            return $task->status === TaskStatus::Review
-                ? ['text' => __('board.due.review_late', ['days' => -$days]), 'tone' => 'review_late']
-                : ['text' => __('board.due.late', ['days' => -$days]), 'tone' => 'late'];
-        }
-
-        return match (true) {
-            $days === 0 => ['text' => __('board.due.today'), 'tone' => 'soon'],
-            $days <= 2 => ['text' => __('board.due.left', ['days' => $days]), 'tone' => 'soon'],
-            default => ['text' => __('board.due.left', ['days' => $days]), 'tone' => 'normal'],
-        };
+        return TaskDue::info($task, $this->today);
     }
 
-    /**
-     * Ngày thuần (00:00, múi giờ mặc định) từ một ngày hoặc chuỗi Y-m-d, để phép trừ ngày không lệch
-     * giữa "hôm nay" theo giờ Việt Nam và ngày lưu kiểu DATE.
-     */
+    /** Ngày thuần, xem TaskDue::day. */
     private static function day(CarbonInterface|string $value): CarbonImmutable
     {
-        return CarbonImmutable::parse($value instanceof CarbonInterface ? $value->toDateString() : $value);
+        return TaskDue::day($value);
     }
 
     public function render()

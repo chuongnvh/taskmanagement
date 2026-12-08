@@ -6,6 +6,7 @@ use App\Livewire\Processes\Board as ProcessBoard;
 use App\Livewire\Processes\Create as ProcessCreate;
 use App\Livewire\Projects\Form as ProjectForm;
 use App\Livewire\Projects\History as ProjectHistory;
+use App\Livewire\Tasks\MyTasks;
 use App\Livewire\Users\Index as UsersIndex;
 use App\Support\HomeRoute;
 use Illuminate\Support\Facades\Route;
@@ -46,8 +47,8 @@ Route::middleware('auth')->group(function () {
             'primary' => true,
         ]],
     ]))->middleware('can:overview.view')->name('overview');
-    Route::view('/my-tasks', 'placeholder', ['titleKey' => 'nav.my_tasks', 'phase' => 3])
-        ->middleware('can:task.update_own')->name('my-tasks');
+    // Việc của tôi (F-TSK-02): việc được giao cho mình ở mọi dự án; nơi duy nhất cập nhật % tiến độ.
+    Route::get('/my-tasks', MyTasks::class)->middleware('can:task.update_own')->name('my-tasks');
     // Nhân viên và phân quyền (F-USR-01): component Livewire, mọi thao tác kiểm tra admin.manage ở máy chủ.
     Route::get('/users', UsersIndex::class)->middleware('can:admin.manage')->name('users');
     Route::view('/costs', 'placeholder', ['titleKey' => 'nav.costs', 'phase' => 4])
