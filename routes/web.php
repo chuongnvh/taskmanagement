@@ -2,12 +2,11 @@
 
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Processes\Board as ProcessBoard;
 use App\Livewire\Processes\Create as ProcessCreate;
 use App\Livewire\Projects\Form as ProjectForm;
 use App\Livewire\Projects\History as ProjectHistory;
 use App\Livewire\Users\Index as UsersIndex;
-use App\Models\Process;
-use App\Models\Project;
 use App\Support\HomeRoute;
 use Illuminate\Support\Facades\Route;
 
@@ -79,8 +78,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:create,App\Models\Process,project')->name('processes.create');
 
     // Bảng phân công việc của một quá trình (F-TSK-01, làm ở bước 2e). Ví dụ /projects/WEB/processes/v1.1.
-    Route::get('/projects/{project}/processes/{process:code}', fn (Project $project, Process $process) => view('placeholder', [
-        'title' => __('history.board_title', ['code' => $process->code]),
-        'phase' => 2,
-    ]))->middleware('can:view,project')->scopeBindings()->name('processes.board');
+    // Khách không xem được (task.view ✗ trong ma trận quyền).
+    Route::get('/projects/{project}/processes/{process:code}', ProcessBoard::class)
+        ->middleware(['can:view,project', 'can:task.view'])->scopeBindings()->name('processes.board');
 });

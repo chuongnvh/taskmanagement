@@ -17,6 +17,7 @@ return [
     'user.lock' => 'Bị khóa tài khoản',
     'user.unlock' => 'Được mở khóa tài khoản',
     'process.open' => 'Mở quá trình :code',
+    'task.delete' => 'Xóa công việc ":title"',
     'process.lead_change' => 'Đổi trưởng nhóm :code: :before → :after',
     'by' => 'bởi :name',
 ];

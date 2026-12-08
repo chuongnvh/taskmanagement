@@ -24,11 +24,7 @@ class WorkingDays
             return 1;
         }
 
-        $holidays = DB::table('holidays')
-            ->whereBetween('holiday_date', [$start->toDateString(), $end->toDateString()])
-            ->pluck('holiday_date')
-            ->map(fn ($d) => substr((string) $d, 0, 10))
-            ->flip();
+        $holidays = collect(self::holidayDates($start, $end))->flip();
 
         $days = 0;
         for ($day = $start; $day->lessThanOrEqualTo($end); $day = $day->addDay()) {
@@ -38,5 +34,22 @@ class WorkingDays
         }
 
         return max(1, $days);
+    }
+
+    /**
+     * Ngày lễ và ngày nghỉ bù trong khoảng (dạng Y-m-d), ví dụ để tô nền ngày nghỉ trên biểu đồ Gantt.
+     *
+     * @return array<int, string>
+     */
+    public static function holidayDates(CarbonInterface|string $start, CarbonInterface|string $end): array
+    {
+        return DB::table('holidays')
+            ->whereBetween('holiday_date', [
+                CarbonImmutable::parse($start)->toDateString(),
+                CarbonImmutable::parse($end)->toDateString(),
+            ])
+            ->pluck('holiday_date')
+            ->map(fn ($d) => substr((string) $d, 0, 10))
+            ->all();
     }
 }

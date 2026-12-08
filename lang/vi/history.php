@@ -36,5 +36,4 @@ return [
     'requirements_saved' => 'Đã lưu yêu cầu của :code.',
     'requirements_delete_hint' => 'Yêu cầu được đánh số lại Y1, Y2… theo thứ tự trên. Xóa một yêu cầu thì các việc đang gắn với nó vẫn còn, chỉ không còn gắn với yêu cầu nào.',
 
-    'board_title' => 'Bảng phân công việc · :code',
 ];
