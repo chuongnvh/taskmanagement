@@ -14,6 +14,12 @@
     $timeline = $this->timeline;
     $visible = $this->visibleTasks;
     $locked = $process->isLocked();
+    // Thêm/sửa/xóa, chuyển trạng thái: trưởng nhóm của quá trình hoặc Quản lý, khi quá trình chưa đóng (máy chủ kiểm tra lại).
+    $canManage = ! $locked && auth()->user()->can('manage', $process);
+    $label = 'text-[13px] font-semibold text-gray-700';
+    $input = 'h-10 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none';
+    $error = 'text-[13px] font-semibold text-[#B91C1C]';
+    $button = 'inline-flex h-10 cursor-pointer items-center justify-center rounded-[10px] px-4 text-sm font-bold';
     $fmt = fn ($d) => $d?->format('d/m/Y') ?? '—';
     $short = fn ($d) => $d?->format('d/m') ?? '—';
     $section = 'flex flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5';
@@ -177,6 +183,110 @@
                 @endforeach
             </div>
         </div>
+
+        @if ($notice !== '')
+            <p role="status" class="rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-2.5 text-sm text-[#14532D]">{{ $notice }}</p>
+        @endif
+
+        @if ($canManage && $formMode === null)
+            <button type="button" wire:click="openAdd" class="{{ $button }} w-fit bg-primary text-white hover:bg-[#1D4ED8]">+ {{ __('board.form.add') }}</button>
+        @endif
+
+        {{-- Biểu mẫu thêm / sửa việc --}}
+        @if ($canManage && $formMode !== null)
+            @php $editing = $formMode === 'edit' ? $this->tasks->firstWhere('id', $editingId) : null; @endphp
+            <form wire:submit="saveTask" class="flex flex-col gap-4 rounded-[12px] border border-primary/40 bg-[#F8FAFF] p-4" novalidate>
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="text-base font-bold">{{ $editing ? __('board.form.edit_title') : __('board.form.add_title') }}</h3>
+                    @if ($editing)
+                        <span class="text-[13px] text-gray-600">
+                            {{ __('board.form.current_progress') }} <b class="text-gray-900">{{ $editing->progress_pct }}%</b> · {{ $editing->status->label() }}
+                            <span class="text-gray-500">({{ __('board.form.progress_by_assignee') }})</span>
+                        </span>
+                    @endif
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="f-ten" class="{{ $label }}">{{ __('board.form.title_field') }} <span class="text-[#B91C1C]">*</span></label>
+                    <input id="f-ten" type="text" maxlength="255" wire:model="fTitle" placeholder="{{ __('board.form.title_placeholder') }}"
+                           @error('fTitle') aria-invalid="true" aria-describedby="f-ten-loi" @enderror class="{{ $input }} @error('fTitle') border-[#DC2626] @enderror">
+                    @error('fTitle') <span id="f-ten-loi" class="{{ $error }}">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,1.4fr)] gap-3">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="f-giao" class="{{ $label }}">{{ __('board.form.assignee') }} <span class="text-[#B91C1C]">*</span></label>
+                        <select id="f-giao" wire:model="fAssignee" @error('fAssignee') aria-invalid="true" aria-describedby="f-giao-loi" @enderror class="{{ $input }} @error('fAssignee') border-[#DC2626] @enderror">
+                            <option value="">{{ __('board.form.choose_assignee') }}</option>
+                            @foreach ($this->assignees as $user)
+                                <option value="{{ $user->id }}">{{ $user->full_name }}</option>
+                            @endforeach
+                        </select>
+                        @error('fAssignee') <span id="f-giao-loi" class="{{ $error }}">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="f-bd" class="{{ $label }}">{{ __('board.form.start') }} <span class="text-[#B91C1C]">*</span></label>
+                        <input id="f-bd" type="date" wire:model.live="fStart" @error('fStart') aria-invalid="true" @enderror class="{{ $input }} @error('fStart') border-[#DC2626] @enderror">
+                        @error('fStart') <span class="{{ $error }}">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="f-han" class="{{ $label }}">{{ __('board.form.due') }} <span class="text-[#B91C1C]">*</span></label>
+                        <input id="f-han" type="date" wire:model.live="fDue" @error('fDue') aria-invalid="true" @enderror class="{{ $input }} @error('fDue') border-[#DC2626] @enderror">
+                        @error('fDue') <span class="{{ $error }}">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="f-uu-tien" class="{{ $label }}">{{ __('board.form.priority') }}</label>
+                        <select id="f-uu-tien" wire:model="fPriority" class="{{ $input }}">
+                            @foreach (TaskPriority::cases() as $case)
+                                <option value="{{ $case->value }}">{{ $case->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                @if ($fDue !== '' && $fDue > $process->planned_end_date->toDateString())
+                    <span class="text-[13px] font-semibold text-[#B91C1C]">{{ __('board.form.due_after_end', ['date' => $fmt($process->planned_end_date), 'code' => $process->code]) }}</span>
+                @endif
+
+                <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="f-yeu-cau" class="{{ $label }}">{{ __('board.form.requirement') }}</label>
+                        <select id="f-yeu-cau" wire:model="fRequirement" class="{{ $input }}">
+                            <option value="">{{ __('board.form.no_requirement') }}</option>
+                            @foreach ($process->requirements as $req)
+                                <option value="{{ $req->id }}">{{ $req->label() }} · {{ $req->title }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="f-trong-so" class="{{ $label }}">{{ __('board.form.weight') }}</label>
+                        <input id="f-trong-so" type="text" inputmode="decimal" maxlength="7" wire:model="fWeight"
+                               placeholder="{{ $this->autoWeight ? __('board.form.weight_auto', ['days' => $this->autoWeight]) : '' }}"
+                               @error('fWeight') aria-invalid="true" @enderror class="{{ $input }} @error('fWeight') border-[#DC2626] @enderror">
+                        <span class="text-xs text-gray-600">{{ __('board.form.weight_hint', ['days' => $this->autoWeight ?? '—']) }}</span>
+                        @error('fWeight') <span class="{{ $error }}">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="f-mo-ta" class="{{ $label }}">{{ __('board.form.description') }}</label>
+                    <textarea id="f-mo-ta" rows="3" wire:model="fDescription" placeholder="{{ __('board.form.description_placeholder') }}"
+                              class="w-full rounded-[10px] border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"></textarea>
+                </div>
+                <p class="text-xs text-gray-500">{{ __('board.form.docs_later') }}</p>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    @if ($editing)
+                        <button type="button" wire:click="deleteTask"
+                                class="{{ $button }} border {{ $confirmDelete ? 'border-[#DC2626] bg-[#DC2626] text-white' : 'border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEF2F2]' }}">
+                            {{ $confirmDelete ? __('board.form.delete_confirm') : __('board.form.delete') }}
+                        </button>
+                    @endif
+                    <span class="flex-1"></span>
+                    <button type="button" wire:click="closeForm" class="{{ $button }} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50">{{ __('process.open.cancel') }}</button>
+                    <button type="submit" class="{{ $button }} bg-primary text-white hover:bg-[#1D4ED8]">{{ $editing ? __('board.form.save') : __('board.form.add') }}</button>
+                </div>
+            </form>
+        @endif
 
         <div class="grid grid-cols-[repeat(5,minmax(0,1fr))] items-start gap-3">
             @foreach (\App\Livewire\Processes\Board::COLUMNS as $status)

@@ -32,4 +32,10 @@
     @if ($task->needs_help)
         <span class="rounded-[6px] bg-[#FEE2E2] px-2 py-1 text-[11px] font-semibold text-[#991B1B]">{{ __('board.needs_help') }}</span>
     @endif
+    @if ($canManage)
+        <button type="button" wire:click="openEdit({{ $task->id }})" aria-label="{{ __('board.form.edit_aria', ['title' => $task->title]) }}"
+                class="h-8 cursor-pointer rounded-[8px] border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-50">
+            {{ __('board.form.edit') }}
+        </button>
+    @endif
 </article>

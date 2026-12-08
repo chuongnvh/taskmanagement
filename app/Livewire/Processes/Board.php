@@ -2,6 +2,9 @@
 
 namespace App\Livewire\Processes;
 
+use App\Actions\Processes\OpenProcess;
+use App\Actions\Tasks\DeleteTask;
+use App\Actions\Tasks\SaveTask;
 use App\Enums\PermissionCode;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
@@ -9,11 +12,13 @@ use App\Models\CompanySetting;
 use App\Models\Process;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use App\Support\WorkingDays;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -73,6 +78,170 @@ class Board extends Component
     public function filterPriority(string $priority): void
     {
         $this->priority = TaskPriority::tryFrom($priority) ? $priority : '';
+    }
+
+    // ---- Biểu mẫu thêm / sửa việc (trưởng nhóm của quá trình hoặc Quản lý, quá trình chưa đóng) ----
+
+    /** null = đóng; 'add' | 'edit'. */
+    public ?string $formMode = null;
+
+    #[Locked]
+    public ?int $editingId = null;
+
+    public string $fTitle = '';
+
+    public string $fAssignee = '';
+
+    public string $fStart = '';
+
+    public string $fDue = '';
+
+    public string $fPriority = 'normal';
+
+    public string $fDescription = '';
+
+    public string $fRequirement = '';
+
+    /** Trọng số sửa tay; trống = tự tính theo số ngày làm việc. */
+    public string $fWeight = '';
+
+    /** Xóa việc phải bấm hai lần. */
+    public bool $confirmDelete = false;
+
+    /** Dòng báo sau khi lưu, xóa, chuyển trạng thái. */
+    public string $notice = '';
+
+    private function authorizeManage(): void
+    {
+        $this->authorize('manage', $this->process);
+        abort_if($this->process->isLocked(), 403);
+    }
+
+    public function openAdd(): void
+    {
+        $this->authorizeManage();
+        $this->resetForm();
+        $start = self::day($this->process->start_date);
+        $this->fStart = $start->max($this->today)->min(self::day($this->process->planned_end_date))->toDateString();
+        $this->formMode = 'add';
+    }
+
+    public function openEdit(int $taskId): void
+    {
+        $this->authorizeManage();
+        $task = $this->findTask($taskId);
+        $this->resetForm();
+
+        $this->fill([
+            'editingId' => $task->id,
+            'fTitle' => $task->title,
+            'fAssignee' => (string) $task->assignee_id,
+            'fStart' => $task->start_date?->toDateString() ?? '',
+            'fDue' => $task->due_date->toDateString(),
+            'fPriority' => $task->priority->value,
+            'fDescription' => (string) $task->description,
+            'fRequirement' => (string) ($task->requirement_id ?? ''),
+            'fWeight' => $task->weight_override !== null ? rtrim(rtrim((string) $task->weight_override, '0'), '.') : '',
+        ]);
+        $this->formMode = 'edit';
+    }
+
+    public function closeForm(): void
+    {
+        $this->resetForm();
+    }
+
+    private function resetForm(): void
+    {
+        $this->reset('formMode', 'editingId', 'fTitle', 'fAssignee', 'fStart', 'fDue', 'fPriority', 'fDescription', 'fRequirement', 'fWeight', 'confirmDelete', 'notice');
+        $this->resetValidation();
+    }
+
+    public function saveTask(SaveTask $action): void
+    {
+        $this->authorizeManage();
+        $this->fWeight = str_replace(',', '.', trim($this->fWeight));
+
+        $this->validate([
+            'fTitle' => ['required', 'string', 'max:255'],
+            'fAssignee' => ['required', Rule::in($this->assignees->pluck('id')->map(fn ($id) => (string) $id)->all())],
+            'fStart' => ['required', 'date'],
+            'fDue' => ['required', 'date', 'after_or_equal:fStart'],
+            'fPriority' => ['required', Rule::enum(TaskPriority::class)],
+            'fDescription' => ['nullable', 'string', 'max:5000'],
+            'fRequirement' => ['nullable', Rule::in($this->process->requirements->pluck('id')->map(fn ($id) => (string) $id)->all())],
+            'fWeight' => ['nullable', 'numeric', 'min:0.25', 'max:9999'],
+        ], [
+            'fAssignee.in' => __('process.open.errors.assignee_invalid'),
+        ], [
+            'fTitle' => __('board.form.title_field'),
+            'fAssignee' => __('board.form.assignee'),
+            'fStart' => __('board.form.start'),
+            'fDue' => __('board.form.due'),
+            'fWeight' => __('board.form.weight'),
+        ]);
+
+        $task = $action->handle(auth()->user(), $this->process, $this->editingId ? $this->findTask($this->editingId) : null, [
+            'title' => trim($this->fTitle),
+            'assignee_id' => (int) $this->fAssignee,
+            'start_date' => $this->fStart,
+            'due_date' => $this->fDue,
+            'priority' => $this->fPriority,
+            'description' => trim($this->fDescription),
+            'requirement_id' => $this->fRequirement !== '' ? (int) $this->fRequirement : null,
+            'weight_override' => $this->fWeight,
+        ]);
+
+        $added = $this->formMode === 'add';
+        $this->resetForm();
+        $this->notice = __($added ? 'board.form.added' : 'board.form.saved', ['title' => $task->title]);
+        $this->refreshTasks();
+    }
+
+    public function deleteTask(DeleteTask $action): void
+    {
+        $this->authorizeManage();
+        $task = $this->findTask((int) $this->editingId);
+
+        if (! $this->confirmDelete) {
+            $this->confirmDelete = true;
+
+            return;
+        }
+
+        $action->handle(auth()->user(), $task);
+        $this->resetForm();
+        $this->notice = __('board.form.deleted', ['title' => $task->title]);
+        $this->refreshTasks();
+    }
+
+    /** Bỏ bộ nhớ đệm để lần vẽ lại đọc dữ liệu mới. */
+    private function refreshTasks(): void
+    {
+        unset($this->tasks, $this->visibleTasks, $this->summary, $this->timeline);
+    }
+
+    private function findTask(int $taskId): Task
+    {
+        return Task::where('process_id', $this->processId)->findOrFail($taskId);
+    }
+
+    /** Người giao việc được: thành viên "Nhân viên" đang hoạt động của dự án. */
+    #[Computed]
+    public function assignees(): Collection
+    {
+        return User::whereIn('id', OpenProcess::assignableIds($this->project))->orderBy('full_name')->get();
+    }
+
+    /** Trọng số tự tính theo ngày đang nhập trên biểu mẫu (số ngày làm việc, tối thiểu 1). */
+    #[Computed]
+    public function autoWeight(): ?int
+    {
+        try {
+            return $this->fStart !== '' && $this->fDue !== '' ? WorkingDays::count($this->fStart, $this->fDue) : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     #[Computed]
