@@ -67,6 +67,35 @@ return [
         ],
     ],
 
+    // Chuyển trạng thái (trưởng nhóm của quá trình hoặc Quản lý).
+    'status' => [
+        'confirm' => 'Xác nhận hoàn thành',
+        'confirm_aria' => 'Xác nhận hoàn thành: :title',
+        'return' => 'Trả lại',
+        'return_aria' => 'Trả lại: :title',
+        'cancel' => 'Hủy',
+        'cancel_aria' => 'Hủy việc: :title',
+        'reopen' => 'Mở lại',
+        'reopen_aria' => 'Mở lại: :title',
+        'reason_return' => 'Lý do trả lại',
+        'reason_cancel' => 'Lý do hủy',
+        'reason_reopen' => 'Lý do mở lại',
+        'reason_placeholder_return' => 'Ví dụ: Nút thanh toán chưa chạy trên điện thoại.',
+        'reason_placeholder_cancel' => 'Ví dụ: Khách bỏ yêu cầu này.',
+        'reason_placeholder_reopen' => 'Ví dụ: Khách báo lỗi sau khi nghiệm thu.',
+        'submit_return' => 'Trả lại việc',
+        'submit_cancel' => 'Hủy việc',
+        'submit_reopen' => 'Mở lại việc',
+        'confirmed' => 'Đã xác nhận hoàn thành ":title".',
+        'done_return' => 'Đã trả lại ":title": :status.',
+        'done_cancel' => 'Đã hủy ":title".',
+        'done_reopen' => 'Đã mở lại ":title": :status.',
+        'errors' => [
+            'reason_required' => 'Hãy ghi lý do.',
+            'not_allowed' => 'Việc đang ở trạng thái ":status" nên không làm được thao tác này.',
+        ],
+    ],
+
     'due' => [
         'done' => 'Đã xong',
         'cancelled' => 'Đã hủy',

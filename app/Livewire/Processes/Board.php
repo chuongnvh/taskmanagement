@@ -3,6 +3,7 @@
 namespace App\Livewire\Processes;
 
 use App\Actions\Processes\OpenProcess;
+use App\Actions\Tasks\ChangeTaskStatus;
 use App\Actions\Tasks\DeleteTask;
 use App\Actions\Tasks\SaveTask;
 use App\Enums\PermissionCode;
@@ -153,7 +154,8 @@ class Board extends Component
 
     private function resetForm(): void
     {
-        $this->reset('formMode', 'editingId', 'fTitle', 'fAssignee', 'fStart', 'fDue', 'fPriority', 'fDescription', 'fRequirement', 'fWeight', 'confirmDelete', 'notice');
+        $this->reset('formMode', 'editingId', 'fTitle', 'fAssignee', 'fStart', 'fDue', 'fPriority', 'fDescription', 'fRequirement', 'fWeight', 'confirmDelete', 'notice',
+            'actionTaskId', 'actionType', 'actionReason');
         $this->resetValidation();
     }
 
@@ -219,6 +221,71 @@ class Board extends Component
     private function refreshTasks(): void
     {
         unset($this->tasks, $this->visibleTasks, $this->summary, $this->timeline);
+    }
+
+    // ---- Chuyển trạng thái (trưởng nhóm của quá trình hoặc Quản lý) ----
+
+    /** Việc đang mở ô nhập lý do và thao tác: return | cancel | reopen. */
+    #[Locked]
+    public ?int $actionTaskId = null;
+
+    #[Locked]
+    public ?string $actionType = null;
+
+    public string $actionReason = '';
+
+    public function confirmTask(int $taskId, ChangeTaskStatus $action): void
+    {
+        $this->authorizeManage();
+        $task = $action->confirm(auth()->user(), $this->findTask($taskId));
+        $this->afterStatusChange(__('board.status.confirmed', ['title' => $task->title]));
+    }
+
+    /** Mở ô nhập lý do cho Trả lại / Hủy / Mở lại. */
+    public function startAction(int $taskId, string $type): void
+    {
+        $this->authorizeManage();
+        abort_unless(in_array($type, ['return', 'cancel', 'reopen'], true), 404);
+        $this->findTask($taskId);
+
+        $this->closeForm();
+        $this->actionTaskId = $taskId;
+        $this->actionType = $type;
+        $this->actionReason = '';
+    }
+
+    public function cancelAction(): void
+    {
+        $this->reset('actionTaskId', 'actionType', 'actionReason');
+        $this->resetValidation();
+    }
+
+    public function submitAction(ChangeTaskStatus $action): void
+    {
+        $this->authorizeManage();
+        abort_if($this->actionTaskId === null, 404);
+
+        $this->validate(['actionReason' => ['required', 'string', 'max:2000']], [
+            'actionReason.required' => __('board.status.errors.reason_required'),
+        ]);
+
+        $task = $this->findTask($this->actionTaskId);
+        $user = auth()->user();
+        $task = match ($this->actionType) {
+            'return' => $action->returnTask($user, $task, $this->actionReason),
+            'cancel' => $action->cancel($user, $task, $this->actionReason),
+            'reopen' => $action->reopen($user, $task, $this->actionReason),
+        };
+
+        $this->afterStatusChange(__('board.status.done_'.$this->actionType, ['title' => $task->title, 'status' => $task->status->label()]));
+    }
+
+    private function afterStatusChange(string $notice): void
+    {
+        $this->cancelAction();
+        $this->resetForm();
+        $this->notice = $notice;
+        $this->refreshTasks();
     }
 
     private function findTask(int $taskId): Task

@@ -33,9 +33,43 @@
         <span class="rounded-[6px] bg-[#FEE2E2] px-2 py-1 text-[11px] font-semibold text-[#991B1B]">{{ __('board.needs_help') }}</span>
     @endif
     @if ($canManage)
-        <button type="button" wire:click="openEdit({{ $task->id }})" aria-label="{{ __('board.form.edit_aria', ['title' => $task->title]) }}"
-                class="h-8 cursor-pointer rounded-[8px] border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-50">
-            {{ __('board.form.edit') }}
-        </button>
+        @php
+            $status = $task->status->value;
+            $small = 'min-h-8 cursor-pointer rounded-[8px] border px-2 text-xs font-semibold';
+        @endphp
+        @if ($actionTaskId === $task->id)
+            {{-- Ô nhập lý do: Trả lại / Hủy / Mở lại --}}
+            <form wire:submit="submitAction" class="flex flex-col gap-1.5 rounded-[8px] border border-gray-300 bg-white p-2">
+                <label for="ly-do-{{ $task->id }}" class="text-xs font-semibold text-gray-700">{{ __('board.status.reason_'.$actionType) }} <span class="text-[#B91C1C]">*</span></label>
+                <textarea id="ly-do-{{ $task->id }}" rows="2" wire:model="actionReason" placeholder="{{ __('board.status.reason_placeholder_'.$actionType) }}"
+                          @error('actionReason') aria-invalid="true" aria-describedby="ly-do-{{ $task->id }}-loi" @enderror
+                          class="w-full rounded-[6px] border border-gray-300 px-2 py-1.5 text-xs focus:border-primary focus:outline-none @error('actionReason') border-[#DC2626] @enderror"></textarea>
+                @error('actionReason') <span id="ly-do-{{ $task->id }}-loi" class="text-xs font-semibold text-[#B91C1C]">{{ $message }}</span> @enderror
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="submit" class="{{ $small }} border-gray-900 bg-gray-900 text-white">{{ __('board.status.submit_'.$actionType) }}</button>
+                    <button type="button" wire:click="cancelAction" class="{{ $small }} border-gray-300 bg-white text-gray-800">{{ __('process.open.cancel') }}</button>
+                </div>
+            </form>
+        @else
+            <div class="flex flex-wrap gap-1.5">
+                @if ($status === 'review')
+                    <button type="button" wire:click="confirmTask({{ $task->id }})" class="{{ $small }} border-[#15803D] bg-[#15803D] text-white hover:bg-[#166534]"
+                            aria-label="{{ __('board.status.confirm_aria', ['title' => $task->title]) }}">{{ __('board.status.confirm') }}</button>
+                    <button type="button" wire:click="startAction({{ $task->id }}, 'return')" class="{{ $small }} border-[#FDBA74] bg-white text-[#9A3412] hover:bg-[#FFF7ED]"
+                            aria-label="{{ __('board.status.return_aria', ['title' => $task->title]) }}">{{ __('board.status.return') }}</button>
+                @endif
+                @if (in_array($status, ['done', 'cancelled'], true))
+                    <button type="button" wire:click="startAction({{ $task->id }}, 'reopen')" class="{{ $small }} border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
+                            aria-label="{{ __('board.status.reopen_aria', ['title' => $task->title]) }}">{{ __('board.status.reopen') }}</button>
+                @else
+                    <button type="button" wire:click="startAction({{ $task->id }}, 'cancel')" class="{{ $small }} border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
+                            aria-label="{{ __('board.status.cancel_aria', ['title' => $task->title]) }}">{{ __('board.status.cancel') }}</button>
+                @endif
+                @if ($status !== 'cancelled')
+                    <button type="button" wire:click="openEdit({{ $task->id }})" aria-label="{{ __('board.form.edit_aria', ['title' => $task->title]) }}"
+                            class="{{ $small }} border-gray-300 bg-white text-gray-800 hover:bg-gray-50">{{ __('board.form.edit') }}</button>
+                @endif
+            </div>
+        @endif
     @endif
 </article>
