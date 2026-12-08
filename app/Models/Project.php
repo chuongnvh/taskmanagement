@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Dự án. Giai đoạn 1 chỉ có bảng và dữ liệu mẫu; màn hình làm ở giai đoạn 2. */
@@ -40,6 +41,12 @@ class Project extends Model
     protected function setCodeAttribute(string $value): void
     {
         $this->attributes['code'] = mb_strtoupper(trim($value));
+    }
+
+    /** Các quá trình của dự án, mới nhất ở trên (Lịch sử dự án). */
+    public function processes(): HasMany
+    {
+        return $this->hasMany(Process::class)->orderByDesc('start_date')->orderByDesc('id');
     }
 
     public function creator(): BelongsTo

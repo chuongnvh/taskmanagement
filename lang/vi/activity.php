@@ -16,5 +16,7 @@ return [
     'user.projects_change' => 'Đổi dự án tham gia',
     'user.lock' => 'Bị khóa tài khoản',
     'user.unlock' => 'Được mở khóa tài khoản',
+    'process.open' => 'Mở quá trình :code',
+    'process.lead_change' => 'Đổi trưởng nhóm :code: :before → :after',
     'by' => 'bởi :name',
 ];

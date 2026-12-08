@@ -26,6 +26,18 @@ return [
     ],
 
     /*
+    | Màu nhận diện dự án (đặc tả F-PRJ-00, theo bản thiết kế): mã màu → khóa tên màu (lang/vi/project.php).
+    */
+    'project_colors' => [
+        '#3B82F6' => 'blue',
+        '#F97316' => 'orange',
+        '#A855F7' => 'purple',
+        '#22C55E' => 'green',
+        '#EC4899' => 'pink',
+        '#64748B' => 'gray',
+    ],
+
+    /*
     | Mật khẩu chung của các tài khoản dữ liệu mẫu (php artisan migrate:fresh --seed).
     | Chỉ dùng trên máy phát triển; cài thật không chạy dữ liệu mẫu.
     */

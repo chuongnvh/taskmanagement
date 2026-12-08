@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Processes\Create as ProcessCreate;
+use App\Livewire\Projects\Form as ProjectForm;
+use App\Livewire\Projects\History as ProjectHistory;
 use App\Livewire\Users\Index as UsersIndex;
+use App\Models\Process;
 use App\Models\Project;
 use App\Support\HomeRoute;
 use Illuminate\Support\Facades\Route;
@@ -33,8 +37,16 @@ Route::middleware('auth')->group(function () {
     // Trang gốc: vào trang đầu theo vai trò.
     Route::get('/', fn () => redirect(HomeRoute::for(auth()->user())))->name('home');
 
-    Route::view('/overview', 'placeholder', ['titleKey' => 'nav.overview', 'phase' => 5])
-        ->middleware('can:overview.view')->name('overview');
+    Route::get('/overview', fn () => view('placeholder', [
+        'titleKey' => 'nav.overview',
+        'phase' => 5,
+        'actions' => [[
+            'label' => '+ '.__('project.form.new_project'),
+            'url' => route('projects.create'),
+            'can' => 'admin.manage',
+            'primary' => true,
+        ]],
+    ]))->middleware('can:overview.view')->name('overview');
     Route::view('/my-tasks', 'placeholder', ['titleKey' => 'nav.my_tasks', 'phase' => 3])
         ->middleware('can:task.update_own')->name('my-tasks');
     // Nhân viên và phân quyền (F-USR-01): component Livewire, mọi thao tác kiểm tra admin.manage ở máy chủ.
@@ -54,9 +66,21 @@ Route::middleware('auth')->group(function () {
         'projects' => auth()->user()->projects()->orderBy('name')->get(),
     ]))->name('my-projects');
 
-    // Trang một dự án (Lịch sử dự án làm ở giai đoạn 2). Đường dẫn theo mã dự án, ví dụ /projects/WEB.
-    Route::get('/projects/{project}', fn (Project $project) => view('placeholder', [
-        'title' => $project->name,
+    // Tạo dự án, Thiết lập dự án (F-PRJ-00): chỉ Quản lý. Đặt trước /projects/{project}.
+    Route::get('/projects/create', ProjectForm::class)->middleware('can:admin.manage')->name('projects.create');
+    Route::get('/projects/{project}/settings', ProjectForm::class)->middleware('can:admin.manage')->name('projects.settings');
+
+    // Lịch sử dự án (F-PRJ-02). Đường dẫn theo mã dự án, ví dụ /projects/WEB (?v=v1.1 chọn quá trình).
+    Route::get('/projects/{project}', ProjectHistory::class)->middleware('can:view,project')->name('projects.show');
+
+    // Mở quá trình mới (F-PRJ-03): chỉ Quản lý (ProcessPolicy::create). Đặt trước route có {process:code};
+    // mã "new" bị cấm đặt cho quá trình (App\Support\ProcessCode::RESERVED).
+    Route::get('/projects/{project}/processes/new', ProcessCreate::class)
+        ->middleware('can:create,App\Models\Process,project')->name('processes.create');
+
+    // Bảng phân công việc của một quá trình (F-TSK-01, làm ở bước 2e). Ví dụ /projects/WEB/processes/v1.1.
+    Route::get('/projects/{project}/processes/{process:code}', fn (Project $project, Process $process) => view('placeholder', [
+        'title' => __('history.board_title', ['code' => $process->code]),
         'phase' => 2,
-    ]))->middleware('can:view,project')->name('projects.show');
+    ]))->middleware('can:view,project')->scopeBindings()->name('processes.board');
 });

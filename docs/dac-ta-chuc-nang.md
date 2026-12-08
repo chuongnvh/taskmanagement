@@ -70,9 +70,11 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 - **Chỉ Quản lý** tạo được dự án, bằng nút "+ Tạo dự án" ở Tổng quan.
 - Biểu mẫu: tên dự án, mã dự án (2–10 ký tự in hoa không dấu, duy nhất), màu nhận diện, mô tả, khách hàng / bộ phận yêu cầu, ngày bắt đầu, ngày kết thúc dự kiến, ngân sách nhân sự (theo loại tiền của hệ thống).
 - Dự án **không có trưởng nhóm cố định**; trưởng nhóm được chọn cho từng quá trình ở F-PRJ-03.
-- Chọn thành viên dự án, mỗi người là "Nhân viên" hoặc "Chỉ xem"; mời khách/đối tác bằng email (chỉ xem và đặt câu hỏi).
+- Chọn thành viên dự án, mỗi người là "Nhân viên" hoặc "Chỉ xem". Danh sách chọn gồm người **đang hoạt động** và **không phải Khách** (Quản lý vẫn có trong danh sách để chọn dự án mình trực tiếp làm việc). Mời khách/đối tác bằng **email và tên khách / đối tác** (bắt buộc) (chỉ xem và đặt câu hỏi).
+- Không bỏ được thành viên đang là **trưởng nhóm của quá trình chưa đóng** hoặc đang có **việc chưa xong** trong dự án; màn hình báo rõ lý do (ví dụ "đang là trưởng nhóm v1.1", "còn 2 việc chưa xong").
+- Màu nhận diện chọn trong 6 màu: Xanh dương `#3B82F6`, Cam `#F97316`, Tím `#A855F7`, Xanh lá `#22C55E`, Hồng `#EC4899`, Xám `#64748B`. Mời khách dùng chung luồng mời của F-USR-01: email chưa có tài khoản thì tạo tài khoản Khách chờ kích hoạt và gửi thư mời, khách được "Chỉ xem" dự án này khi kích hoạt; email đã có tài khoản thì thêm thẳng vào dự án, không mời lại.
 - Tùy chọn "Mở luôn quá trình đầu tiên (v1.0)" để chuyển thẳng sang F-PRJ-03.
-- **Thiết lập dự án** (nút ở Lịch sử dự án): chỉ Quản lý sửa thông tin, thời gian, ngân sách và thành viên dự án. Đây là **nơi duy nhất** sửa thành viên dự án (thêm, bỏ, đổi "Nhân viên" / "Chỉ xem"); trang Nhân viên và phân quyền chỉ hiển thị. Khách chỉ được "Chỉ xem".
+- **Thiết lập dự án** (nút ở Lịch sử dự án): chỉ Quản lý sửa thông tin, thời gian, ngân sách và thành viên dự án. Riêng khi sửa (không có khi tạo) có thêm: **ngày dự kiến xong**, **ghi chú tình trạng** (một dòng hiện ở Tổng quan) và **trạng thái dự án** (Đang làm / Đã hoàn thành / Lưu trữ). Đây là **nơi duy nhất** sửa thành viên dự án (thêm, bỏ, đổi "Nhân viên" / "Chỉ xem"); trang Nhân viên và phân quyền chỉ hiển thị. Khách chỉ được "Chỉ xem".
 
 **Tiêu chí chấp nhận:** không lưu được dự án khi thiếu tên, mã hoặc ngày; người không phải Quản lý không mở được trang tạo dự án và trang thiết lập dự án (kể cả gõ thẳng đường dẫn).
 
@@ -98,12 +100,14 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 
 **Chỉ Quản lý** mở được quá trình mới. Biểu mẫu nhiều phần:
 
-1. **Thông tin chung:** mã phiên bản (gợi ý tự tăng), tên, loại giai đoạn, mức thay đổi, nguồn yêu cầu. Ba ô sau là danh sách chọn có mục "Khác" cho phép gõ tự do.
+1. **Thông tin chung:** mã phiên bản (gợi ý tự tăng, Quản lý sửa được), tên, loại giai đoạn, mức thay đổi, nguồn yêu cầu. Ba ô sau là danh sách chọn có mục "Khác" cho phép gõ tự do. Gợi ý mã: quá trình đầu tiên `v1.0`; mức thay đổi "Lớn" tăng số đầu (`v1.3` → `v2.0`), các mức khác tăng số sau (`v1.0` → `v1.1`).
 2. **Yêu cầu:** danh sách yêu cầu (Y1, Y2…), mỗi dòng gồm loại (thêm / sửa / bỏ so với quá trình trước), nội dung và ghi chú giải thích. Đây là **nguồn duy nhất** của thẻ "Kết quả thay đổi" ở Lịch sử dự án. Trưởng nhóm của quá trình hoặc Quản lý thêm, sửa, xóa yêu cầu được khi quá trình chưa đóng; đóng rồi thì khóa. Form Đóng quá trình không có phần chốt kết quả riêng.
-3. **Thời gian và trưởng nhóm:** ngày bắt đầu, ngày kết thúc dự kiến, ngân sách; **chọn đúng một trưởng nhóm** (bắt buộc) bằng danh sách thả xuống, chỉ gồm người có vai trò Trưởng nhóm hoặc Quản lý đang hoạt động, mặc định chọn sẵn trưởng nhóm của quá trình liền trước nếu người đó còn hợp lệ. Nếu người được chọn chưa là thành viên dự án thì hệ thống tự thêm với quyền "Nhân viên".
+3. **Thời gian và trưởng nhóm:** ngày bắt đầu, ngày kết thúc dự kiến (ngân sách chỉ có ở cấp dự án, không có ngân sách riêng cho quá trình); **chọn đúng một trưởng nhóm** (bắt buộc) bằng danh sách thả xuống, chỉ gồm người có vai trò Trưởng nhóm hoặc Quản lý đang hoạt động, mặc định chọn sẵn trưởng nhóm của quá trình liền trước nếu người đó còn hợp lệ. Nếu người được chọn chưa là thành viên dự án thì hệ thống tự thêm với quyền "Nhân viên".
 4. **Công việc:** tạo và giao việc ngay trong biểu mẫu (tên, người làm, hạn chót, ưu tiên); có thể chuyển việc chưa xong từ quá trình trước.
 
-Không mở được quá trình mới khi quá trình trước chưa đóng, trừ khi Quản lý ghi lý do.
+Không mở được quá trình mới khi quá trình trước chưa đóng, trừ khi Quản lý ghi lý do (lưu trong nhật ký `process.open`).
+
+Bản đầu **không có lưu nháp**: bấm "Mở quá trình" là quá trình bắt đầu ngay (trạng thái `doing`); trạng thái `draft` giữ trong database để dùng sau. Các phần có trong bản thiết kế nhưng không có trong đặc tả không làm: "Claude gợi ý chia việc", khung "Phân công" đếm việc ở dự án khác. "Tài liệu đầu vào" làm ở giai đoạn 3 cùng F-DOC-01.
 
 **Đổi trưởng nhóm của quá trình** (chỉ Quản lý, khi quá trình chưa đóng; nút ở chi tiết quá trình trong Lịch sử dự án): người cũ ở lại dự án với quyền "Nhân viên" và mất quyền trưởng nhóm ở quá trình này ngay; giờ đang chờ duyệt của quá trình chuyển cho người mới duyệt; hai người nhận thông báo; ghi nhật ký. Quá trình đã đóng không đổi trưởng nhóm được.
 
