@@ -206,6 +206,11 @@
             @if ($selected->reason)
                 <p class="text-sm"><b>{{ __('history.reason') }}:</b> {{ $selected->reason }}</p>
             @endif
+            @if ($this->parallelOpen)
+                <p class="rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-sm text-[#78350F]">
+                    <b>{{ __('history.parallel_reason', ['code' => $this->parallelOpen['previous']]) }}:</b> {{ $this->parallelOpen['reason'] }}
+                </p>
+            @endif
 
             <div role="group" aria-label="{{ __('history.tabs') }}" class="flex w-fit gap-1 rounded-[10px] border border-gray-200 bg-white p-1">
                 @foreach (['changes' => __('history.tab_changes'), 'qa' => __('history.tab_qa')] as $key => $label)

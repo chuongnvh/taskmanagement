@@ -235,6 +235,11 @@ describe('quá trình trước', function () {
         $process = Process::where('code', 'v1.1')->sole();
         expect($process->previous_process_id)->toBe($v10->id)
             ->and(ActivityLog::where('action', 'process.open')->sole()->data['parallel_reason'])->toBe('Khách cần gấp.');
+
+        // Lý do hiện ở chi tiết quá trình trong Lịch sử dự án (ai xem được dự án đều thấy).
+        $this->actingAs($this->em)->get('/projects/WEB?v=v1.1')
+            ->assertSeeInOrder(['Mở khi v1.0 chưa đóng', 'Khách cần gấp.']);
+        $this->get('/projects/WEB?v=v1.0')->assertDontSee('chưa đóng');
     });
 
     it('quá trình trước đã đóng thì không cần lý do', function () {
@@ -242,6 +247,7 @@ describe('quá trình trước', function () {
 
         filledForm($this->project, $this->cuong)->call('save')->assertHasNoErrors();
         expect(Process::where('code', 'v1.1')->exists())->toBeTrue();
+        $this->get('/projects/WEB?v=v1.1')->assertDontSee('chưa đóng');
     });
 
     it('chuyển việc chưa xong: tạo bản sao ở quá trình mới, việc cũ giữ nguyên; việc xong và hủy không có trong danh sách', function () {

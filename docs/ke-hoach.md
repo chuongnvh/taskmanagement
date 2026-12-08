@@ -65,6 +65,7 @@ Tổng khoảng **9–11 tuần** nếu một người làm cùng Claude Code, m
 
 - Bảng: `questions`, `answers`, `documents` (`task_progress_logs` đã có từ giai đoạn 2).
 - F-TSK-02 Việc của tôi (chưa có ô nhập giờ), F-QA-01, F-DOC-01; tải tệp 50MB và chặn tệp mã.
+- Cùng F-DOC-01: thêm phần "6. Tài liệu đầu vào" (không bắt buộc) vào biểu mẫu Mở quá trình mới (F-PRJ-03); nút "Tài liệu (n)" ở Lịch sử dự án.
 
 **Xong khi:** thành viên cập nhật %, báo vướng mắc, báo hoàn thành; trưởng nhóm thấy ngay trên Bảng phân công việc và xác nhận, trả lại (Lỗi, sửa lại), hủy, mở lại được; hỏi đáp và tài liệu nhiều phiên bản hoạt động.
 

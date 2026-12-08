@@ -8,6 +8,7 @@ use App\Actions\Processes\SaveRequirements;
 use App\Enums\ProjectStatus;
 use App\Enums\RequirementKind;
 use App\Enums\TaskStatus;
+use App\Models\ActivityLog;
 use App\Models\Process;
 use App\Models\Project;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -196,6 +197,28 @@ class History extends Component
         $process = $this->processes->firstWhere('code', $this->selectedCode) ?? $this->processes->first();
 
         return $process?->load(['requirements', 'previous']);
+    }
+
+    /**
+     * Lý do mở quá trình đang chọn khi quá trình trước chưa đóng (F-PRJ-03).
+     * Chỉ lưu trong nhật ký process.open (database.md), không có cột riêng ở bảng processes.
+     *
+     * @return array{previous: ?string, reason: string}|null
+     */
+    #[Computed]
+    public function parallelOpen(): ?array
+    {
+        if (! $this->selected) {
+            return null;
+        }
+
+        $data = ActivityLog::where('action', 'process.open')
+            ->where('entity_type', 'process')->where('entity_id', $this->selected->id)
+            ->latest('id')->value('data');
+
+        return ! empty($data['parallel_reason'])
+            ? ['previous' => $data['previous'] ?? $this->selected->previous?->code, 'reason' => $data['parallel_reason']]
+            : null;
     }
 
     /** Dự án người dùng xem được, để chuyển sang dự án khác (giống danh sách ở menu trái). */

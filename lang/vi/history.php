@@ -23,6 +23,7 @@ return [
     'status' => 'Trạng thái',
     'in_charge' => 'Phụ trách',
     'reason' => 'Lý do',
+    'parallel_reason' => 'Mở khi :code chưa đóng',
     'tabs' => 'Nội dung chi tiết',
     'tab_changes' => 'Kết quả thay đổi',
     'tab_qa' => 'Hỏi & đáp',
