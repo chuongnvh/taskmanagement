@@ -30,6 +30,17 @@ return [
 
     'disks' => [
 
+        // Tài liệu dự án (F-DOC-01): nằm ngoài thư mục public, không có đường dẫn web trực tiếp (serve = false);
+        // người dùng tải về qua DocumentController có kiểm tra quyền. Chạy thật có thể đổi sang S3 (KT-07)
+        // bằng DOCUMENTS_DISK=s3 (ổ s3 bên dưới).
+        'documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/documents'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

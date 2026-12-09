@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Processes;
 
+use App\Actions\Documents\UploadDocument;
 use App\Actions\Processes\OpenProcess;
 use App\Enums\ChangeLevel;
+use App\Enums\DocumentKind;
 use App\Enums\ProcessSource;
 use App\Enums\ProcessType;
 use App\Enums\RequirementKind;
@@ -13,23 +15,27 @@ use App\Models\Process;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\ProcessCode;
+use App\Support\UploadGuard;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * F-PRJ-03 Mở quá trình mới (chỉ Quản lý). Biểu mẫu nhiều phần theo bản thiết kế:
  * 1. Thông tin chung · 2. Lý do và nguồn · 3. Thời gian và trưởng nhóm · 4. Yêu cầu và giao việc
- * · 5. Chuyển việc chưa xong từ quá trình trước. Không có lưu nháp: bấm "Mở quá trình" là bắt đầu ngay.
+ * · 5. Chuyển việc chưa xong từ quá trình trước · 6. Tài liệu đầu vào (không bắt buộc, F-DOC-01). Không có lưu nháp: bấm "Mở quá trình" là bắt đầu ngay.
  * Quy tắc lưu: App\Actions\Processes\OpenProcess.
  */
 class Create extends Component
 {
-    use AuthorizesRequests;
+    use AuthorizesRequests, WithFileUploads;
 
     #[Locked]
     public int $projectId;
@@ -69,6 +75,11 @@ class Create extends Component
 
     /** id việc chưa xong ở quá trình trước → ['on' => bool, 'due' => 'Y-m-d']. */
     public array $carry = [];
+
+    /** Tài liệu đầu vào: các tệp đã chọn (tải tạm qua Livewire) và loại chung của chúng. */
+    public array $inputFiles = [];
+
+    public string $inputKind = 'requirement';
 
     public function boot(): void
     {
@@ -207,6 +218,38 @@ class Create extends Component
             'carry.*.due' => __('process.open.task_due'),
         ]);
 
+        // 6. Tài liệu đầu vào: kiểm tra mọi tệp TRƯỚC khi mở quá trình, để tệp bị chặn không làm mở dở.
+        $this->validate([
+            'inputFiles' => ['array', 'max:20'],
+            'inputFiles.*' => ['file', 'max:'.config('gonviec.upload_max_kb')],
+            'inputKind' => ['required', Rule::enum(DocumentKind::class)],
+        ], [], ['inputFiles.*' => __('document.file')]);
+        foreach ($this->inputFiles as $i => $file) {
+            try {
+                UploadGuard::check($file, 'inputFiles.'.$i);
+            } catch (ValidationException $e) {
+                throw ValidationException::withMessages([
+                    'inputFiles.'.$i => $file->getClientOriginalName().': '.collect($e->errors())->flatten()->first(),
+                ]);
+            }
+        }
+
+        $process = DB::transaction(fn () => $this->openWithDocuments($openProcess, $project));
+
+        session()->flash('status', __('process.open.done', ['code' => $process->code]));
+        $this->redirect(route('projects.show', ['project' => $project, 'v' => $process->code]), navigate: false);
+    }
+
+    public function removeInputFile(int $index): void
+    {
+        unset($this->inputFiles[$index]);
+        $this->inputFiles = array_values($this->inputFiles);
+        $this->resetErrorBag('inputFiles*');
+    }
+
+    /** Mở quá trình rồi lưu tài liệu đầu vào, trong cùng một giao dịch. */
+    private function openWithDocuments(OpenProcess $openProcess, Project $project): Process
+    {
         $process = $openProcess->handle(auth()->user(), $project, [
             'code' => $this->code,
             'name' => trim($this->name),
@@ -235,8 +278,11 @@ class Create extends Component
             'carry' => collect($this->carry)->filter(fn ($row) => ! empty($row['on']))->map(fn ($row) => $row['due'])->all(),
         ]);
 
-        session()->flash('status', __('process.open.done', ['code' => $process->code]));
-        $this->redirect(route('projects.show', ['project' => $project, 'v' => $process->code]), navigate: false);
+        foreach ($this->inputFiles as $i => $file) {
+            app(UploadDocument::class)->upload(auth()->user(), $process, $file, ['kind' => $this->inputKind], 'inputFiles.'.$i);
+        }
+
+        return $process;
     }
 
     #[Computed]

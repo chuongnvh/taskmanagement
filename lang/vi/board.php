@@ -56,7 +56,6 @@ return [
         'weight_hint' => 'Để trống = tự tính theo số ngày làm việc (:days). Nhập số = sửa tay, đổi ngày không tính lại.',
         'description' => 'Mô tả',
         'description_placeholder' => 'Cần làm gì, kết quả mong đợi, lưu ý cho người làm…',
-        'docs_later' => 'Tài liệu đính kèm và hỏi đáp về công việc sẽ có ở giai đoạn 3.',
         'delete' => 'Xóa công việc',
         'delete_confirm' => 'Bấm lần nữa để xóa hẳn',
         'added' => 'Đã thêm công việc ":title".',

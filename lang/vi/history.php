@@ -17,6 +17,7 @@ return [
     'tasks_done' => ':done/:total việc xong',
     'details' => 'Chi tiết',
     'open_board' => 'Mở Bảng phân công việc của :code',
+    'open_documents' => 'Mở tài liệu của :code (:count tài liệu)',
 
     'detail' => 'Chi tiết quá trình đang chọn',
     'type' => 'Phân loại',

@@ -3,7 +3,7 @@
     Theo bản thiết kế "3. Bảng phân công việc": đầu trang + tìm kiếm, thanh tóm tắt, Gantt theo ngày, bảng cột.
     Khác bản thiết kế (theo đặc tả): đủ 6 trạng thái (thiết kế có 4, trong đó "Quá hạn" là trạng thái riêng);
     trễ hạn chỉ là dấu đỏ trên thẻ; việc Hủy gom ở nhóm "Đã hủy (n)". Chưa có nút "Đóng quá trình" (giai đoạn 5),
-    tài liệu và hỏi đáp trên thẻ (giai đoạn 3).
+    hỏi đáp của việc (bước 3c). Tài liệu đính kèm: khối Documents\Attachments dưới biểu mẫu sửa việc.
 --}}
 @use('App\Enums\TaskPriority')
 @use('App\Enums\TaskStatus')
@@ -272,7 +272,9 @@
                     <textarea id="f-mo-ta" rows="3" wire:model="fDescription" placeholder="{{ __('board.form.description_placeholder') }}"
                               class="w-full rounded-[10px] border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"></textarea>
                 </div>
-                <p class="text-xs text-gray-500">{{ __('board.form.docs_later') }}</p>
+                @unless ($editing)
+                    <p class="text-xs text-gray-500">{{ __('document.attach_after_save') }}</p>
+                @endunless
 
                 <div class="flex flex-wrap items-center gap-2.5">
                     @if ($editing)
@@ -286,6 +288,12 @@
                     <button type="submit" class="{{ $button }} bg-primary text-white hover:bg-[#1D4ED8]">{{ $editing ? __('board.form.save') : __('board.form.add') }}</button>
                 </div>
             </form>
+            @if ($editing)
+                {{-- Tài liệu đính kèm của việc (F-DOC-01): khối riêng, không lồng trong biểu mẫu sửa việc --}}
+                <div class="rounded-[12px] border border-primary/40 bg-white p-4">
+                    <livewire:documents.attachments :process-id="$process->id" :task-id="$editing->id" :key="'att-board-'.$editing->id" />
+                </div>
+            @endif
         @endif
 
         <div class="grid grid-cols-[repeat(5,minmax(0,1fr))] items-start gap-3">

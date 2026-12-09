@@ -38,6 +38,20 @@ return [
     ],
 
     /*
+    | Tài liệu (F-DOC-01, database.md "Quy tắc tải file").
+    | - documents_disk: ổ lưu tệp (config/filesystems.php); máy phát triển dùng "documents", chạy thật có thể "s3".
+    | - upload_max_kb: tối đa 50 MB mỗi tệp (CLAUDE.md quy tắc 9). php.ini phải cho phép lớn hơn mức này
+    |   (upload_max_filesize, post_max_size).
+    | - blocked_extensions: tệp chứa mã chạy được, bị chặn theo đuôi; nội dung thật kiểm tra ở App\Support\UploadGuard.
+    */
+    'documents_disk' => env('DOCUMENTS_DISK', 'documents'),
+    'upload_max_kb' => 51200,
+    'blocked_extensions' => [
+        'php', 'phtml', 'js', 'mjs', 'ts', 'html', 'htm', 'svg', 'xml', 'py', 'rb', 'pl', 'sh', 'bash',
+        'bat', 'cmd', 'ps1', 'vbs', 'exe', 'msi', 'dll', 'com', 'scr', 'jar', 'apk', 'app',
+    ],
+
+    /*
     | Mật khẩu chung của các tài khoản dữ liệu mẫu (php artisan migrate:fresh --seed).
     | Chỉ dùng trên máy phát triển; cài thật không chạy dữ liệu mẫu.
     */

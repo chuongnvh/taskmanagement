@@ -180,7 +180,7 @@ class History extends Component
         return Project::findOrFail($this->projectId);
     }
 
-    /** Các quá trình, mới nhất ở trên, kèm trưởng nhóm và số việc (bỏ việc Hủy). */
+    /** Các quá trình, mới nhất ở trên, kèm trưởng nhóm, số việc (bỏ việc Hủy) và số tài liệu (không đếm bản cũ). */
     #[Computed]
     public function processes(): Collection
     {
@@ -188,6 +188,7 @@ class History extends Component
             ->withCount([
                 'tasks as tasks_total' => fn ($q) => $q->where('status', '!=', TaskStatus::Cancelled->value),
                 'tasks as tasks_done' => fn ($q) => $q->where('status', TaskStatus::Done->value),
+                'documents as documents_total' => fn ($q) => $q->latestVersions(),
             ])->get();
     }
 

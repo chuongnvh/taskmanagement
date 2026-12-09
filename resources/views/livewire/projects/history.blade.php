@@ -134,6 +134,12 @@
                                 <span aria-hidden="true" class="size-2 rounded-full {{ $statusDot($process->status) }}"></span>{{ $process->status->label() }}
                             </span>
                         </button>
+                        @can('document.view')
+                            <a href="{{ route('processes.documents', [$project, $process]) }}" class="{{ $button }} h-9 border border-gray-300 bg-white text-gray-900 hover:bg-gray-50"
+                               aria-label="{{ __('history.open_documents', ['code' => $process->code, 'count' => $process->documents_total]) }}">
+                                {{ __('document.button', ['count' => $process->documents_total]) }}
+                            </a>
+                        @endcan
                         @can('task.view')
                             <a href="{{ route('processes.board', [$project, $process]) }}" class="{{ $button }} h-9 border border-gray-300 bg-white text-gray-900 hover:bg-gray-50"
                                aria-label="{{ __('history.open_board', ['code' => $process->code]) }}">

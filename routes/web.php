@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Livewire\Processes\Board as ProcessBoard;
 use App\Livewire\Processes\Create as ProcessCreate;
+use App\Livewire\Processes\Documents as ProcessDocuments;
 use App\Livewire\Projects\Form as ProjectForm;
 use App\Livewire\Projects\History as ProjectHistory;
 use App\Livewire\Tasks\MyTasks;
@@ -82,4 +84,12 @@ Route::middleware('auth')->group(function () {
     // Khách không xem được (task.view ✗ trong ma trận quyền).
     Route::get('/projects/{project}/processes/{process:code}', ProcessBoard::class)
         ->middleware(['can:view,project', 'can:task.view'])->scopeBindings()->name('processes.board');
+
+    // Tài liệu theo quá trình (F-DOC-01). Khách không xem được (document.view ✗); quyền chi tiết ở DocumentPolicy.
+    Route::get('/projects/{project}/processes/{process:code}/documents', ProcessDocuments::class)
+        ->middleware(['can:view,project', 'can:document.view'])->scopeBindings()->name('processes.documents');
+
+    // Tải xuống, xem trước tệp: luôn qua đây để kiểm tra quyền (tệp không có đường dẫn web trực tiếp).
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+    Route::get('/documents/{document}/preview', [DocumentController::class, 'preview'])->name('documents.preview');
 });

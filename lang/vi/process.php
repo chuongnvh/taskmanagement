@@ -127,6 +127,10 @@ return [
         'due_after_end' => 'Hạn chót sau ngày dự kiến xong của quá trình.',
 
         'section_carry' => 'Chuyển việc chưa xong từ :code',
+        'section_documents' => 'Tài liệu đầu vào',
+        'documents_intro' => 'Không bắt buộc. Tệp sẽ nằm trong trang Tài liệu của quá trình này; tải thêm sau cũng được.',
+        'documents_files' => 'Chọn tệp (chọn được nhiều tệp)',
+        'documents_remove' => 'Bỏ tệp :name',
         'carry_intro' => 'Không bắt buộc. Việc được chọn sẽ có bản sao ở quá trình mới (giữ người làm, ưu tiên, tiến độ), ghi chú "Chuyển từ :code"; việc cũ vẫn giữ nguyên ở :code.',
         'carry_empty' => 'Quá trình :code không còn việc nào chưa xong.',
         'carry_all' => 'Chọn tất cả',
