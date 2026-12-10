@@ -125,7 +125,7 @@ class Documents extends Component
         $this->resetErrorBag();
     }
 
-    public function upload(UploadDocument $action): void
+    public function saveUpload(UploadDocument $action): void
     {
         $this->authorizeUpload();
         $this->validate([

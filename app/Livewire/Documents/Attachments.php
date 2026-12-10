@@ -46,7 +46,7 @@ class Attachments extends Component
         abort_if($taskId !== null && ! Task::whereKey($taskId)->where('process_id', $processId)->exists(), 404);
     }
 
-    public function upload(UploadDocument $action): void
+    public function saveUpload(UploadDocument $action): void
     {
         abort_unless($this->canUpload(), 403);
         $this->validate([

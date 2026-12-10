@@ -37,7 +37,7 @@
         @endforelse
 
         @if ($canUpload)
-            <form wire:submit="upload" class="flex flex-wrap items-start gap-2">
+            <form wire:submit="saveUpload" class="flex flex-wrap items-start gap-2">
                 <div class="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
                     <label for="dinh-kem-{{ $taskId }}" class="sr-only">{{ __('document.file') }}</label>
                     <input id="dinh-kem-{{ $taskId }}" type="file" wire:model="file"
@@ -52,7 +52,7 @@
                         <option value="{{ $k->value }}">{{ $k->label() }}</option>
                     @endforeach
                 </select>
-                <button type="submit" wire:loading.attr="disabled" wire:target="file,upload" class="{{ $small }} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:opacity-60">↑ {{ __('document.save_upload') }}</button>
+                <button type="submit" wire:loading.attr="disabled" wire:target="file,saveUpload" class="{{ $small }} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:opacity-60">↑ {{ __('document.save_upload') }}</button>
             </form>
             <span class="text-xs text-gray-500">{{ __('document.file_hint') }}</span>
         @endif

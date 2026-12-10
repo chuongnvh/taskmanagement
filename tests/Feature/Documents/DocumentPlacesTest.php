@@ -90,7 +90,7 @@ it('tài liệu của việc: người làm tải lên ở Việc của tôi; hi
     $this->get(route('my-tasks', ['viec' => $this->task->id]))->assertOk()->assertSee('Tài liệu (0)');
 
     Livewire::test(Attachments::class, ['processId' => $this->v11->id, 'taskId' => $this->task->id])
-        ->set('file', placePdf('Ảnh chụp lỗi.pdf'))->call('upload')->assertHasNoErrors()
+        ->set('file', placePdf('Ảnh chụp lỗi.pdf'))->call('saveUpload')->assertHasNoErrors()
         ->assertSee('Ảnh chụp lỗi.pdf')->assertSee('Tài liệu (1)');
 
     $doc = Document::sole();
@@ -104,7 +104,7 @@ it('khối tài liệu của việc: Khách không thấy gì; không gắn đư
 
     $this->actingAs($this->guest);
     Livewire::test(Attachments::class, ['processId' => $this->v11->id, 'taskId' => $this->task->id])
-        ->assertDontSee('Bí mật.pdf')->call('upload')->assertForbidden();
+        ->assertDontSee('Bí mật.pdf')->call('saveUpload')->assertForbidden();
 
     $other = Process::factory()->create(['project_id' => $this->project->id, 'code' => 'v1.0', 'lead_id' => $this->dung->id]);
     $this->actingAs($this->em);

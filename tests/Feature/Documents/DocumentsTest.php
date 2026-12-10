@@ -64,7 +64,7 @@ function docsPage(Process $process)
 it('tải lên tài liệu: lưu tên ngẫu nhiên trên ổ riêng, loại tệp do máy chủ nhận diện', function () {
     docsPage($this->v11)->call('openUpload')
         ->set('file', pdf('Đặc tả v1.1.pdf'))->set('uKind', 'requirement')
-        ->call('upload')->assertHasNoErrors()->assertSee('Đã tải lên');
+        ->call('saveUpload')->assertHasNoErrors()->assertSee('Đã tải lên');
 
     $doc = Document::sole();
     expect($doc->name)->toBe('Đặc tả v1.1.pdf')
@@ -115,7 +115,7 @@ it('tệp quá 50 MB bị từ chối', function () {
     $big = UploadedFile::fake()->create('lon.pdf', 51201);
 
     expect(fn () => uploadDoc($this->em, $this->v11, $big))->toThrow(ValidationException::class);
-    docsPage($this->v11)->call('openUpload')->set('file', $big)->call('upload')->assertHasErrors('file');
+    docsPage($this->v11)->call('openUpload')->set('file', $big)->call('saveUpload')->assertHasErrors('file');
     expect(Document::count())->toBe(0);
 });
 

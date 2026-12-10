@@ -75,7 +75,7 @@
 
     {{-- Biểu mẫu tải lên --}}
     @if ($showUpload && $canUpload)
-        <form wire:submit="upload" class="flex flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5">
+        <form wire:submit="saveUpload" class="flex flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5">
             <h2 class="text-base font-bold">{{ __('document.upload') }}</h2>
             <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)] gap-4">
                 <div class="flex flex-col gap-1.5">
@@ -104,7 +104,7 @@
             </div>
             <div class="flex justify-end gap-2">
                 <button type="button" wire:click="closeUpload" class="{{ $button }} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50">{{ __('document.cancel') }}</button>
-                <button type="submit" wire:loading.attr="disabled" wire:target="file,upload" class="{{ $button }} bg-primary text-white hover:bg-[#1D4ED8] disabled:opacity-60">{{ __('document.save_upload') }}</button>
+                <button type="submit" wire:loading.attr="disabled" wire:target="file,saveUpload" class="{{ $button }} bg-primary text-white hover:bg-[#1D4ED8] disabled:opacity-60">{{ __('document.save_upload') }}</button>
             </div>
         </form>
     @endif
