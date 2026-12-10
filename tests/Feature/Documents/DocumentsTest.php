@@ -191,25 +191,46 @@ it('quyền xem trang: thành viên và Quản lý xem được; Khách và ngư
     $this->actingAs($this->outsider)->get(route('processes.documents', [$this->project, 'v1.1']))->assertForbidden();
 });
 
-it('tải lên: người "Chỉ xem", Khách, người ngoài dự án không tải được, kể cả gửi thẳng', function () {
-    foreach ([$this->viewer, $this->guest, $this->outsider] as $user) {
+it('tải lên: người "Chỉ xem" tải được; Khách và người ngoài dự án không, kể cả gửi thẳng', function () {
+    foreach ([$this->guest, $this->outsider] as $user) {
         expect(fn () => uploadDoc($user, $this->v11))->toThrow(AuthorizationException::class);
     }
-
-    $this->actingAs($this->viewer);
-    docsPage($this->v11)->assertDontSee('Tải lên tài liệu')->call('openUpload')->assertForbidden();
+    $this->actingAs($this->guest);
+    docsPage($this->v11)->assertForbidden();
     expect(Document::count())->toBe(0);
 
-    expect(uploadDoc($this->admin, $this->v11)->exists)->toBeTrue();
+    $this->actingAs($this->viewer);
+    docsPage($this->v11)->assertSee('Tải lên tài liệu')->call('openUpload')
+        ->set('file', pdf('Ghi chú khách hàng.pdf'))->call('saveUpload')->assertHasNoErrors();
+    expect(Document::sole()->uploaded_by)->toBe($this->viewer->id)
+        ->and(uploadDoc($this->admin, $this->v11)->exists)->toBeTrue();
 });
 
-it('xóa: bấm hai lần, xóa mọi phiên bản, ghi nhật ký; chỉ trưởng nhóm của quá trình hoặc Quản lý', function () {
+it('xóa tài liệu của chính mình: được khi mọi phiên bản đều của mình; có phiên bản của người khác thì không', function () {
+    $own = uploadDoc($this->viewer, $this->v11, pdf('Của tôi.pdf'));
+    app(UploadDocument::class)->uploadVersion($this->viewer, $own, pdf());
+    $mixed = uploadDoc($this->em, $this->v11, pdf('Chung.pdf'));
+    app(UploadDocument::class)->uploadVersion($this->viewer, $mixed, pdf());
+    $others = uploadDoc($this->em, $this->v11, pdf('Của Em.pdf'));
+
+    $this->actingAs($this->viewer);
+    docsPage($this->v11)->call('select', $mixed->id)->assertDontSee('Xóa tài liệu')->call('deleteDocument')->assertForbidden();
+    docsPage($this->v11)->call('select', $others->id)->assertDontSee('Xóa tài liệu')->call('deleteDocument')->assertForbidden();
+    expect(fn () => app(DeleteDocument::class)->handle($this->em, $mixed))->toThrow(AuthorizationException::class);
+
+    docsPage($this->v11)->call('select', $own->id)->assertSee('Xóa tài liệu')
+        ->call('deleteDocument')->call('deleteDocument')->assertSee('Đã xóa tài liệu');
+    app(DeleteDocument::class)->handle($this->em, $others);
+
+    expect(Document::pluck('name')->unique()->values()->all())->toBe(['Chung.pdf']);
+});
+
+it('xóa: bấm hai lần, xóa mọi phiên bản, ghi nhật ký; trưởng nhóm quá trình khác không xóa được tài liệu của người khác', function () {
     $doc = uploadDoc($this->em, $this->v11);
     app(UploadDocument::class)->uploadVersion($this->em, $doc, pdf());
 
-    foreach ([$this->em, $this->cuong] as $user) {
-        expect(fn () => app(DeleteDocument::class)->handle($user, $doc))->toThrow(AuthorizationException::class);
-    }
+    expect(fn () => app(DeleteDocument::class)->handle($this->cuong, $doc))->toThrow(AuthorizationException::class);
+    $this->actingAs($this->cuong);
     docsPage($this->v11)->call('select', $doc->id)->assertDontSee('Xóa tài liệu')->call('deleteDocument')->assertForbidden();
 
     $this->actingAs($this->dung);

@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Xóa tài liệu = xóa mềm MỌI phiên bản trong nhóm (không xóa riêng một bản cũ). Tệp thật vẫn giữ trên ổ
  * để Quản lý khôi phục được trong 90 ngày; việc xóa hẳn chạy theo lịch ở giai đoạn 5.
- * Chỉ Quản lý hoặc trưởng nhóm của quá trình (DocumentPolicy::delete), khi quá trình chưa đóng. Ghi nhật ký.
+ * Ai được xóa: DocumentPolicy::delete (Quản lý, trưởng nhóm của quá trình, hoặc người tự tải lên mọi phiên bản),
+ * khi quá trình chưa đóng. Ghi nhật ký.
  */
 class DeleteDocument
 {
