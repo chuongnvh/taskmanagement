@@ -31,7 +31,6 @@ return [
     'compared_to' => 'So với :code: thêm, sửa, bỏ những yêu cầu sau.',
     'first_process' => 'Quá trình đầu tiên của dự án.',
     'no_requirements' => 'Quá trình này chưa có yêu cầu nào.',
-    'qa_later' => 'Hỏi đáp sẽ có ở giai đoạn 3.',
     'edit_requirements' => 'Sửa yêu cầu',
     'save_requirements' => 'Lưu yêu cầu',
     'requirements_saved' => 'Đã lưu yêu cầu của :code.',

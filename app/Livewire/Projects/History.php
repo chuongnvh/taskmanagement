@@ -222,6 +222,17 @@ class History extends Component
             : null;
     }
 
+    /** Câu hỏi của quá trình đang chọn (thẻ Hỏi & đáp, F-QA-01): chờ trả lời lên trước, mới nhất trước. */
+    #[Computed]
+    public function questions(): Collection
+    {
+        return $this->selected
+            ? $this->selected->questions()->with(['asker', 'recipient', 'task'])
+                ->withCount(['answers as replies_count' => fn ($q) => $q->where('kind', '!=', 'followup')])
+                ->orderByRaw("status = 'open' desc")->orderByDesc('urgent')->orderByDesc('id')->get()
+            : collect();
+    }
+
     /** Dự án người dùng xem được, để chuyển sang dự án khác (giống danh sách ở menu trái). */
     #[Computed]
     public function switchable(): Collection

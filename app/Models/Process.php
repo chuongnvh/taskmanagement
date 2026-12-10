@@ -102,4 +102,9 @@ class Process extends Model
     {
         return $this->hasMany(Document::class);
     }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
 }

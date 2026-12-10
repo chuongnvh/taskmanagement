@@ -300,7 +300,36 @@
                     </ul>
                 @endif
             @else
-                <p class="rounded-[10px] bg-gray-50 px-3.5 py-3 text-sm text-gray-600">{{ __('history.qa_later') }}</p>
+                {{-- Hỏi & đáp của quá trình đang chọn (F-QA-01); trả lời, hỏi tiếp ở trang Hỏi & đáp. --}}
+                @php
+                    $qaTz = \App\Models\CompanySetting::timezone();
+                    $canAskHere = ! $selected->isLocked() && auth()->user()->can('ask', [\App\Models\Question::class, $selected]);
+                @endphp
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <a href="{{ route('projects.qa', ['project' => $project, 'v' => $selected->code]) }}" wire:navigate class="text-[13px] font-semibold text-[#1D4ED8] hover:underline">{{ __('qa.open_page') }} →</a>
+                    @if ($canAskHere)
+                        <a href="{{ route('projects.qa', ['project' => $project, 'v' => $selected->code, 'moi' => 1]) }}" wire:navigate
+                           class="inline-flex h-9 items-center rounded-[10px] bg-primary px-3.5 text-[13px] font-bold text-white hover:bg-[#1D4ED8]">+ {{ __('qa.ask_for', ['code' => $selected->code]) }}</a>
+                    @endif
+                </div>
+                @forelse ($this->questions as $q)
+                    <a wire:key="hq-{{ $q->id }}" href="{{ route('projects.qa', ['project' => $project, 'v' => $selected->code, 'cau-hoi' => $q->id]) }}" wire:navigate
+                       class="flex flex-col gap-1.5 rounded-[12px] border border-gray-200 bg-white p-3 hover:border-gray-400">
+                        <span class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span class="rounded-full px-2 py-0.5 font-semibold {{ $q->status === \App\Enums\QuestionStatus::Open ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#DCFCE7] text-[#14532D]' }}">{{ $q->status->label() }}</span>
+                            @if ($q->urgent)
+                                <span class="rounded-full bg-[#FEE2E2] px-2 py-0.5 font-semibold text-[#991B1B]">{{ __('qa.urgent') }}</span>
+                            @endif
+                            @if ($q->replies_count)
+                                <span class="text-gray-600">{{ __('qa.answers_count', ['count' => $q->replies_count]) }}</span>
+                            @endif
+                        </span>
+                        <span class="text-sm font-semibold break-words text-gray-900">{{ $q->title }}</span>
+                        <span class="text-xs text-gray-600">{{ __('qa.asker_to', ['asker' => $q->askerName(), 'to' => $q->recipient?->full_name ?? '—', 'date' => $q->created_at->timezone($qaTz)->format('d/m/Y')]) }}@if ($q->task) · {{ __('qa.about_task', ['title' => $q->task->title]) }}@endif</span>
+                    </a>
+                @empty
+                    <p class="rounded-[10px] bg-gray-50 px-3.5 py-3 text-sm text-gray-600">{{ __('qa.history_empty') }}</p>
+                @endforelse
             @endif
         </section>
     @endif

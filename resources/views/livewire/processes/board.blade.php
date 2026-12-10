@@ -293,6 +293,9 @@
                 <div class="rounded-[12px] border border-primary/40 bg-white p-4">
                     <livewire:documents.attachments :process-id="$process->id" :task-id="$editing->id" :key="'att-board-'.$editing->id" />
                 </div>
+                <div class="rounded-[12px] border border-gray-200 bg-white p-4">
+                    @include('livewire.questions.task-block', ['task' => $editing])
+                </div>
             @endif
         @endif
 

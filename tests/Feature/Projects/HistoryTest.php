@@ -125,10 +125,10 @@ describe('chi tiết quá trình', function () {
             ->assertSeeInOrder(['Y1', 'Thêm', 'Thêm giao hàng hỏa tốc', 'Chỉ nội thành.', 'Y2', 'Bỏ', 'Bỏ thanh toán khi nhận hàng']);
     });
 
-    it('thẻ Hỏi & đáp báo sẽ có ở giai đoạn 3', function () {
+    it('thẻ Hỏi & đáp thay phần Kết quả thay đổi, quá trình chưa có câu hỏi thì báo trống', function () {
         Livewire::test(History::class, ['project' => $this->project])
             ->call('showTab', 'qa')
-            ->assertSee('Hỏi đáp sẽ có ở giai đoạn 3.')
+            ->assertSee('Quá trình này chưa có câu hỏi nào.')
             ->assertDontSee('Bỏ thanh toán khi nhận hàng');
     });
 });

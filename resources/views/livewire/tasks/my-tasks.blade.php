@@ -211,6 +211,9 @@
                     {{-- Tài liệu của việc (F-DOC-01) --}}
                     <livewire:documents.attachments :process-id="$process->id" :task-id="$current->id" :key="'att-task-'.$current->id" />
 
+                    {{-- Hỏi & đáp của việc (F-QA-01) --}}
+                    @include('livewire.questions.task-block', ['task' => $current])
+
                     {{-- Nhật ký cập nhật (chỉ thêm) --}}
                     <section class="flex flex-col gap-2">
                         <h3 class="text-base font-bold">{{ __('my_tasks.logs') }}</h3>

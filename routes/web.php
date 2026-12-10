@@ -8,6 +8,7 @@ use App\Livewire\Processes\Create as ProcessCreate;
 use App\Livewire\Processes\Documents as ProcessDocuments;
 use App\Livewire\Projects\Form as ProjectForm;
 use App\Livewire\Projects\History as ProjectHistory;
+use App\Livewire\Projects\Questions as ProjectQuestions;
 use App\Livewire\Tasks\MyTasks;
 use App\Livewire\Users\Index as UsersIndex;
 use App\Support\HomeRoute;
@@ -73,6 +74,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}/settings', ProjectForm::class)->middleware('can:admin.manage')->name('projects.settings');
 
     // Lịch sử dự án (F-PRJ-02). Đường dẫn theo mã dự án, ví dụ /projects/WEB (?v=v1.1 chọn quá trình).
+    // Hỏi & đáp của dự án (F-QA-01). Quyền từng thao tác: QuestionPolicy.
+    Route::get('/projects/{project}/qa', ProjectQuestions::class)->middleware('can:view,project')->name('projects.qa');
+
     Route::get('/projects/{project}', ProjectHistory::class)->middleware('can:view,project')->name('projects.show');
 
     // Mở quá trình mới (F-PRJ-03): chỉ Quản lý (ProcessPolicy::create). Đặt trước route có {process:code};

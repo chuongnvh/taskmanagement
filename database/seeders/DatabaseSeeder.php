@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Auth\InviteUser;
+use App\Enums\AnswerKind;
 use App\Enums\ChangeLevel;
 use App\Enums\DocumentKind;
 use App\Enums\ProcessSource;
@@ -10,16 +11,19 @@ use App\Enums\ProcessStatus;
 use App\Enums\ProcessType;
 use App\Enums\ProjectRole;
 use App\Enums\ProjectStatus;
+use App\Enums\QuestionStatus;
 use App\Enums\RequirementKind;
 use App\Enums\RoleCode;
 use App\Enums\TaskLogAction;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Enums\UserStatus;
+use App\Models\Answer;
 use App\Models\CompanySetting;
 use App\Models\Document;
 use App\Models\Process;
 use App\Models\Project;
+use App\Models\Question;
 use App\Models\Requirement;
 use App\Models\Role;
 use App\Models\Task;
@@ -150,7 +154,7 @@ class DatabaseSeeder extends Seeder
 
         // Ngày lễ mẫu, quá trình, yêu cầu, công việc và tài liệu mẫu (giai đoạn 2, 3).
         $this->call(HolidaySeeder::class);
-        $this->seedProcesses($an, $web, $app, compact('cuong', 'dung', 'em', 'giang', 'hai'));
+        $this->seedProcesses($an, $web, $app, compact('cuong', 'dung', 'em', 'giang', 'hai', 'khach1'));
 
         // Một tài khoản chờ kích hoạt: mời bằng đúng luồng thật (InviteUser), thư mời ghi vào
         // storage/logs/laravel.log. Link kích hoạt được in ra khi chạy migrate:fresh --seed.
@@ -193,6 +197,8 @@ class DatabaseSeeder extends Seeder
         // Tài liệu phải tạo trước khi khóa quá trình (quá trình đã đóng không thêm tài liệu được).
         $this->document($v10, 'Đặc tả website v1.0', DocumentKind::Requirement, $admin);
         $this->document($v10, 'Biên bản nghiệm thu v1.0', DocumentKind::Minutes, $u['cuong']);
+        $q = $this->question($v10, $admin, $u['cuong'], 'Website có cần bản tiếng Anh không?', 'Khách hỏi trong buổi họp đầu.');
+        $this->answer($q, $u['cuong'], 'Chưa cần ở v1.0, để quá trình sau.', AnswerKind::First);
         $v10->update([
             'status' => ProcessStatus::Done, 'locked_at' => now(), 'actual_end_date' => $d(-48),
         ]);
@@ -222,6 +228,17 @@ class DatabaseSeeder extends Seeder
         $this->document($v11, 'Thiết kế trang thanh toán', DocumentKind::Design, $u['giang']);
         $this->document($v11, 'Tài liệu API đơn vị giao hàng', DocumentKind::Other, $u['em'],
             task: Task::where('title', 'Kết nối API đơn vị giao hàng')->first());
+        // Hỏi đáp mẫu: một câu gấp chờ trả lời gắn với việc, một câu của Khách có câu trả lời bị thay thế,
+        // một câu đã trả lời rồi người hỏi hỏi tiếp (về Chờ trả lời).
+        $this->question($v11, $u['em'], $lead, 'Đơn vị giao hàng có môi trường thử không?',
+            'Cần tài khoản thử để kết nối API.', urgent: true, task: Task::where('title', 'Kết nối API đơn vị giao hàng')->first());
+        $q = $this->question($v11, $u['khach1'], $lead, 'Phí giao hỏa tốc tính theo km hay cố định?');
+        $old = $this->answer($q, $lead, 'Cố định 30.000 cho mọi đơn nội thành.', AnswerKind::First);
+        $new = $this->answer($q, $lead, 'Theo km: 5.000 mỗi km, tối thiểu 20.000.', AnswerKind::Replace);
+        $old->update(['superseded_by' => $new->id]);
+        $q = $this->question($v11, $u['giang'], $lead, 'Nút giao hỏa tốc đặt ở bước nào của thanh toán?');
+        $this->answer($q, $lead, 'Ở bước chọn địa chỉ giao hàng.', AnswerKind::First);
+        $this->answer($q, $u['giang'], 'Nếu địa chỉ ngoài nội thành thì ẩn nút hay làm mờ?', AnswerKind::Followup);
 
         // ---------------- APP v1.0: đang làm
         $a10 = Process::create([
@@ -284,6 +301,25 @@ class DatabaseSeeder extends Seeder
         }
 
         return $pdf.'trailer'."\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";
+    }
+
+    private function question(Process $process, User $by, User $to, string $title, ?string $body = null, bool $urgent = false, ?Task $task = null): Question
+    {
+        return Question::create([
+            'process_id' => $process->id, 'task_id' => $task?->id, 'title' => $title, 'body' => $body,
+            'asked_by' => $by->id, 'asked_to' => $to->id, 'urgent' => $urgent, 'status' => QuestionStatus::Open,
+        ]);
+    }
+
+    /** Thêm một dòng vào chuỗi trả lời; hỏi tiếp đưa câu hỏi về Chờ trả lời, còn lại là Đã trả lời. */
+    private function answer(Question $question, User $by, string $body, AnswerKind $kind): Answer
+    {
+        $question->update(['status' => $kind === AnswerKind::Followup ? QuestionStatus::Open : QuestionStatus::Answered]);
+
+        return Answer::create([
+            'question_id' => $question->id, 'process_id' => $question->process_id, 'body' => $body,
+            'answered_by' => $by->id, 'kind' => $kind,
+        ]);
     }
 
     private function requirement(Process $process, int $seq, RequirementKind $kind, string $title, ?string $note = null): Requirement
