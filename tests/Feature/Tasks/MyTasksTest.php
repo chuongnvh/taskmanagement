@@ -169,6 +169,40 @@ it('báo vướng mắc: lưu vào việc và hiện ngay trên Bảng phân cô
         ->assertSee('Đang báo vướng mắc');
 });
 
+it('cờ vướng mắc tự tắt khi báo hoàn thành, kể cả khi vẫn để dấu', function () {
+    $task = myTask($this->v11, $this->em, 'Kết nối cổng thanh toán', TaskStatus::Doing, 80);
+    $task->update(['needs_help' => true]);
+
+    Livewire::test(MyTasks::class)->call('select', $task->id)
+        ->assertSet('needsHelp', true)
+        ->set('pct', 100)->call('save')->assertHasNoErrors();
+
+    $task->refresh();
+    expect($task->status)->toBe(TaskStatus::Review)
+        ->and($task->needs_help)->toBeFalse()
+        ->and(TaskProgressLog::sole()->needs_help)->toBeFalse();
+});
+
+it('cờ vướng mắc tự tắt khi xác nhận hoàn thành hoặc hủy; trả lại và mở lại thì giữ nguyên', function () {
+    $status = app(ChangeTaskStatus::class);
+
+    $done = myTask($this->v11, $this->em, 'Việc được xác nhận', TaskStatus::Review, 100);
+    $done->update(['needs_help' => true]);
+    $status->confirm($this->dung, $done);
+    expect($done->fresh()->needs_help)->toBeFalse()
+        ->and(TaskProgressLog::where('task_id', $done->id)->sole()->needs_help)->toBeFalse();
+
+    $cancelled = myTask($this->v11, $this->em, 'Việc bị hủy', TaskStatus::Doing, 40);
+    $cancelled->update(['needs_help' => true]);
+    $status->cancel($this->dung, $cancelled, 'Khách bỏ yêu cầu này.');
+    expect($cancelled->fresh()->needs_help)->toBeFalse();
+
+    $returned = myTask($this->v11, $this->em, 'Việc bị trả lại', TaskStatus::Review, 100);
+    $returned->update(['needs_help' => true]);
+    $status->returnTask($this->dung, $returned, 'Còn lỗi.');
+    expect($returned->fresh()->needs_help)->toBeTrue();
+});
+
 it('chỉ người được giao cập nhật được, kể cả Quản lý và trưởng nhóm gửi thẳng cũng bị từ chối', function () {
     $task = myTask($this->v11, $this->em, 'Làm trang chủ');
     $action = app(UpdateTaskProgress::class);

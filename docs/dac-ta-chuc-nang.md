@@ -161,7 +161,7 @@ Bản đầu **không có lưu nháp**: bấm "Mở quá trình" là quá trình
 - Chọn một việc để mở khung cập nhật:
   - Thanh kéo tiến độ bước 5% và nút nhanh 0 / 25 / 50 / 75 / 100.
   - Ghi chú "Đã làm được gì?" (trưởng nhóm thấy). **Giảm %** thì bắt buộc ghi chú.
-  - Ô "Cần hỗ trợ / vướng mắc": gửi thông báo cho trưởng nhóm của quá trình chứa việc đó và đưa lên khối rủi ro ở Tổng quan.
+  - Ô "Cần hỗ trợ / vướng mắc": gửi thông báo cho trưởng nhóm của quá trình chứa việc đó và đưa lên khối rủi ro ở Tổng quan. Người làm bỏ dấu thì tắt. Cờ **tự tắt** khi người làm báo hoàn thành (100%), khi trưởng nhóm hoặc Quản lý xác nhận hoàn thành, hoặc khi hủy việc.
   - Kéo lên 100% thì nút đổi thành "Báo hoàn thành"; việc chuyển sang "Đã làm, chờ kiểm tra". Việc đang chờ kiểm tra, Hoàn thành hoặc Hủy thì không cập nhật % được.
 - **F-TSK-03 Số giờ đã làm** (trong cùng khung, không bắt buộc): ngày làm (không được là ngày tương lai) và số giờ (0,25–24, bước 0,25). Khi nhập, hiện ngay loại ngày và cách tính, ví dụ "ngày này bạn đã nhập 6 giờ → 2 giờ thường + 1,5 giờ làm thêm × 1,5". Giờ được gửi cùng nút "Lưu cập nhật" với trạng thái Chờ duyệt.
 - Danh sách "Giờ đã nhập" của việc: ngày, số giờ, cách tính, trạng thái Chờ duyệt / Đã duyệt / Trả lại (kèm lý do). Dòng chờ duyệt hoặc bị trả lại thì người nhập sửa hoặc xóa được; dòng đã duyệt thì không.

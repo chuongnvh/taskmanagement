@@ -19,6 +19,7 @@ use Illuminate\Validation\ValidationException;
  * - Lên 100% là "Báo hoàn thành": việc sang Đã làm, chờ kiểm tra (không tự thành Hoàn thành).
  * - Việc chờ kiểm tra, Hoàn thành, Hủy, hoặc quá trình đã đóng: không cập nhật được.
  * Mỗi lần lưu thêm một dòng task_progress_logs (chỉ thêm) và cập nhật progress_pct, status, needs_help của việc.
+ * Báo hoàn thành thì needs_help tự về 0.
  * Thông báo cho trưởng nhóm (báo hoàn thành, báo vướng mắc): giai đoạn 5.
  */
 class UpdateTaskProgress
@@ -51,6 +52,10 @@ class UpdateTaskProgress
         }
 
         $submit = $pct === 100;
+        // Báo hoàn thành thì cờ vướng mắc tự tắt (F-TSK-02).
+        if ($submit) {
+            $needsHelp = false;
+        }
         $before = $task->status;
         $after = match (true) {
             $submit => TaskStatus::Review,

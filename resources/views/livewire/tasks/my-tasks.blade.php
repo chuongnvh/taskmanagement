@@ -196,7 +196,8 @@
                             @endif
                             <p class="rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-2 text-[13px] text-[#14532D]">{{ __('my_tasks.submit_hint', ['lead' => $lead]) }}</p>
 
-                            <label class="flex cursor-pointer items-center gap-2.5 text-sm text-gray-800">
+                            {{-- Báo hoàn thành thì cờ vướng mắc tự tắt, nên ẩn ô này ở 100% --}}
+                            <label x-show="pct < 100" class="flex cursor-pointer items-center gap-2.5 text-sm text-gray-800">
                                 <input type="checkbox" wire:model="needsHelp" class="size-4 cursor-pointer accent-primary">
                                 {{ __('my_tasks.needs_help_label') }}
                             </label>

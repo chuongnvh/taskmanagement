@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
  * - Trả lại (bắt buộc lý do): Chờ kiểm tra → Lỗi, sửa lại; % giữ nguyên.
  * - Hủy (bắt buộc lý do): mọi trạng thái trừ Hoàn thành → Hủy.
  * - Mở lại (bắt buộc lý do): Hoàn thành → Lỗi, sửa lại (xóa completed_at); Hủy → theo % hiện tại.
+ * Xác nhận hoàn thành và Hủy thì cờ vướng mắc (needs_help) tự tắt.
  * Quá trình đã đóng thì không chuyển được. Mỗi lần chuyển ghi một dòng task_progress_logs (chỉ thêm).
  * Thông báo cho người làm: giai đoạn 5.
  */
@@ -70,6 +71,8 @@ class ChangeTaskStatus
         return DB::transaction(function () use ($actor, $task, $action, $to, $reason) {
             $before = $task->status;
             $after = $to($task);
+            // Xác nhận hoàn thành hoặc hủy thì cờ vướng mắc tự tắt (F-TSK-02); trả lại, mở lại giữ nguyên.
+            $needsHelp = in_array($after, [TaskStatus::Done, TaskStatus::Cancelled], true) ? false : (bool) $task->needs_help;
 
             TaskProgressLog::create([
                 'task_id' => $task->id,
@@ -80,11 +83,12 @@ class ChangeTaskStatus
                 'status_before' => $before,
                 'status_after' => $after,
                 'note' => $reason !== '' ? $reason : null,
-                'needs_help' => (bool) $task->needs_help,
+                'needs_help' => $needsHelp,
             ]);
 
             $task->update([
                 'status' => $after,
+                'needs_help' => $needsHelp,
                 'completed_at' => $after === TaskStatus::Done ? now() : null,
             ]);
 

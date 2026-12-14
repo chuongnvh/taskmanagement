@@ -294,7 +294,7 @@ Trưởng nhóm của quá trình (hoặc Quản lý) tạo và giao việc ở 
 | weight\_override | DECIMAL(6,2) | Trưởng nhóm của quá trình hoặc Quản lý tự nhập; rỗng = dùng `planned_days` |
 | progress\_pct | TINYINT UNSIGNED | 0–100; lấy từ lần cập nhật gần nhất |
 | status | VARCHAR(20) | `todo` Chưa làm · `doing` Đang làm · `review` Đã làm, chờ kiểm tra · `rework` Lỗi, sửa lại · `done` Hoàn thành · `cancelled` Hủy. Cách chuyển: xem "Trạng thái công việc" bên dưới |
-| needs\_help | TINYINT(1) | 1 khi người làm báo đang vướng mắc |
+| needs\_help | TINYINT(1) | 1 khi người làm báo đang vướng mắc; tự về 0 khi báo hoàn thành, xác nhận hoàn thành hoặc hủy việc |
 | carried\_from\_task\_id | BIGINT → tasks | Việc chuyển sang từ quá trình trước |
 | completed\_at | TIMESTAMP | Ghi khi trưởng nhóm xác nhận Hoàn thành; xóa về rỗng khi mở lại |
 | created\_by | BIGINT → users |  |
