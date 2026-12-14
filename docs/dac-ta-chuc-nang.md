@@ -128,6 +128,7 @@ Bản đầu **không có lưu nháp**: bấm "Mở quá trình" là quá trình
 
 - Trang tài liệu của từng quá trình: lọc theo loại (**Yêu cầu · Thiết kế · Chỉnh sửa · Biên bản · Khác**), xem trước PDF và ảnh, tải xuống.
 - Tài liệu có nhiều **phiên bản**: mỗi tài liệu có nút **"Tải phiên bản mới"**; tệp mới có thể khác tên. Bản cũ được giữ. Danh sách chỉ hiện bản mới nhất kèm số phiên bản (v1, v2…); bấm vào xem và tải được các bản cũ. Tải tệp trùng tên bằng nút tải lên thông thường thì tạo **tài liệu riêng**, không tự thành phiên bản mới. Phiên bản mới cùng quá trình, cùng loại và cùng chỗ gắn (công việc, câu hỏi) với bản đầu. Xóa tài liệu là xóa mọi phiên bản; không xóa riêng một bản cũ.
+- **Ai tải lên, ai xóa:** mọi người có tên trong dự án (cả "Nhân viên" lẫn "Chỉ xem") tải lên được, trừ Khách. Trưởng nhóm của quá trình và Quản lý xóa được mọi tài liệu của quá trình. Người khác chỉ xóa được tài liệu do **chính mình** tải lên, và chỉ khi **mọi phiên bản** của tài liệu đó đều do mình tải lên; tài liệu có phiên bản của người khác thì nhờ trưởng nhóm hoặc Quản lý xóa.
 - Tài liệu tải lên từ công việc hoặc câu hỏi cũng hiện trong trang này.
 - Quá trình đã đóng: khóa tải lên.
 
@@ -160,7 +161,7 @@ Bản đầu **không có lưu nháp**: bấm "Mở quá trình" là quá trình
 - Chọn một việc để mở khung cập nhật:
   - Thanh kéo tiến độ bước 5% và nút nhanh 0 / 25 / 50 / 75 / 100.
   - Ghi chú "Đã làm được gì?" (trưởng nhóm thấy). **Giảm %** thì bắt buộc ghi chú.
-  - Ô "Cần hỗ trợ / vướng mắc": gửi thông báo cho trưởng nhóm của quá trình chứa việc đó và đưa lên khối rủi ro ở Tổng quan.
+  - Ô "Cần hỗ trợ / vướng mắc": gửi thông báo cho trưởng nhóm của quá trình chứa việc đó và đưa lên khối rủi ro ở Tổng quan. Người làm bỏ dấu thì tắt. Cờ **tự tắt** khi người làm báo hoàn thành (100%), khi trưởng nhóm hoặc Quản lý xác nhận hoàn thành, hoặc khi hủy việc.
   - Kéo lên 100% thì nút đổi thành "Báo hoàn thành"; việc chuyển sang "Đã làm, chờ kiểm tra". Việc đang chờ kiểm tra, Hoàn thành hoặc Hủy thì không cập nhật % được.
 - **F-TSK-03 Số giờ đã làm** (trong cùng khung, không bắt buộc): ngày làm (không được là ngày tương lai) và số giờ (0,25–24, bước 0,25). Khi nhập, hiện ngay loại ngày và cách tính, ví dụ "ngày này bạn đã nhập 6 giờ → 2 giờ thường + 1,5 giờ làm thêm × 1,5". Giờ được gửi cùng nút "Lưu cập nhật" với trạng thái Chờ duyệt.
 - Danh sách "Giờ đã nhập" của việc: ngày, số giờ, cách tính, trạng thái Chờ duyệt / Đã duyệt / Trả lại (kèm lý do). Dòng chờ duyệt hoặc bị trả lại thì người nhập sửa hoặc xóa được; dòng đã duyệt thì không.
@@ -198,7 +199,7 @@ Bản đầu **không có lưu nháp**: bấm "Mở quá trình" là quá trình
   | `task.update_own` | Cập nhật tiến độ việc được giao cho mình | ✓ | ✓ | ✓ | ✗ |
   | `document.view` | Xem và tải tài liệu | ✓ | ✓ | ✓ | ✗ |
   | `document.upload` | Tải lên tài liệu (kể cả đính kèm câu hỏi) | ✓ | ✓ | ✓ | ✗ |
-  | `document.delete` | Xóa tài liệu | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
+  | `document.delete` | Xóa mọi tài liệu của quá trình | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
   | `qa.ask` | Đặt câu hỏi | ✓ | ✓ | ✓ | ✓ |
   | `qa.answer` | Trả lời câu hỏi | ✓ | ✓ | ✓ | ✗ |
   | `qa.replace_answer` | Thay thế câu trả lời cũ | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
@@ -206,7 +207,7 @@ Bản đầu **không có lưu nháp**: bấm "Mở quá trình" là quá trình
   | `time.approve` | Duyệt giờ | ✓ | ✓ *(quá trình mình)* | ✗ | ✗ |
   | `admin.manage` | Quản trị: mời, khóa nhân viên, đổi vai trò; tạo dự án, thành viên dự án, mở quá trình, chọn và đổi trưởng nhóm, mở lại quá trình; ngày lễ; đơn giá, hệ số, loại tiền | ✓ | ✗ | ✗ | ✗ |
 
-  Nhân viên vào được Tổng quan nhưng không thấy các phần ngân sách. Khách không thấy danh sách tài liệu, không tải và không đính kèm tệp.
+  Nhân viên vào được Tổng quan nhưng không thấy các phần ngân sách. Khách không thấy danh sách tài liệu, không tải và không đính kèm tệp. Tải lên tài liệu (`document.upload`) có hiệu lực với mọi người có tên trong dự án, kể cả quyền "Chỉ xem"; ai có `document.upload` cũng xóa được tài liệu do chính mình tải lên (mọi phiên bản đều của mình), xem F-DOC-01.
 - Không tự khóa hoặc tự hạ quyền của chính mình; công ty luôn phải còn ít nhất một `admin`.
 
 ### F-COST-01 Quản lý chi phí

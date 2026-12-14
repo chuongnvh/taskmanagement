@@ -3,21 +3,27 @@
 namespace Database\Seeders;
 
 use App\Actions\Auth\InviteUser;
+use App\Enums\AnswerKind;
 use App\Enums\ChangeLevel;
+use App\Enums\DocumentKind;
 use App\Enums\ProcessSource;
 use App\Enums\ProcessStatus;
 use App\Enums\ProcessType;
 use App\Enums\ProjectRole;
 use App\Enums\ProjectStatus;
+use App\Enums\QuestionStatus;
 use App\Enums\RequirementKind;
 use App\Enums\RoleCode;
 use App\Enums\TaskLogAction;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Enums\UserStatus;
+use App\Models\Answer;
 use App\Models\CompanySetting;
+use App\Models\Document;
 use App\Models\Process;
 use App\Models\Project;
+use App\Models\Question;
 use App\Models\Requirement;
 use App\Models\Role;
 use App\Models\Task;
@@ -25,6 +31,8 @@ use App\Models\TaskProgressLog;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Dữ liệu mẫu để thử trên máy (php artisan migrate:fresh --seed).
@@ -137,9 +145,16 @@ class DatabaseSeeder extends Seeder
             $dung->id => $member, $giang->id => $member, $hai->id => $member,
         ]);
 
-        // Ngày lễ mẫu, quá trình, yêu cầu và công việc mẫu (giai đoạn 2).
+        // Tệp tài liệu của lần tạo dữ liệu mẫu trước (cơ sở dữ liệu đã bị xóa) – chỉ dọn ổ cục bộ của máy phát triển.
+        if (config('gonviec.documents_disk') === 'documents') {
+            foreach (Storage::disk('documents')->directories() as $dir) {
+                Storage::disk('documents')->deleteDirectory($dir);
+            }
+        }
+
+        // Ngày lễ mẫu, quá trình, yêu cầu, công việc và tài liệu mẫu (giai đoạn 2, 3).
         $this->call(HolidaySeeder::class);
-        $this->seedProcesses($an, $web, $app, compact('cuong', 'dung', 'em', 'giang', 'hai'));
+        $this->seedProcesses($an, $web, $app, compact('cuong', 'dung', 'em', 'giang', 'hai', 'khach1'));
 
         // Một tài khoản chờ kích hoạt: mời bằng đúng luồng thật (InviteUser), thư mời ghi vào
         // storage/logs/laravel.log. Link kích hoạt được in ra khi chạy migrate:fresh --seed.
@@ -179,6 +194,11 @@ class DatabaseSeeder extends Seeder
         $this->task($v10, $y1, 'Thiết kế giao diện trang chủ', $u['giang'], -100, -85, TaskStatus::Done, 100, $u['cuong']);
         $this->task($v10, $y1, 'Lập trình trang giới thiệu', $u['em'], -84, -70, TaskStatus::Done, 100, $u['cuong']);
         $this->task($v10, $y2, 'Lập trình giỏ hàng', $u['em'], -70, -55, TaskStatus::Done, 100, $u['cuong']);
+        // Tài liệu phải tạo trước khi khóa quá trình (quá trình đã đóng không thêm tài liệu được).
+        $this->document($v10, 'Đặc tả website v1.0', DocumentKind::Requirement, $admin);
+        $this->document($v10, 'Biên bản nghiệm thu v1.0', DocumentKind::Minutes, $u['cuong']);
+        $q = $this->question($v10, $admin, $u['cuong'], 'Website có cần bản tiếng Anh không?', 'Khách hỏi trong buổi họp đầu.');
+        $this->answer($q, $u['cuong'], 'Chưa cần ở v1.0, để quá trình sau.', AnswerKind::First);
         $v10->update([
             'status' => ProcessStatus::Done, 'locked_at' => now(), 'actual_end_date' => $d(-48),
         ]);
@@ -202,6 +222,23 @@ class DatabaseSeeder extends Seeder
         $this->task($v11, $r3, 'Ẩn thanh toán khi nhận hàng', $u['giang'], -5, 3, TaskStatus::Rework, 80, $lead);
         $this->task($v11, null, 'Kiểm thử toàn bộ luồng đặt hàng', $u['dung'], 6, 20, TaskStatus::Todo, 0, null);
         $this->task($v11, $r1, 'Giao hàng bằng xe máy điện', $u['em'], -10, 0, TaskStatus::Cancelled, 0, $lead);
+        // Tài liệu mẫu: một tài liệu 2 phiên bản, một bản thiết kế, một tệp gắn với việc.
+        $spec = $this->document($v11, 'Yêu cầu giao hàng hỏa tốc', DocumentKind::Requirement, $admin);
+        $this->document($v11, 'Yêu cầu giao hàng hỏa tốc', DocumentKind::Requirement, $lead, root: $spec);
+        $this->document($v11, 'Thiết kế trang thanh toán', DocumentKind::Design, $u['giang']);
+        $this->document($v11, 'Tài liệu API đơn vị giao hàng', DocumentKind::Other, $u['em'],
+            task: Task::where('title', 'Kết nối API đơn vị giao hàng')->first());
+        // Hỏi đáp mẫu: một câu gấp chờ trả lời gắn với việc, một câu của Khách có câu trả lời bị thay thế,
+        // một câu đã trả lời rồi người hỏi hỏi tiếp (về Chờ trả lời).
+        $this->question($v11, $u['em'], $lead, 'Đơn vị giao hàng có môi trường thử không?',
+            'Cần tài khoản thử để kết nối API.', urgent: true, task: Task::where('title', 'Kết nối API đơn vị giao hàng')->first());
+        $q = $this->question($v11, $u['khach1'], $lead, 'Phí giao hỏa tốc tính theo km hay cố định?');
+        $old = $this->answer($q, $lead, 'Cố định 30.000 cho mọi đơn nội thành.', AnswerKind::First);
+        $new = $this->answer($q, $lead, 'Theo km: 5.000 mỗi km, tối thiểu 20.000.', AnswerKind::Replace);
+        $old->update(['superseded_by' => $new->id]);
+        $q = $this->question($v11, $u['giang'], $lead, 'Nút giao hỏa tốc đặt ở bước nào của thanh toán?');
+        $this->answer($q, $lead, 'Ở bước chọn địa chỉ giao hàng.', AnswerKind::First);
+        $this->answer($q, $u['giang'], 'Nếu địa chỉ ngoài nội thành thì ẩn nút hay làm mờ?', AnswerKind::Followup);
 
         // ---------------- APP v1.0: đang làm
         $a10 = Process::create([
@@ -214,6 +251,75 @@ class DatabaseSeeder extends Seeder
         $k1 = $this->requirement($a10, 1, RequirementKind::Add, 'Nhập, xuất kho bằng mã vạch');
         $this->task($a10, $k1, 'Thiết kế cơ sở dữ liệu kho', $u['hai'], -10, 2, TaskStatus::Doing, 30, $u['hai']);
         $this->task($a10, $k1, 'Màn hình quét mã vạch', $u['em'], 3, 15, TaskStatus::Todo, 0, null);
+    }
+
+    /**
+     * Một tài liệu mẫu là tệp PDF thật một trang (xem trước được trong trình duyệt).
+     * Có $root thì là phiên bản mới của tài liệu đó.
+     */
+    private function document(Process $process, string $name, DocumentKind $kind, User $by, ?Task $task = null, ?Document $root = null): Document
+    {
+        $disk = config('gonviec.documents_disk');
+        $version = $root ? Document::query()->group($root->id)->max('version_no') + 1 : 1;
+        $fileName = Str::slug($name).($version > 1 ? '-v'.$version : '').'.pdf';
+        $content = self::samplePdf(Str::ascii($name).' - v'.$version);
+        $path = 'project-'.$process->project_id.'/process-'.$process->id.'/'.Str::uuid();
+        Storage::disk($disk)->put($path, $content);
+
+        return Document::create([
+            'project_id' => $process->project_id, 'process_id' => $process->id,
+            'task_id' => $root?->task_id ?? $task?->id, 'root_document_id' => $root?->id, 'version_no' => $version,
+            'name' => $root?->name ?? $name, 'kind' => $root?->kind ?? $kind,
+            'disk' => $disk, 'storage_path' => $path, 'original_name' => $fileName, 'extension' => 'pdf',
+            'mime_type' => 'application/pdf', 'size_bytes' => strlen($content), 'uploaded_by' => $by->id,
+        ]);
+    }
+
+    /** Tệp PDF tối giản một trang có một dòng chữ (chữ không dấu vì dùng phông chuẩn Helvetica). */
+    private static function samplePdf(string $text): string
+    {
+        $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
+        $stream = "BT /F1 24 Tf 72 720 Td ({$text}) Tj ET";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length '.strlen($stream)." >>\nstream\n{$stream}\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $i => $body) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($i + 1)." 0 obj\n{$body}\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= 'xref'."\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        foreach ($offsets as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        return $pdf.'trailer'."\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";
+    }
+
+    private function question(Process $process, User $by, User $to, string $title, ?string $body = null, bool $urgent = false, ?Task $task = null): Question
+    {
+        return Question::create([
+            'process_id' => $process->id, 'task_id' => $task?->id, 'title' => $title, 'body' => $body,
+            'asked_by' => $by->id, 'asked_to' => $to->id, 'urgent' => $urgent, 'status' => QuestionStatus::Open,
+        ]);
+    }
+
+    /** Thêm một dòng vào chuỗi trả lời; hỏi tiếp đưa câu hỏi về Chờ trả lời, còn lại là Đã trả lời. */
+    private function answer(Question $question, User $by, string $body, AnswerKind $kind): Answer
+    {
+        $question->update(['status' => $kind === AnswerKind::Followup ? QuestionStatus::Open : QuestionStatus::Answered]);
+
+        return Answer::create([
+            'question_id' => $question->id, 'process_id' => $question->process_id, 'body' => $body,
+            'answered_by' => $by->id, 'kind' => $kind,
+        ]);
     }
 
     private function requirement(Process $process, int $seq, RequirementKind $kind, string $title, ?string $note = null): Requirement

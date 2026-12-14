@@ -5,12 +5,14 @@ use App\Enums\RequirementKind;
 use App\Enums\TaskLogAction;
 use App\Enums\TaskStatus;
 use App\Exceptions\ProcessLockedException;
+use App\Models\Document;
 use App\Models\Holiday;
 use App\Models\Process;
 use App\Models\Project;
 use App\Models\Requirement;
 use App\Models\Task;
 use App\Models\TaskProgressLog;
+use App\Support\UploadGuard;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -227,6 +229,19 @@ describe('dữ liệu mẫu', function () {
 
         foreach (TaskStatus::cases() as $status) {
             expect($statuses)->toContain($status);
+        }
+    });
+
+    it('có tài liệu mẫu: tệp thật trên ổ, một tài liệu nhiều phiên bản, một tệp gắn với việc', function () {
+        $documents = Document::all();
+
+        expect($documents)->toHaveCount(6)
+            ->and($documents->max('version_no'))->toBe(2)
+            ->and($documents->whereNotNull('task_id'))->toHaveCount(1);
+        foreach ($documents as $document) {
+            Storage::disk('documents')->assertExists($document->storage_path);
+            expect(Storage::disk('documents')->get($document->storage_path))->toStartWith('%PDF-1.4')
+                ->and(UploadGuard::hasExecutableContent(Storage::disk('documents')->path($document->storage_path)))->toBeFalse();
         }
     });
 

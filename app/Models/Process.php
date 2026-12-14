@@ -96,4 +96,15 @@ class Process extends Model
     {
         return $this->hasMany(Task::class);
     }
+
+    /** Mọi phiên bản tài liệu của quá trình; muốn đếm tài liệu thì thêm ->latestVersions(). */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
 }

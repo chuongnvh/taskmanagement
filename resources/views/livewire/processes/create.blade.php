@@ -306,6 +306,47 @@
                 </section>
             @endif
 
+            {{-- 6. Tài liệu đầu vào (không bắt buộc, F-DOC-01) --}}
+            <section class="{{ $section }}">
+                <div class="flex flex-col gap-1">
+                    <h2 class="text-lg font-bold">{{ $previous ? 6 : 5 }}. {{ __('process.open.section_documents') }}</h2>
+                    <p class="{{ $hint }}">{{ __('process.open.documents_intro') }}</p>
+                </div>
+                <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="tai-lieu-dau-vao" class="{{ $label }}">{{ __('process.open.documents_files') }}</label>
+                        <input id="tai-lieu-dau-vao" type="file" multiple wire:model="inputFiles"
+                               class="text-sm file:mr-3 file:h-10 file:cursor-pointer file:rounded-[8px] file:border file:border-gray-300 file:bg-white file:px-3 file:text-sm file:font-semibold">
+                        <span class="{{ $hint }}">{{ __('document.file_hint') }}</span>
+                        <span wire:loading wire:target="inputFiles" class="text-xs font-semibold text-primary">{{ __('document.uploading') }}</span>
+                        @error('inputFiles') <span class="{{ $error }}">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="loai-tai-lieu-dau-vao" class="{{ $label }}">{{ __('document.kind_label') }}</label>
+                        <select id="loai-tai-lieu-dau-vao" wire:model="inputKind" class="{{ $input }}">
+                            @foreach (\App\Enums\DocumentKind::cases() as $k)
+                                <option value="{{ $k->value }}">{{ $k->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                @if ($inputFiles)
+                    <ul class="flex flex-col gap-1.5">
+                        @foreach ($inputFiles as $i => $file)
+                            <li wire:key="input-file-{{ $i }}-{{ $file->getFilename() }}" class="flex flex-col gap-0.5 rounded-[10px] border border-gray-200 px-3 py-2">
+                                <div class="flex items-center gap-3">
+                                    <span class="min-w-0 flex-1 truncate text-sm">{{ $file->getClientOriginalName() }}</span>
+                                    <span class="text-xs text-gray-500">{{ number_format(max(1, $file->getSize() / 1024), 0, ',', '.') }} KB</span>
+                                    <button type="button" wire:click="removeInputFile({{ $i }})" aria-label="{{ __('process.open.documents_remove', ['name' => $file->getClientOriginalName()]) }}"
+                                            class="cursor-pointer text-sm font-semibold text-[#B91C1C] hover:underline">{{ __('process.open.remove') }}</button>
+                                </div>
+                                @error('inputFiles.'.$i) <span class="{{ $error }}">{{ $message }}</span> @enderror
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+
             @if ($errors->any())
                 <div role="alert" class="flex flex-col gap-2 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3">
                     <span class="text-sm font-bold text-[#7F1D1D]">{{ __('process.open.errors.title') }}</span>

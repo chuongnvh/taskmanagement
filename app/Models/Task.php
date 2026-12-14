@@ -92,4 +92,10 @@ class Task extends Model
     {
         return $this->hasMany(TaskProgressLog::class)->orderBy('id');
     }
+
+    /** Câu hỏi gắn với việc này (F-QA-01). */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
 }

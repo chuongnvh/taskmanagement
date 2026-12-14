@@ -180,7 +180,7 @@ class History extends Component
         return Project::findOrFail($this->projectId);
     }
 
-    /** Các quá trình, mới nhất ở trên, kèm trưởng nhóm và số việc (bỏ việc Hủy). */
+    /** Các quá trình, mới nhất ở trên, kèm trưởng nhóm, số việc (bỏ việc Hủy) và số tài liệu (không đếm bản cũ). */
     #[Computed]
     public function processes(): Collection
     {
@@ -188,6 +188,7 @@ class History extends Component
             ->withCount([
                 'tasks as tasks_total' => fn ($q) => $q->where('status', '!=', TaskStatus::Cancelled->value),
                 'tasks as tasks_done' => fn ($q) => $q->where('status', TaskStatus::Done->value),
+                'documents as documents_total' => fn ($q) => $q->latestVersions(),
             ])->get();
     }
 
@@ -219,6 +220,17 @@ class History extends Component
         return ! empty($data['parallel_reason'])
             ? ['previous' => $data['previous'] ?? $this->selected->previous?->code, 'reason' => $data['parallel_reason']]
             : null;
+    }
+
+    /** Câu hỏi của quá trình đang chọn (thẻ Hỏi & đáp, F-QA-01): chờ trả lời lên trước, mới nhất trước. */
+    #[Computed]
+    public function questions(): Collection
+    {
+        return $this->selected
+            ? $this->selected->questions()->with(['asker', 'recipient', 'task'])
+                ->withCount(['answers as replies_count' => fn ($q) => $q->where('kind', '!=', 'followup')])
+                ->orderByRaw("status = 'open' desc")->orderByDesc('urgent')->orderByDesc('id')->get()
+            : collect();
     }
 
     /** Dự án người dùng xem được, để chuyển sang dự án khác (giống danh sách ở menu trái). */

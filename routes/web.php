@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Livewire\Processes\Board as ProcessBoard;
 use App\Livewire\Processes\Create as ProcessCreate;
+use App\Livewire\Processes\Documents as ProcessDocuments;
 use App\Livewire\Projects\Form as ProjectForm;
 use App\Livewire\Projects\History as ProjectHistory;
+use App\Livewire\Projects\Questions as ProjectQuestions;
+use App\Livewire\Tasks\MyTasks;
 use App\Livewire\Users\Index as UsersIndex;
 use App\Support\HomeRoute;
 use Illuminate\Support\Facades\Route;
@@ -46,8 +50,8 @@ Route::middleware('auth')->group(function () {
             'primary' => true,
         ]],
     ]))->middleware('can:overview.view')->name('overview');
-    Route::view('/my-tasks', 'placeholder', ['titleKey' => 'nav.my_tasks', 'phase' => 3])
-        ->middleware('can:task.update_own')->name('my-tasks');
+    // Việc của tôi (F-TSK-02): việc được giao cho mình ở mọi dự án; nơi duy nhất cập nhật % tiến độ.
+    Route::get('/my-tasks', MyTasks::class)->middleware('can:task.update_own')->name('my-tasks');
     // Nhân viên và phân quyền (F-USR-01): component Livewire, mọi thao tác kiểm tra admin.manage ở máy chủ.
     Route::get('/users', UsersIndex::class)->middleware('can:admin.manage')->name('users');
     Route::view('/costs', 'placeholder', ['titleKey' => 'nav.costs', 'phase' => 4])
@@ -70,6 +74,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}/settings', ProjectForm::class)->middleware('can:admin.manage')->name('projects.settings');
 
     // Lịch sử dự án (F-PRJ-02). Đường dẫn theo mã dự án, ví dụ /projects/WEB (?v=v1.1 chọn quá trình).
+    // Hỏi & đáp của dự án (F-QA-01). Quyền từng thao tác: QuestionPolicy.
+    Route::get('/projects/{project}/qa', ProjectQuestions::class)->middleware('can:view,project')->name('projects.qa');
+
     Route::get('/projects/{project}', ProjectHistory::class)->middleware('can:view,project')->name('projects.show');
 
     // Mở quá trình mới (F-PRJ-03): chỉ Quản lý (ProcessPolicy::create). Đặt trước route có {process:code};
@@ -81,4 +88,12 @@ Route::middleware('auth')->group(function () {
     // Khách không xem được (task.view ✗ trong ma trận quyền).
     Route::get('/projects/{project}/processes/{process:code}', ProcessBoard::class)
         ->middleware(['can:view,project', 'can:task.view'])->scopeBindings()->name('processes.board');
+
+    // Tài liệu theo quá trình (F-DOC-01). Khách không xem được (document.view ✗); quyền chi tiết ở DocumentPolicy.
+    Route::get('/projects/{project}/processes/{process:code}/documents', ProcessDocuments::class)
+        ->middleware(['can:view,project', 'can:document.view'])->scopeBindings()->name('processes.documents');
+
+    // Tải xuống, xem trước tệp: luôn qua đây để kiểm tra quyền (tệp không có đường dẫn web trực tiếp).
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+    Route::get('/documents/{document}/preview', [DocumentController::class, 'preview'])->name('documents.preview');
 });
