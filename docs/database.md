@@ -231,7 +231,7 @@ Các khoảng của cùng một người trong cùng công ty **không được 
 | regular\_hours | DECIMAL(5,2) | Phần giờ tính × 1 (chỉ có ở ngày thường) |
 | overtime\_hours | DECIMAL(5,2) | Phần giờ tính theo hệ số |
 | multiplier | DECIMAL(4,2) | 1,5 · 2 · 3, lấy từ công ty lúc tính |
-| rate\_id | BIGINT → employee\_rates | Đơn giá đang áp dụng vào `work_date` |
+| rate\_id | BIGINT → employee\_rates | Đơn giá đang áp dụng vào `work_date`; rỗng = chưa có đơn giá (thành tiền tạm 0, không duyệt được) |
 | hourly\_rate | BIGINT | Chép từ đơn giá lúc tính |
 | cost\_amount | BIGINT | `hourly_rate × (regular_hours + overtime_hours × multiplier)`, làm tròn đến đơn vị tiền (đồng hoặc yên) |
 | status | VARCHAR(20) | `submitted` đã gửi · `approved` đã duyệt · `rejected` bị trả lại |
@@ -464,7 +464,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 3. **Người được giao việc** phải có dòng trong `project_members` của dự án đó, với quyền `member`.
 4. **Chỉ người được giao** mới cập nhật tiến độ và nhập giờ cho việc đó.
 5. **Ai duyệt giờ**: người duyệt (hoặc trả lại) một dòng giờ phải là **Quản lý** (vai trò `admin`, duyệt được giờ của mọi quá trình) hoặc **trưởng nhóm của quá trình chứa dòng giờ đó** (`processes.lead_id` với `processes.id = time_entries.process_id`). Trưởng nhóm của quá trình khác, kể cả cùng dự án, không duyệt được. Người duyệt **được tự duyệt giờ của chính mình**; mỗi lần tự duyệt ghi một dòng `activity_logs` với `action = time.self_approve` để Quản lý xem lại. Quyền duyệt xét theo `lead_id` **hiện tại**, nên khi đổi trưởng nhóm thì giờ đang chờ duyệt tự chuyển cho người mới.
-6. **Đơn giá không chồng nhau.** Mỗi người, mỗi ngày chỉ có đúng một đơn giá đang áp dụng. Nhập giờ vào ngày không có đơn giá bị từ chối và báo cho Quản lý (`admin`).
+6. **Đơn giá không chồng nhau.** Mỗi người, mỗi ngày chỉ có đúng một đơn giá đang áp dụng. Nhập giờ vào ngày không có đơn giá vẫn được nhận (`rate_id` rỗng, thành tiền tạm 0) nhưng **không duyệt được** cho đến khi Quản lý (`admin`) thêm đơn giá; thêm đơn giá thì các dòng chưa duyệt đó tự tính lại.
 7. **Không tự hạ quyền mình**: người dùng không đổi được vai trò của chính mình, và công ty luôn còn ít nhất một `admin` đang hoạt động.
 8. **Dữ liệu chỉ thêm** (`task_progress_logs`, `answers`, `activity_logs`, `time_entries` đã duyệt) không có thao tác sửa hoặc xóa trong Laravel, kể cả với Quản lý.
 9. **Quyền xem dự án**: người dùng chỉ thấy dự án có mình trong `project_members`; vai trò `admin` (Quản lý) thấy mọi dự án. Thành viên, ngày lễ và ngày nghỉ bù, đơn giá, hệ số làm thêm, việc tạo dự án, thành viên dự án và mở quá trình mới chỉ `admin` quản lý. Trưởng nhóm xem được chi phí của dự án có quá trình mình đang hoặc đã là trưởng nhóm.

@@ -62,6 +62,8 @@ Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứn
 
 Gửi email, thông báo và tính lại chi phí khi đổi ngày lễ/đơn giá chạy trong hàng đợi dùng bảng database (không cần cài thêm Redis). Lịch chạy hằng ngày: nhắc việc sắp đến hạn, xóa hẳn dữ liệu đã xóa mềm quá 90 ngày, dọn thư mời hết hạn.
 
+Bản đầu (giai đoạn 4): **tính lại chi phí chạy ngay khi lưu** (trong cùng yêu cầu), vì máy XAMPP không có chương trình chạy hàng đợi thường trực và dữ liệu chỉ vài nghìn dòng. Việc tính lại gom vào một chỗ để khi lên máy chủ (giai đoạn 6) chỉ cần chuyển sang hàng đợi tại đó.
+
 ### KT-09 Tiền và cách tính chi phí
 
 - Tiền lưu `BIGINT` (số nguyên), không dùng số thực để tránh sai số. Làm tròn đến đơn vị tiền khi tính từng dòng giờ.

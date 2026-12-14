@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Actions\Auth\InviteUser;
 use App\Enums\AnswerKind;
 use App\Enums\ChangeLevel;
+use App\Enums\DayType;
 use App\Enums\DocumentKind;
 use App\Enums\ProcessSource;
 use App\Enums\ProcessStatus;
@@ -17,10 +18,12 @@ use App\Enums\RoleCode;
 use App\Enums\TaskLogAction;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Enums\TimeEntryStatus;
 use App\Enums\UserStatus;
 use App\Models\Answer;
 use App\Models\CompanySetting;
 use App\Models\Document;
+use App\Models\EmployeeRate;
 use App\Models\Process;
 use App\Models\Project;
 use App\Models\Question;
@@ -28,7 +31,10 @@ use App\Models\Requirement;
 use App\Models\Role;
 use App\Models\Task;
 use App\Models\TaskProgressLog;
+use App\Models\TimeEntry;
 use App\Models\User;
+use App\Support\TimeCostCalculator;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -155,6 +161,8 @@ class DatabaseSeeder extends Seeder
         // Ngày lễ mẫu, quá trình, yêu cầu, công việc và tài liệu mẫu (giai đoạn 2, 3).
         $this->call(HolidaySeeder::class);
         $this->seedProcesses($an, $web, $app, compact('cuong', 'dung', 'em', 'giang', 'hai', 'khach1'));
+        // Đơn giá và giờ làm mẫu (giai đoạn 4).
+        $this->seedTimeCosts($an, compact('cuong', 'dung', 'em', 'giang', 'hai'));
 
         // Một tài khoản chờ kích hoạt: mời bằng đúng luồng thật (InviteUser), thư mời ghi vào
         // storage/logs/laravel.log. Link kích hoạt được in ra khi chạy migrate:fresh --seed.
@@ -251,6 +259,81 @@ class DatabaseSeeder extends Seeder
         $k1 = $this->requirement($a10, 1, RequirementKind::Add, 'Nhập, xuất kho bằng mã vạch');
         $this->task($a10, $k1, 'Thiết kế cơ sở dữ liệu kho', $u['hai'], -10, 2, TaskStatus::Doing, 30, $u['hai']);
         $this->task($a10, $k1, 'Màn hình quét mã vạch', $u['em'], 3, 15, TaskStatus::Todo, 0, null);
+    }
+
+    /**
+     * Đơn giá và giờ làm mẫu:
+     * - Em có lịch sử đơn giá (tăng từ 01/10/2026); Hải chưa có đơn giá (giờ của Hải hiện "Chưa có đơn giá").
+     * - WEB v1.0 (đã đóng): giờ đều đã duyệt. WEB v1.1: Em nhập 6 giờ rồi thêm 3,5 giờ cùng ngày (có làm thêm),
+     *   Giang có giờ đã duyệt, giờ bị trả lại và giờ Thứ Bảy chờ duyệt. APP v1.0: Hải nhập giờ chờ duyệt.
+     * Mọi dòng tính tiền qua TimeCostCalculator, giống khi người dùng nhập thật.
+     *
+     * @param  array<string, User>  $u
+     */
+    private function seedTimeCosts(User $admin, array $u): void
+    {
+        $rate = fn (User $who, int $amount, string $from, ?string $to = null, ?string $note = null) => EmployeeRate::create([
+            'user_id' => $who->id, 'hourly_rate' => $amount, 'effective_from' => $from, 'effective_to' => $to,
+            'note' => $note, 'created_by' => $admin->id,
+        ]);
+        $rate($admin, 400000, '2026-01-01');
+        $rate($u['cuong'], 300000, '2026-01-01');
+        $rate($u['dung'], 300000, '2026-01-01');
+        $rate($u['em'], 180000, '2026-01-01', '2026-09-30');
+        $rate($u['em'], 200000, '2026-10-01', null, 'Tăng lương từ tháng 10');
+        $rate($u['giang'], 220000, '2026-01-01');
+
+        $today = CarbonImmutable::now(CompanySetting::timezone())->startOfDay();
+        // Ngày thường thứ $n tính lùi từ hôm qua (1 = ngày thường gần nhất).
+        $weekday = function (int $n) use ($today): string {
+            $day = $today;
+            while ($n > 0) {
+                $day = $day->subDay();
+                if (! $day->isWeekend()) {
+                    $n--;
+                }
+            }
+
+            return $day->toDateString();
+        };
+        $task = fn (string $title) => Task::where('title', $title)->firstOrFail();
+        $dung = $u['dung'];
+
+        // WEB v1.0 (đã đóng): giờ đã duyệt bởi trưởng nhóm Cường.
+        $this->timeEntry($task('Lập trình giỏ hàng'), $today->subDays(60)->startOfWeek()->addDays(1)->toDateString(), 8, $u['cuong']);
+        $this->timeEntry($task('Thiết kế giao diện trang chủ'), $today->subDays(90)->startOfWeek()->addDays(2)->toDateString(), 7.5, $u['cuong']);
+
+        // WEB v1.1
+        $this->timeEntry($task('Khảo sát đơn vị giao hàng'), $weekday(12), 8, $dung, 'Khảo sát 3 đơn vị');
+        $this->timeEntry($task('Thiết kế lại trang thanh toán'), $weekday(6), 8, $dung);
+        $this->timeEntry($task('Thiết kế lại trang thanh toán'), $weekday(4), 5, rejectedBy: $dung, reason: 'Ngày này đã nhập ở việc khác, kiểm tra lại.');
+        $this->timeEntry($task('Thiết kế lại trang thanh toán'), $today->previous(CarbonImmutable::SATURDAY)->toDateString(), 3, note: 'Sửa gấp theo góp ý');
+        $this->timeEntry($task('Kết nối API đơn vị giao hàng'), $weekday(2), 6, note: 'Đọc tài liệu API');
+        $this->timeEntry($task('Kết nối API đơn vị giao hàng'), $weekday(2), 3.5, note: 'Viết phần lấy phí giao');
+        $this->timeEntry($task('Kết nối API đơn vị giao hàng'), $weekday(1), 4);
+
+        // APP v1.0: Hải chưa có đơn giá.
+        $this->timeEntry($task('Thiết kế cơ sở dữ liệu kho'), $weekday(1), 6, note: 'Vẽ sơ đồ bảng');
+    }
+
+    /** Một dòng giờ mẫu của người được giao việc; có $approvedBy thì đã duyệt, có $rejectedBy thì đã trả lại. */
+    private function timeEntry(Task $task, string $date, float $hours, ?User $approvedBy = null, ?string $note = null, ?User $rejectedBy = null, ?string $reason = null): TimeEntry
+    {
+        $entry = TimeEntry::create([
+            'user_id' => $task->assignee_id, 'task_id' => $task->id, 'process_id' => $task->process_id,
+            'project_id' => $task->process->project_id, 'work_date' => $date, 'hours' => $hours, 'note' => $note,
+            'day_type' => DayType::Weekday, 'multiplier' => 1, 'status' => TimeEntryStatus::Submitted,
+        ]);
+        app(TimeCostCalculator::class)->recalculateDay($task->assignee_id, $date);
+
+        if ($approvedBy) {
+            $entry->refresh()->update(['status' => TimeEntryStatus::Approved, 'reviewed_by' => $approvedBy->id, 'reviewed_at' => now()]);
+        } elseif ($rejectedBy) {
+            $entry->refresh()->update(['status' => TimeEntryStatus::Rejected, 'reviewed_by' => $rejectedBy->id, 'reviewed_at' => now(), 'reject_reason' => $reason]);
+            app(TimeCostCalculator::class)->recalculateDay($task->assignee_id, $date);
+        }
+
+        return $entry;
     }
 
     /**
