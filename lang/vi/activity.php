@@ -23,5 +23,7 @@ return [
     'time.self_approve' => 'Tự duyệt :hours giờ làm của mình ngày :work_date',
     'time.reject' => 'Trả lại :hours giờ làm ngày :work_date',
     'rate.create' => 'Thêm đơn giá theo giờ',
+    'rate.update' => 'Sửa đơn giá theo giờ',
+    'rate.delete' => 'Xóa đơn giá theo giờ',
     'by' => 'bởi :name',
 ];

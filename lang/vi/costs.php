@@ -92,6 +92,17 @@ return [
     'preview_range' => 'Áp dụng :rate/giờ từ :from đến :to.',
     'preview_recalc' => 'Sẽ tính lại :count dòng giờ chưa duyệt trong khoảng này; giờ đã duyệt giữ nguyên.',
     'rate_saved' => 'Đã lưu đơn giá mới cho :name.',
+    'rate_updated' => 'Đã sửa đơn giá của :name.',
+    'rate_deleted' => 'Đã xóa đơn giá của :name.',
+    'col_actions' => 'Thao tác',
+    'edit_rate' => 'Sửa',
+    'delete_rate' => 'Xóa',
+    'confirm_delete_rate' => 'Bấm lần nữa để xóa',
+    'rate_locked' => 'Đã có giờ duyệt',
+    'rate_locked_hint' => 'Đã có giờ đã duyệt dùng đơn giá này nên không sửa, xóa được.',
+    'editing_rate' => 'Sửa đơn giá từ :date',
+    'save_changes' => 'Lưu thay đổi',
+    'cancel_edit' => 'Hủy sửa',
 
     'errors' => [
         'no_rate' => ':name chưa có đơn giá vào ngày làm: thêm đơn giá rồi mới duyệt được.',
@@ -104,5 +115,6 @@ return [
         'to' => 'Chọn ngày kết thúc từ ngày bắt đầu trở đi.',
         'overlap' => 'Khoảng này chồng lên đơn giá đã có.',
         'mode' => 'Chọn thời gian áp dụng.',
+        'rate_used' => 'Đã có giờ đã duyệt dùng đơn giá này nên không sửa, xóa được.',
     ],
 ];

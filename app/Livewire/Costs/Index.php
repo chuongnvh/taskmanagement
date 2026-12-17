@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Costs;
 
-use App\Actions\Time\AddEmployeeRate;
+use App\Actions\Time\ManageEmployeeRates;
 use App\Actions\Time\ReviewTimeEntries;
 use App\Enums\PermissionCode;
 use App\Enums\RoleCode;
@@ -30,7 +30,7 @@ use Livewire\WithPagination;
  * thẻ "Chi phí theo dự án", "Hệ số và loại tiền": bước 4d.
  * - Vào trang: budget.view (Quản lý, Trưởng nhóm). Thẻ Đơn giá chỉ Quản lý (admin.manage).
  * - Danh sách duyệt: Quản lý thấy giờ của mọi quá trình; trưởng nhóm chỉ thấy giờ của quá trình mình ĐANG phụ trách.
- *   Mọi thao tác kiểm tra lại quyền ở máy chủ (ReviewTimeEntries → TimeEntryPolicy, AddEmployeeRate → admin.manage).
+ *   Mọi thao tác kiểm tra lại quyền ở máy chủ (ReviewTimeEntries → TimeEntryPolicy, ManageEmployeeRates → admin.manage).
  */
 class Index extends Component
 {
@@ -58,12 +58,18 @@ class Index extends Component
     #[Url(as: 'nguoi')]
     public ?int $personId = null;
 
-    /** Biểu mẫu thêm đơn giá. */
+    /** Đơn giá đang sửa (rỗng = biểu mẫu đang ở chế độ thêm mới). */
+    public ?int $editingRate = null;
+
+    /** Đơn giá đang chờ bấm "Xóa" lần hai. */
+    public ?int $confirmingRateDelete = null;
+
+    /** Biểu mẫu thêm / sửa đơn giá. */
     public string $rRate = '';
 
     public string $rFrom = '';
 
-    public string $rMode = AddEmployeeRate::OPEN;
+    public string $rMode = ManageEmployeeRates::OPEN;
 
     public string $rTo = '';
 
@@ -264,26 +270,88 @@ class Index extends Component
             return;
         }
         $this->personId = $userId;
-        $this->reset('rRate', 'rTo', 'rNote');
-        $this->rMode = AddEmployeeRate::OPEN;
-        $this->rFrom = TaskDue::today()->toDateString();
+        $this->resetRateForm();
         $this->notice = '';
-        $this->resetErrorBag();
         unset($this->personRates, $this->person);
     }
 
-    public function saveRate(AddEmployeeRate $action): void
+    /** Lưu biểu mẫu: thêm mới, hoặc lưu thay đổi của đơn giá đang sửa. */
+    public function saveRate(ManageEmployeeRates $action): void
     {
         $this->resetErrorBag();
         $person = $this->person;
         abort_if($person === null, 404);
 
-        $action->handle(auth()->user(), $person, $this->rRate, $this->rFrom, $this->rMode, $this->rTo, $this->rNote);
+        if ($this->editingRate !== null) {
+            $action->update(auth()->user(), $this->ownRate($this->editingRate), $this->rRate, $this->rFrom, $this->rMode, $this->rTo, $this->rNote);
+            $this->notice = __('costs.rate_updated', ['name' => $person->full_name]);
+        } else {
+            $action->handle(auth()->user(), $person, $this->rRate, $this->rFrom, $this->rMode, $this->rTo, $this->rNote);
+            $this->notice = __('costs.rate_saved', ['name' => $person->full_name]);
+        }
 
-        $this->notice = __('costs.rate_saved', ['name' => $person->full_name]);
-        $this->reset('rRate', 'rTo', 'rNote');
-        $this->rMode = AddEmployeeRate::OPEN;
+        $this->resetRateForm();
         $this->refreshLists();
+    }
+
+    /** Đưa một đơn giá lên biểu mẫu để sửa (chỉ đơn giá chưa có giờ đã duyệt dùng đến). */
+    public function editRate(int $rateId): void
+    {
+        $this->authorize(PermissionCode::AdminManage->value);
+        $rate = $this->ownRate($rateId);
+        if (ManageEmployeeRates::usedByApproved($rate)) {
+            return;
+        }
+
+        $this->editingRate = $rate->id;
+        $this->confirmingRateDelete = null;
+        $this->rRate = (string) $rate->hourly_rate;
+        $this->rFrom = $rate->effective_from->toDateString();
+        $this->rMode = $rate->effective_to === null ? ManageEmployeeRates::OPEN : ManageEmployeeRates::RANGE;
+        $this->rTo = $rate->effective_to?->toDateString() ?? '';
+        $this->rNote = (string) $rate->note;
+        $this->notice = '';
+        $this->resetErrorBag();
+    }
+
+    public function cancelRateEdit(): void
+    {
+        $this->resetRateForm();
+    }
+
+    /** Xóa đơn giá: bấm lần đầu để hỏi lại, bấm lần hai mới xóa. */
+    public function deleteRate(int $rateId, ManageEmployeeRates $action): void
+    {
+        $this->authorize(PermissionCode::AdminManage->value);
+        $rate = $this->ownRate($rateId);
+
+        if ($this->confirmingRateDelete !== $rate->id) {
+            $this->confirmingRateDelete = $rate->id;
+
+            return;
+        }
+
+        $action->delete(auth()->user(), $rate);
+        $this->notice = __('costs.rate_deleted', ['name' => $this->person->full_name]);
+        $this->resetRateForm();
+        $this->refreshLists();
+    }
+
+    /** Đơn giá thuộc người đang xem (không nhận id của người khác). */
+    private function ownRate(int $rateId): EmployeeRate
+    {
+        $rate = $this->personRates->firstWhere('id', $rateId);
+        abort_if($rate === null, 404);
+
+        return $rate;
+    }
+
+    private function resetRateForm(): void
+    {
+        $this->reset('rRate', 'rTo', 'rNote', 'editingRate', 'confirmingRateDelete');
+        $this->rMode = ManageEmployeeRates::OPEN;
+        $this->rFrom = TaskDue::today()->toDateString();
+        $this->resetErrorBag();
     }
 
     /** Người có thể có đơn giá: mọi tài khoản trừ Khách và người chưa kích hoạt; đang hoạt động trước. */
@@ -317,14 +385,20 @@ class Index extends Component
         return $people->firstWhere('id', $this->personId) ?? $people->first();
     }
 
-    /** Lịch sử đơn giá của người đang xem, mới nhất trước. */
+    /** Lịch sử đơn giá của người đang xem, mới nhất trước; used = đã có giờ đã duyệt dùng (khóa sửa, xóa). */
     #[Computed]
     public function personRates(): Collection
     {
         $person = $this->person;
+        if ($person === null) {
+            return collect();
+        }
 
-        return $person === null ? collect() : EmployeeRate::query()->where('user_id', $person->id)
-            ->orderByDesc('effective_from')->get();
+        $rates = EmployeeRate::query()->where('user_id', $person->id)->orderByDesc('effective_from')->get();
+        $used = TimeEntry::query()->whereIn('rate_id', $rates->pluck('id'))
+            ->where('status', TimeEntryStatus::Approved)->distinct()->pluck('rate_id')->flip();
+
+        return $rates->each(fn (EmployeeRate $r) => $r->setAttribute('used', $used->has($r->id)));
     }
 
     /** Dòng xem trước của biểu mẫu thêm đơn giá: [chữ, kiểu (info|warn|muted)]. */
@@ -335,7 +409,8 @@ class Index extends Component
             return ['', 'muted'];
         }
 
-        $plan = app(AddEmployeeRate::class)->plan($person, $this->rRate, $this->rFrom, $this->rMode, $this->rTo);
+        $editing = $this->editingRate === null ? null : $this->personRates->firstWhere('id', $this->editingRate);
+        $plan = app(ManageEmployeeRates::class)->plan($person, $this->rRate, $this->rFrom, $this->rMode, $this->rTo, $editing);
         $fmt = fn (?string $d) => $d === null ? '' : CarbonImmutable::parse($d)->format('d/m/Y');
 
         if ($plan['overlap'] !== null) {

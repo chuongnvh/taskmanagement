@@ -213,7 +213,7 @@ Ngày lễ theo âm lịch (Tết, Giỗ Tổ) đổi ngày mỗi năm nên nh�
 | note | VARCHAR(255) | Ví dụ "Tăng lương từ tháng 1" |
 | created\_by | BIGINT → users |  |
 
-Các khoảng của cùng một người trong cùng công ty **không được chồng nhau**. Thêm đơn giá mới "từ ngày X về sau" thì hệ thống tự đóng đơn giá đang mở vào ngày X trừ 1. Một người thuộc hai công ty có hai bảng đơn giá riêng.
+Các khoảng của cùng một người trong cùng công ty **không được chồng nhau**. Thêm đơn giá mới "từ ngày X về sau" thì hệ thống tự đóng đơn giá đang mở vào ngày X trừ 1. Sửa hoặc xóa (mềm) một dòng đơn giá chỉ được khi chưa có `time_entries` **đã duyệt** nào trỏ tới nó (`rate_id`); sau đó tính lại các dòng giờ chưa duyệt trong khoảng cũ và mới; ghi `activity_logs` `rate.update` / `rate.delete`. Một người thuộc hai công ty có hai bảng đơn giá riêng.
 
 **`time_entries` – Giờ làm việc**
 

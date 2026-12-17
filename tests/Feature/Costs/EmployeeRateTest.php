@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Time\AddEmployeeRate;
+use App\Actions\Time\ManageEmployeeRates;
 use App\Actions\Time\LogTime;
 use App\Actions\Time\ReviewTimeEntries;
 use App\Enums\ProjectRole;
@@ -28,12 +28,12 @@ beforeEach(function () {
     $this->admin = User::factory()->admin()->create(['full_name' => 'Nguyễn An']);
     $this->dung = User::factory()->pm()->create(['full_name' => 'Phạm Dung']);
     $this->em = User::factory()->create(['full_name' => 'Hoàng Em']);
-    $this->rates = app(AddEmployeeRate::class);
+    $this->rates = app(ManageEmployeeRates::class);
 });
 
 function addRate(User $person, int $amount, string $from, string $mode = 'open', ?string $to = null): EmployeeRate
 {
-    return app(AddEmployeeRate::class)->handle(test()->admin, $person, $amount, $from, $mode, $to, null);
+    return app(ManageEmployeeRates::class)->handle(test()->admin, $person, $amount, $from, $mode, $to, null);
 }
 
 it('thêm "từ ngày này về sau": đơn giá đang mở tự kết thúc vào ngày hôm trước; có nhật ký', function () {
@@ -122,4 +122,99 @@ it('màn hình: xem trước "tự kết thúc", lưu đơn giá, danh sách và
         ->set('rRate', '1')->set('rFrom', '2026-06-01')->set('rMode', 'range')->set('rTo', '2026-06-30')
         ->assertSee('Khoảng này chồng lên đơn giá đã có (01/01/2026 – 30/11/2026). Hãy chọn ngày khác.')
         ->call('saveRate')->assertHasErrors('rFrom');
+});
+
+/** Một việc của Em trong một quá trình do Dung làm trưởng nhóm, để nhập giờ. */
+function emTask(): Task
+{
+    $project = Project::factory()->create();
+    $project->members()->attach(test()->em, ['project_role' => ProjectRole::Member]);
+    $process = Process::factory()->create(['project_id' => $project->id, 'lead_id' => test()->dung->id]);
+
+    return Task::factory()->create(['process_id' => $process->id, 'assignee_id' => test()->em->id, 'status' => TaskStatus::Doing]);
+}
+
+it('sửa đơn giá nhập nhầm: đổi số tiền và khoảng; giờ chưa duyệt ở khoảng cũ và mới được tính lại; có nhật ký', function () {
+    $task = emTask();
+    $rate = addRate($this->em, 20000, '2026-12-05');
+    $inOld = app(LogTime::class)->handle($this->em, $task, '2026-12-07', 2);
+    $outside = app(LogTime::class)->handle($this->em, $task, '2026-12-02', 2);
+    expect($inOld->cost_amount)->toBe(40000)->and($outside->hasNoRate())->toBeTrue();
+
+    $this->rates->update($this->admin, $rate, '200.000', '2026-12-01', 'open', null, 'Sửa nhập thiếu số 0');
+
+    $rate->refresh();
+    expect($rate->hourly_rate)->toBe(200000)
+        ->and($rate->effective_from->toDateString())->toBe('2026-12-01')
+        ->and($inOld->fresh()->cost_amount)->toBe(400000)
+        ->and($outside->fresh()->cost_amount)->toBe(400000)
+        ->and(ActivityLog::where('action', 'rate.update')->count())->toBe(1);
+});
+
+it('sửa đơn giá cũng không được chồng lên đơn giá khác', function () {
+    $first = addRate($this->em, 200000, '2026-01-01', 'range', '2026-06-30');
+    addRate($this->em, 250000, '2026-07-01');
+
+    expect(fn () => $this->rates->update($this->admin, $first, 200000, '2026-01-01', 'range', '2026-07-15', null))
+        ->toThrow(ValidationException::class)
+        ->and(fn () => $this->rates->update($this->admin, $first, 200000, '2026-01-01', 'open', null, null))
+        ->toThrow(ValidationException::class);
+
+    // Sửa trong chính khoảng của nó thì được.
+    $this->rates->update($this->admin, $first, 210000, '2026-02-01', 'range', '2026-06-30', null);
+    expect($first->fresh()->hourly_rate)->toBe(210000);
+});
+
+it('xóa đơn giá phải bấm hai lần; giờ chưa duyệt thành "Chưa có đơn giá"; không tự mở lại đơn giá trước', function () {
+    $task = emTask();
+    $old = addRate($this->em, 200000, '2026-01-01');
+    $wrong = addRate($this->em, 2500000, '2026-12-01');
+    expect($old->fresh()->effective_to->toDateString())->toBe('2026-11-30');
+    $entry = app(LogTime::class)->handle($this->em, $task, '2026-12-10', 2);
+    expect($entry->cost_amount)->toBe(5000000);
+
+    $this->actingAs($this->admin);
+    $component = Livewire::withQueryParams(['the' => 'don-gia', 'nguoi' => $this->em->id])->test(CostsIndex::class)
+        ->call('deleteRate', $wrong->id)->assertSee('Bấm lần nữa để xóa');
+    expect(EmployeeRate::count())->toBe(2);
+
+    $component->call('deleteRate', $wrong->id)->assertSee('Đã xóa đơn giá của Hoàng Em.');
+
+    expect(EmployeeRate::count())->toBe(1)
+        ->and(EmployeeRate::withTrashed()->count())->toBe(2)
+        ->and($old->fresh()->effective_to->toDateString())->toBe('2026-11-30')
+        ->and($entry->fresh()->hasNoRate())->toBeTrue()
+        ->and($entry->fresh()->cost_amount)->toBe(0)
+        ->and(ActivityLog::where('action', 'rate.delete')->count())->toBe(1);
+});
+
+it('đơn giá đã có giờ đã duyệt dùng đến thì không sửa, không xóa được (không có nút; gửi thẳng cũng bị từ chối)', function () {
+    $task = emTask();
+    $rate = addRate($this->em, 200000, '2026-01-01');
+    $entry = app(LogTime::class)->handle($this->em, $task, '2026-12-10', 2);
+    app(ReviewTimeEntries::class)->approve($this->dung, $entry);
+
+    expect(fn () => $this->rates->update($this->admin, $rate, 300000, '2026-01-01', 'open', null, null))->toThrow(ValidationException::class)
+        ->and(fn () => $this->rates->delete($this->admin, $rate))->toThrow(ValidationException::class)
+        ->and($rate->fresh()->hourly_rate)->toBe(200000);
+
+    $this->actingAs($this->admin);
+    Livewire::withQueryParams(['the' => 'don-gia', 'nguoi' => $this->em->id])->test(CostsIndex::class)
+        ->assertSee('Đã có giờ duyệt')
+        ->call('editRate', $rate->id)->assertSet('editingRate', null);
+});
+
+it('màn hình: bấm Sửa đưa đơn giá lên biểu mẫu, Lưu thay đổi; Trưởng nhóm không sửa, xóa được', function () {
+    $rate = addRate($this->em, 20000, '2026-12-01');
+    $this->actingAs($this->admin);
+
+    Livewire::withQueryParams(['the' => 'don-gia', 'nguoi' => $this->em->id])->test(CostsIndex::class)
+        ->call('editRate', $rate->id)
+        ->assertSee('Sửa đơn giá từ 01/12/2026')->assertSet('rRate', '20000')->assertSee('Lưu thay đổi')
+        ->set('rRate', '200000')->call('saveRate')->assertHasNoErrors()
+        ->assertSee('Đã sửa đơn giá của Hoàng Em.')->assertSet('editingRate', null);
+    expect($rate->fresh()->hourly_rate)->toBe(200000)->and(EmployeeRate::count())->toBe(1);
+
+    expect(fn () => $this->rates->update($this->dung, $rate, 1, '2026-12-01', 'open', null, null))->toThrow(AuthorizationException::class)
+        ->and(fn () => $this->rates->delete($this->dung, $rate))->toThrow(AuthorizationException::class);
 });

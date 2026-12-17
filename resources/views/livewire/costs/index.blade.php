@@ -2,7 +2,7 @@
     F-COST-01 Quản lý chi phí (component App\Livewire\Costs\Index), theo bản thiết kế "Quản lý chi phí".
     Bước 4c: thẻ "Duyệt giờ làm" và "Đơn giá nhân viên". Không làm nút "Xem thử với tư cách" (chỉ để trình bày thiết kế).
 --}}
-@use('App\Actions\Time\AddEmployeeRate')
+@use('App\Actions\Time\ManageEmployeeRates')
 @use('App\Enums\TimeEntryStatus')
 @use('App\Support\Hours')
 @use('App\Support\Money')
@@ -202,27 +202,44 @@
                 <section aria-label="{{ __('costs.rate_title', ['name' => $person->full_name]) }}" class="flex min-w-0 flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5">
                     <h2 class="text-lg font-bold">{{ __('costs.rate_title', ['name' => $person->full_name]) }}</h2>
                     <div role="table" class="flex flex-col">
-                        <div role="row" class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] gap-2.5 border-b border-gray-200 px-1 py-2 text-xs font-semibold text-gray-600">
+                        @php $rateGrid = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)] gap-2.5'; @endphp
+                        <div role="row" class="{{ $rateGrid }} border-b border-gray-200 px-1 py-2 text-xs font-semibold text-gray-600">
                             <span role="columnheader">{{ __('costs.col_from') }}</span>
                             <span role="columnheader">{{ __('costs.col_to') }}</span>
                             <span role="columnheader">{{ __('costs.col_note') }}</span>
                             <span role="columnheader" class="text-right">{{ __('costs.col_rate') }}</span>
+                            <span role="columnheader" class="sr-only">{{ __('costs.col_actions') }}</span>
                         </div>
                         @forelse ($rates as $r)
-                            @php $active = $r->effective_from->toDateString() <= $today && ($r->effective_to === null || $r->effective_to->toDateString() >= $today); @endphp
-                            <div role="row" wire:key="r-{{ $r->id }}" class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-2.5 border-b border-gray-100 px-1 py-2.5 {{ $active ? 'bg-[#F0FDF4]' : 'text-gray-600' }}">
+                            @php
+                                $active = $r->effective_from->toDateString() <= $today && ($r->effective_to === null || $r->effective_to->toDateString() >= $today);
+                                $isEditing = $editingRate === $r->id;
+                            @endphp
+                            <div role="row" wire:key="r-{{ $r->id }}" class="{{ $rateGrid }} items-center border-b border-gray-100 px-1 py-2.5 {{ $isEditing ? 'bg-[#EFF6FF]' : ($active ? 'bg-[#F0FDF4]' : 'text-gray-600') }}">
                                 <span role="cell" class="text-sm">{{ $r->effective_from->format('d/m/Y') }}</span>
                                 <span role="cell" class="text-sm">{{ $r->effective_to?->format('d/m/Y') ?? __('costs.forever') }}</span>
                                 <span role="cell" class="text-[13px] break-words">{{ $r->note ?: '—' }}</span>
                                 <span role="cell" class="text-right text-sm font-bold">{{ Money::format($r->hourly_rate) }}</span>
+                                <span role="cell" class="flex flex-wrap justify-end gap-1.5">
+                                    @if ($r->used)
+                                        <span class="text-xs text-gray-500" title="{{ __('costs.rate_locked_hint') }}">{{ __('costs.rate_locked') }}</span>
+                                    @else
+                                        <button type="button" wire:click="editRate({{ $r->id }})" class="{{ $btn }} min-h-8 border border-gray-300 bg-white text-xs text-gray-800 hover:bg-gray-50">{{ __('costs.edit_rate') }}</button>
+                                        <button type="button" wire:click="deleteRate({{ $r->id }})"
+                                                class="{{ $btn }} min-h-8 text-xs {{ $confirmingRateDelete === $r->id ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]' : 'border border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEF2F2]' }}">
+                                            {{ $confirmingRateDelete === $r->id ? __('costs.confirm_delete_rate') : __('costs.delete_rate') }}
+                                        </button>
+                                    @endif
+                                </span>
                             </div>
                         @empty
                             <p class="py-4 text-sm text-gray-600">{{ __('costs.no_rates') }}</p>
                         @endforelse
                     </div>
 
-                    <form wire:submit="saveRate" class="flex flex-col gap-3 rounded-[12px] border border-gray-200 bg-gray-50 p-4">
-                        <h3 class="text-[15px] font-bold">{{ __('costs.new_rate') }}</h3>
+                    @php $editingRow = $editingRate ? $rates->firstWhere('id', $editingRate) : null; @endphp
+                    <form wire:submit="saveRate" class="flex flex-col gap-3 rounded-[12px] border p-4 {{ $editingRow ? 'border-primary bg-[#F8FAFF]' : 'border-gray-200 bg-gray-50' }}">
+                        <h3 class="text-[15px] font-bold">{{ $editingRow ? __('costs.editing_rate', ['date' => $editingRow->effective_from->format('d/m/Y')]) : __('costs.new_rate') }}</h3>
                         <div class="flex flex-wrap gap-3">
                             <div class="flex flex-[1_1_180px] flex-col gap-1.5">
                                 <label for="dg-gia" class="text-[13px] font-semibold text-gray-700">{{ __('costs.rate_label', ['unit' => __('costs.unit.'.Money::currency())]) }}</label>
@@ -241,12 +258,12 @@
                         </div>
                         <fieldset class="flex flex-wrap items-center gap-2.5">
                             <legend class="mb-1.5 text-[13px] font-semibold text-gray-700">{{ __('costs.mode_legend') }}</legend>
-                            @foreach ([AddEmployeeRate::OPEN, AddEmployeeRate::RANGE] as $mode)
+                            @foreach ([ManageEmployeeRates::OPEN, ManageEmployeeRates::RANGE] as $mode)
                                 <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border bg-white px-3.5 text-sm font-semibold {{ $rMode === $mode ? 'border-primary ring-1 ring-primary' : 'border-gray-300' }}">
                                     <input type="radio" name="kieu-ap-dung" value="{{ $mode }}" wire:model.live="rMode" class="size-4 accent-primary">{{ __('costs.modes.'.$mode) }}
                                 </label>
                             @endforeach
-                            @if ($rMode === AddEmployeeRate::RANGE)
+                            @if ($rMode === ManageEmployeeRates::RANGE)
                                 <label for="dg-den" class="text-[13px] font-semibold text-gray-700">{{ __('costs.to_label') }}</label>
                                 <input id="dg-den" type="date" wire:model.live="rTo"
                                        @error('rTo') aria-invalid="true" aria-describedby="dg-den-loi" @enderror
@@ -257,8 +274,11 @@
                         <input type="text" wire:model="rNote" maxlength="255" aria-label="{{ __('costs.note_label') }}" placeholder="{{ __('costs.note_placeholder') }}"
                                class="{{ $input }} border-gray-300">
                         <p aria-live="polite" class="rounded-[8px] px-3 py-2.5 text-[13px] leading-normal {{ $previewClass }}">{{ $previewText }}</p>
-                        <div class="flex justify-end">
-                            <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-white hover:bg-[#1D4ED8]">{{ __('costs.save_rate') }}</button>
+                        <div class="flex justify-end gap-2">
+                            @if ($editingRow)
+                                <button type="button" wire:click="cancelRateEdit" class="inline-flex min-h-11 cursor-pointer items-center rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50">{{ __('costs.cancel_edit') }}</button>
+                            @endif
+                            <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-white hover:bg-[#1D4ED8]">{{ $editingRow ? __('costs.save_changes') : __('costs.save_rate') }}</button>
                         </div>
                     </form>
                 </section>
