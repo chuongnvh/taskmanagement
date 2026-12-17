@@ -4,7 +4,6 @@
     Không hiện tiền (Nhân viên không xem chi phí).
 --}}
 @use('App\Enums\TimeEntryStatus')
-@use('App\Livewire\Tasks\MyTasks')
 @use('App\Support\Hours')
 @php
     $entries = $this->entries;
@@ -76,7 +75,7 @@
                                     <span class="text-xs text-gray-500">{{ $entry->day_type->label() }}</span>
                                 </span>
                                 <b role="cell">{{ Hours::format($entry->hours) }}</b>
-                                <span role="cell" class="text-gray-700">{{ MyTasks::describeSplit($entry->day_type, $entry->regular_hours, $entry->overtime_hours, $entry->multiplier) }}</span>
+                                <span role="cell" class="text-gray-700">{{ Hours::split($entry->day_type, $entry->regular_hours, $entry->overtime_hours, $entry->multiplier) }}</span>
                                 <span role="cell"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $statusBadge[$entry->status->value] }}">{{ $entry->status->label() }}</span></span>
                                 <span role="cell" class="flex flex-wrap justify-end gap-1.5">
                                     @unless ($locked)

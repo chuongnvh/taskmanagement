@@ -19,5 +19,9 @@ return [
     'process.open' => 'Mở quá trình :code',
     'task.delete' => 'Xóa công việc ":title"',
     'process.lead_change' => 'Đổi trưởng nhóm :code: :before → :after',
+    'time.approve' => 'Duyệt :hours giờ làm ngày :work_date',
+    'time.self_approve' => 'Tự duyệt :hours giờ làm của mình ngày :work_date',
+    'time.reject' => 'Trả lại :hours giờ làm ngày :work_date',
+    'rate.create' => 'Thêm đơn giá theo giờ',
     'by' => 'bởi :name',
 ];

@@ -5,7 +5,6 @@ namespace App\Livewire\Tasks;
 use App\Actions\Tasks\UpdateTaskProgress;
 use App\Actions\Time\ChangeOwnTimeEntry;
 use App\Actions\Time\LogTime;
-use App\Enums\DayType;
 use App\Enums\PermissionCode;
 use App\Enums\TaskLogAction;
 use App\Enums\TaskStatus;
@@ -256,22 +255,7 @@ class MyTasks extends Component
             $head .= ' · '.__('time.preview_before', ['hours' => Hours::format($p['hours_before'])]);
         }
 
-        return $head.' → '.self::describeSplit($p['day_type'], $p['regular'], $p['overtime'], $p['multiplier']);
-    }
-
-    /** "2 giờ thường + 1,5 giờ làm thêm × 1,5" hoặc "3 giờ × 2". Dùng cả cho danh sách "Giờ đã nhập". */
-    public static function describeSplit(DayType $type, float|string $regular, float|string $overtime, float|string $multiplier): string
-    {
-        $parts = [];
-        if ((float) $regular > 0) {
-            $parts[] = __('time.part_regular', ['hours' => Hours::format($regular)]);
-        }
-        if ((float) $overtime > 0) {
-            $key = $type === DayType::Weekday ? 'time.part_overtime' : 'time.part_all';
-            $parts[] = __($key, ['hours' => Hours::format($overtime), 'm' => Hours::format($multiplier)]);
-        }
-
-        return implode(' + ', $parts);
+        return $head.' → '.Hours::split($p['day_type'], $p['regular'], $p['overtime'], $p['multiplier']);
     }
 
     /** Giờ đã nhập của chính mình cho việc đang chọn, mới nhất trước. */
