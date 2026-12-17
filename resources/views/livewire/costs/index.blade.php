@@ -1,6 +1,7 @@
 {{--
     F-COST-01 Quản lý chi phí (component App\Livewire\Costs\Index), theo bản thiết kế "Quản lý chi phí".
-    Bước 4c: thẻ "Duyệt giờ làm" và "Đơn giá nhân viên". Không làm nút "Xem thử với tư cách" (chỉ để trình bày thiết kế).
+    4 thẻ: Duyệt giờ làm, Đơn giá nhân viên, Chi phí theo dự án, Hệ số và loại tiền.
+    Không làm nút "Xem thử với tư cách" (chỉ để trình bày thiết kế). Phần Loại tiền thiết kế chưa vẽ: đặt dưới phần hệ số.
 --}}
 @use('App\Actions\Time\ManageEmployeeRates')
 @use('App\Enums\TimeEntryStatus')
@@ -25,7 +26,12 @@
         'approved' => 'bg-[#DCFCE7] text-[#14532D]',
         'rejected' => 'bg-[#FEE2E2] text-[#7F1D1D]',
     ];
-    $tabs = ['duyet' => __('costs.tabs.approve', ['count' => $counts['submitted']]), 'don-gia' => __('costs.tabs.rates')];
+    $tabs = [
+        'duyet' => __('costs.tabs.approve', ['count' => $counts['submitted']]),
+        'don-gia' => __('costs.tabs.rates'),
+        'chi-phi' => __('costs.tabs.projects'),
+        'he-so' => __('costs.tabs.settings'),
+    ];
     $filters = ['cho-duyet' => 'submitted', 'da-duyet' => 'approved', 'tra-lai' => 'rejected', 'tat-ca' => 'all'];
     $grid = 'grid grid-cols-[28px_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,1.8fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.4fr)] gap-2.5';
 @endphp
@@ -166,7 +172,7 @@
                 {{ $entries->links() }}
             @endif
         </section>
-    @else
+    @elseif ($tab === 'don-gia')
         {{-- ============================== Đơn giá nhân viên (chỉ Quản lý) --}}
         @php
             $person = $this->person;
@@ -284,5 +290,114 @@
                 </section>
             @endif
         </div>
+    @endif
+
+    @if ($tab === 'chi-phi')
+        {{-- ============================== Chi phí theo dự án --}}
+        @php
+            $rows = $this->projectCosts;
+            $pgrid = 'grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-3';
+        @endphp
+        <section aria-label="{{ __('costs.tabs.projects') }}" class="flex flex-col gap-3 rounded-[14px] border border-gray-200 bg-white px-5 py-[18px]">
+            <div role="table" class="flex flex-col">
+                <div role="row" class="{{ $pgrid }} border-b border-gray-200 px-1 py-2 text-xs font-semibold text-gray-600">
+                    <span role="columnheader">{{ __('costs.col_project') }}</span>
+                    <span role="columnheader" class="text-right">{{ __('costs.col_budget') }}</span>
+                    <span role="columnheader" class="text-right">{{ __('costs.col_used') }}</span>
+                    <span role="columnheader" class="text-right">{{ __('costs.col_pending') }}</span>
+                    <span role="columnheader">{{ __('costs.col_used_pct') }}</span>
+                    <span role="columnheader" class="text-right">{{ __('costs.col_hours_split') }}</span>
+                </div>
+                @forelse ($rows as $row)
+                    @php $p = $row['project']; @endphp
+                    <div role="row" wire:key="pc-{{ $p->id }}" class="{{ $pgrid }} items-center border-b border-gray-100 px-1 py-3">
+                        <span role="cell" class="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                            <span aria-hidden="true" class="size-2.5 shrink-0 rounded-[3px]" style="background: {{ $p->color }}"></span>
+                            <span class="break-words">{{ $p->name }}</span>
+                        </span>
+                        <span role="cell" class="text-right text-sm">{{ $row['budget'] > 0 ? Money::format($row['budget']) : '—' }}</span>
+                        <span role="cell" class="text-right text-sm font-bold">{{ Money::format($row['used']) }}</span>
+                        <span role="cell" class="text-right text-sm text-[#92400E]">{{ Money::format($row['pending']) }}</span>
+                        <span role="cell" class="flex min-w-0 flex-col gap-0.5">
+                            @if ($row['pct'] === null)
+                                <span class="text-[13px] text-gray-500">{{ __('costs.no_budget') }}</span>
+                            @else
+                                <span class="flex items-center gap-2">
+                                    <span role="img" aria-label="{{ __('costs.used_pct_label', ['pct' => $row['pct'], 'progress' => $row['progress']]) }}" class="block h-2 flex-1 overflow-hidden rounded-full bg-gray-200">
+                                        <span class="block h-full rounded-full {{ $row['over'] ? 'bg-[#DC2626]' : 'bg-gray-700' }}" style="width: {{ min(100, $row['pct']) }}%"></span>
+                                    </span>
+                                    <b class="text-[13px] {{ $row['over'] ? 'text-[#B91C1C]' : '' }}">{{ $row['pct'] }}%</b>
+                                </span>
+                                <span class="text-xs text-gray-500">{{ __('costs.progress_hint', ['progress' => $row['progress']]) }}</span>
+                            @endif
+                        </span>
+                        <span role="cell" class="text-right text-[13px] text-gray-700">{{ __('costs.hours_split', ['regular' => Hours::format($row['regular']), 'overtime' => Hours::format($row['overtime'])]) }}</span>
+                    </div>
+                @empty
+                    <p class="px-1 py-6 text-center text-sm text-gray-600">{{ __('costs.no_projects') }}</p>
+                @endforelse
+            </div>
+            <p class="text-xs text-gray-600">{{ __('costs.projects_note') }}</p>
+        </section>
+    @endif
+
+    @if ($tab === 'he-so')
+        {{-- ============================== Hệ số và loại tiền --}}
+        <form wire:submit="saveOvertime" aria-label="{{ __('costs.ot_title') }}" class="flex max-w-[760px] flex-col gap-4 rounded-[14px] border border-gray-200 bg-white px-[22px] py-5">
+            <div class="flex flex-col gap-1">
+                <h2 class="text-lg font-bold">{{ __('costs.ot_title') }}</h2>
+                <p class="text-[13px] text-gray-600">{{ __('costs.ot_subtitle') }}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3.5">
+                @foreach (\App\Actions\Time\UpdateOvertimeSettings::FIELDS as $key => $field)
+                    <div class="flex flex-col gap-1.5">
+                        <label for="hs-{{ $key }}" class="text-[13px] font-semibold text-gray-700">{{ __('costs.ot_fields.'.$key.'.label') }}</label>
+                        <input id="hs-{{ $key }}" type="text" inputmode="decimal" wire:model.live.debounce.300ms="{{ $key }}"
+                               class="{{ $input }} text-[15px] font-semibold {{ $errors->has($key) ? 'border-[#DC2626]' : 'border-gray-300' }}"
+                               @error($key) aria-invalid="true" aria-describedby="hs-{{ $key }}-err" @enderror>
+                        @error($key)
+                            <span id="hs-{{ $key }}-err" class="{{ $error }}">{{ $message }}</span>
+                        @else
+                            <span class="text-xs text-gray-600">{{ __('costs.ot_fields.'.$key.'.hint') }}</span>
+                        @enderror
+                    </div>
+                @endforeach
+            </div>
+            <p aria-live="polite" class="rounded-[10px] border border-gray-200 bg-gray-50 px-3.5 py-3 text-[13px] leading-relaxed text-gray-700">{{ $this->overtimeExample() }}</p>
+            <div class="flex justify-end">
+                <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-white hover:bg-[#1D4ED8]">{{ __('costs.save_ot') }}</button>
+            </div>
+        </form>
+
+        @php $locked = $this->currencyLocked; @endphp
+        <section aria-label="{{ __('costs.currency_title') }}" class="flex max-w-[760px] flex-col gap-3 rounded-[14px] border border-gray-200 bg-white px-[22px] py-5">
+            <div class="flex flex-col gap-1">
+                <h2 class="text-lg font-bold">{{ __('costs.currency_title') }}</h2>
+                <p class="text-[13px] text-gray-600">{{ __('costs.currency_subtitle') }}</p>
+            </div>
+            <div class="flex max-w-[360px] flex-col gap-1.5">
+                <label for="hs-currency" class="text-[13px] font-semibold text-gray-700">{{ __('costs.currency_label') }}</label>
+                <select id="hs-currency" wire:model.live="currency" @disabled($locked)
+                        class="{{ $input }} border-gray-300 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
+                        @if ($locked) aria-describedby="hs-currency-lock" @endif>
+                    @foreach (\App\Actions\Time\ChangeCurrency::CURRENCIES as $code)
+                        <option value="{{ $code }}">{{ __('costs.currency_options.'.$code) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @if ($locked)
+                <p id="hs-currency-lock" class="rounded-[8px] bg-gray-50 px-3 py-2.5 text-[13px] text-gray-700">{{ __('costs.currency_locked') }}</p>
+            @endif
+            @error('currency')
+                <p role="alert" class="{{ $error }}">{{ $message }}</p>
+            @enderror
+            @if ($confirmingCurrency && ! $locked)
+                <div role="alert" class="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#FCD34D] bg-[#FFFBEB] px-3.5 py-3 text-[13px] text-[#78350F]">
+                    <span class="flex-1">{{ __('costs.currency_confirm', ['currency' => $currency]) }}</span>
+                    <button type="button" wire:click="cancelCurrency" class="{{ $btn }} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50">{{ __('costs.cancel_edit') }}</button>
+                    <button type="button" wire:click="changeCurrency" class="{{ $btn }} bg-[#B45309] text-white hover:bg-[#92400E]">{{ __('costs.confirm_currency') }}</button>
+                </div>
+            @endif
+        </section>
     @endif
 </div>

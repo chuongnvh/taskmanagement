@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ProcessStatus;
 use App\Enums\ProjectStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -41,6 +42,25 @@ class Project extends Model
     protected function setCodeAttribute(string $value): void
     {
         $this->attributes['code'] = mb_strtoupper(trim($value));
+    }
+
+    /**
+     * Quá trình dùng để tính "Tiến độ dự án" (database.md, Chỉ số tính tự động):
+     * quá trình đang làm mở gần nhất; không có thì quá trình mở gần nhất (đã đóng); chưa có thì null.
+     * "Mở gần nhất" = tạo sau cùng (id lớn nhất).
+     */
+    public function progressProcess(): ?Process
+    {
+        return $this->processes()->reorder()
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [ProcessStatus::Doing->value])
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /** Tiến độ dự án (%) theo quy tắc ở progressProcess(); chưa có quá trình thì 0. */
+    public function progress(): int
+    {
+        return $this->progressProcess()?->progress() ?? 0;
     }
 
     /** Các quá trình của dự án, mới nhất ở trên (Lịch sử dự án). */

@@ -476,7 +476,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 | --- | --- | --- |
 | Trọng số việc | `weight_override`, nếu rỗng thì `planned_days` | Bảng phân công (quản lý sửa được) |
 | Tiến độ quá trình | Σ(`progress_pct` × trọng số) ÷ Σ trọng số, bỏ việc `cancelled` | Lịch sử dự án, Bảng phân công |
-| Tiến độ dự án | Tiến độ của quá trình đang làm | Tổng quan |
+| Tiến độ dự án | Tiến độ của quá trình đang làm (`status = doing`); có nhiều quá trình đang làm thì lấy quá trình **mở gần nhất**; không có quá trình nào đang làm thì lấy quá trình mở gần nhất (đã đóng); chưa có quá trình nào thì 0% | Tổng quan, Quản lý chi phí |
 | Tiến độ kế hoạch | Số ngày đã qua ÷ tổng số ngày của quá trình | Vạch đen ở Tổng quan |
 | Việc quá hạn | `due_date` < hôm nay (theo múi giờ công ty) và `status` là `todo`, `doing` hoặc `rework` | Mọi màn hình |
 | Chi phí nhân sự | Σ `time_entries.cost_amount` có `status = approved` | Tổng quan, Quản lý chi phí |

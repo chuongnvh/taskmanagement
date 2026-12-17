@@ -25,5 +25,7 @@ return [
     'rate.create' => 'Thêm đơn giá theo giờ',
     'rate.update' => 'Sửa đơn giá theo giờ',
     'rate.delete' => 'Xóa đơn giá theo giờ',
+    'settings.ot_change' => 'Đổi số giờ chuẩn và hệ số làm thêm',
+    'currency.change' => 'Đổi loại tiền: :before → :after',
     'by' => 'bởi :name',
 ];

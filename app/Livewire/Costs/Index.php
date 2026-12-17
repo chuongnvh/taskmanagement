@@ -2,19 +2,26 @@
 
 namespace App\Livewire\Costs;
 
+use App\Actions\Time\ChangeCurrency;
 use App\Actions\Time\ManageEmployeeRates;
 use App\Actions\Time\ReviewTimeEntries;
+use App\Actions\Time\UpdateOvertimeSettings;
 use App\Enums\PermissionCode;
 use App\Enums\RoleCode;
 use App\Enums\TimeEntryStatus;
 use App\Enums\UserStatus;
+use App\Models\ActivityLog;
+use App\Models\CompanySetting;
 use App\Models\EmployeeRate;
+use App\Models\Process;
+use App\Models\Project;
 use App\Models\Role;
 use App\Models\TimeEntry;
 use App\Models\User;
 use App\Support\Hours;
 use App\Support\Money;
 use App\Support\TaskDue;
+use App\Support\TimeCostCalculator;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,9 +33,9 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * F-COST-01 Quản lý chi phí. Bước 4c: thẻ "Duyệt giờ làm" và "Đơn giá nhân viên";
- * thẻ "Chi phí theo dự án", "Hệ số và loại tiền": bước 4d.
- * - Vào trang: budget.view (Quản lý, Trưởng nhóm). Thẻ Đơn giá chỉ Quản lý (admin.manage).
+ * F-COST-01 Quản lý chi phí: 4 thẻ "Duyệt giờ làm", "Đơn giá nhân viên", "Chi phí theo dự án", "Hệ số và loại tiền".
+ * - Vào trang: budget.view (Quản lý, Trưởng nhóm). Thẻ Đơn giá, Hệ số chỉ Quản lý (admin.manage).
+ * - Chi phí theo dự án: Quản lý thấy mọi dự án; trưởng nhóm thấy dự án có quá trình mình đang hoặc đã là trưởng nhóm.
  * - Danh sách duyệt: Quản lý thấy giờ của mọi quá trình; trưởng nhóm chỉ thấy giờ của quá trình mình ĐANG phụ trách.
  *   Mọi thao tác kiểm tra lại quyền ở máy chủ (ReviewTimeEntries → TimeEntryPolicy, ManageEmployeeRates → admin.manage).
  */
@@ -75,7 +82,24 @@ class Index extends Component
 
     public string $rNote = '';
 
+    /** Biểu mẫu hệ số (chuỗi để nhận cả "1,5"). Khóa trùng UpdateOvertimeSettings::FIELDS. */
+    public string $oStd = '';
+
+    public string $oWeekday = '';
+
+    public string $oWeekend = '';
+
+    public string $oHoliday = '';
+
+    /** Loại tiền đang chọn ở ô chọn; đổi thật phải bấm xác nhận lần hai. */
+    public string $currency = 'VND';
+
+    public bool $confirmingCurrency = false;
+
     public string $notice = '';
+
+    /** Ví dụ đơn giá để giải thích hệ số, theo loại tiền. */
+    private const EXAMPLE_RATE = ['VND' => 250000, 'JPY' => 2500];
 
     private const FILTERS = [
         'cho-duyet' => TimeEntryStatus::Submitted,
@@ -98,12 +122,15 @@ class Index extends Component
             $this->tab = 'duyet';
         }
         $this->rFrom = TaskDue::today()->toDateString();
+        $this->fillSettingsForm();
     }
 
     /** @return array<int, string> Thẻ người đang xem được mở. */
     public function tabKeys(): array
     {
-        return auth()->user()->can(PermissionCode::AdminManage->value) ? ['duyet', 'don-gia'] : ['duyet'];
+        return auth()->user()->can(PermissionCode::AdminManage->value)
+            ? ['duyet', 'don-gia', 'chi-phi', 'he-so']
+            : ['duyet', 'chi-phi'];
     }
 
     public function switchTab(string $tab): void
@@ -191,7 +218,7 @@ class Index extends Component
 
     private function refreshLists(): void
     {
-        unset($this->counts, $this->summary, $this->entries, $this->people, $this->personRates);
+        unset($this->counts, $this->summary, $this->entries, $this->people, $this->personRates, $this->projectCosts, $this->currencyLocked);
     }
 
     /** Dòng giờ người đang xem được duyệt: Quản lý mọi dòng, trưởng nhóm dòng của quá trình mình phụ trách. */
@@ -442,6 +469,152 @@ class Index extends Component
         }
 
         return [$text, 'info'];
+    }
+
+    // ---------------------------------------------------------------- Chi phí theo dự án
+
+    /**
+     * Mỗi dự án người đang xem được thấy: ngân sách, đã dùng (giờ đã duyệt), chờ duyệt, tỷ lệ, giờ thường / làm thêm.
+     * over = tỷ lệ đã dùng cao hơn tiến độ dự án từ 20 điểm trở lên (thanh tô đỏ).
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    #[Computed]
+    public function projectCosts(): Collection
+    {
+        $user = auth()->user();
+        $projects = Project::query()
+            ->when(! $user->isAdmin(), fn (Builder $q) => $q->whereIn('id', $this->ledProjectIds($user)))
+            ->orderByRaw("status = 'active' desc")->orderBy('name')
+            ->get();
+
+        $approved = TimeEntryStatus::Approved->value;
+        $sums = TimeEntry::query()->toBase()
+            ->whereIn('project_id', $projects->pluck('id'))
+            ->selectRaw('project_id,
+                SUM(CASE WHEN status = ? THEN cost_amount ELSE 0 END) AS used,
+                SUM(CASE WHEN status = ? THEN cost_amount ELSE 0 END) AS pending,
+                SUM(CASE WHEN status = ? THEN regular_hours ELSE 0 END) AS regular,
+                SUM(CASE WHEN status = ? THEN overtime_hours ELSE 0 END) AS overtime',
+                [$approved, TimeEntryStatus::Submitted->value, $approved, $approved])
+            ->groupBy('project_id')->get()->keyBy('project_id');
+
+        return $projects->map(function (Project $p) use ($sums) {
+            $s = $sums->get($p->id);
+            $used = (int) ($s->used ?? 0);
+            $budget = (int) $p->budget_amount;
+            $pct = $budget > 0 ? (int) round($used * 100 / $budget) : null;
+            $progress = $p->progress();
+
+            return [
+                'project' => $p,
+                'budget' => $budget,
+                'used' => $used,
+                'pending' => (int) ($s->pending ?? 0),
+                'pct' => $pct,
+                'progress' => $progress,
+                'over' => $pct !== null && $pct - $progress >= 20,
+                'regular' => (float) ($s->regular ?? 0),
+                'overtime' => (float) ($s->overtime ?? 0),
+            ];
+        });
+    }
+
+    /**
+     * Dự án có quá trình người này đang là trưởng nhóm, hoặc đã từng là trưởng nhóm
+     * (người cũ trong nhật ký đổi trưởng nhóm process.lead_change).
+     *
+     * @return Collection<int, int>
+     */
+    private function ledProjectIds(User $user): Collection
+    {
+        return Process::query()->where('lead_id', $user->id)->pluck('project_id')
+            ->merge(ActivityLog::query()->where('action', 'process.lead_change')
+                ->where('data->before_id', $user->id)->whereNotNull('project_id')->pluck('project_id'))
+            ->unique()->values();
+    }
+
+    // ---------------------------------------------------------------- Hệ số và loại tiền
+
+    private function fillSettingsForm(): void
+    {
+        $s = CompanySetting::query()->first();
+        $fmt = fn ($v) => Hours::format((float) $v);
+        $this->oStd = $fmt($s?->standard_daily_hours ?? 8);
+        $this->oWeekday = $fmt($s?->ot_weekday_multiplier ?? 1.5);
+        $this->oWeekend = $fmt($s?->ot_weekend_multiplier ?? 2);
+        $this->oHoliday = $fmt($s?->ot_holiday_multiplier ?? 3);
+        $this->currency = $s?->currency ?? 'VND';
+        $this->confirmingCurrency = false;
+    }
+
+    public function saveOvertime(UpdateOvertimeSettings $action): void
+    {
+        $this->resetErrorBag();
+        $count = $action->handle(auth()->user(), [
+            'oStd' => $this->oStd, 'oWeekday' => $this->oWeekday, 'oWeekend' => $this->oWeekend, 'oHoliday' => $this->oHoliday,
+        ]);
+        $this->fillSettingsForm();
+        $this->notice = __('costs.ot_saved', ['count' => $count]);
+        $this->refreshLists();
+    }
+
+    /** Chọn loại tiền khác ở ô chọn thì hỏi lại; chọn về loại hiện tại thì thôi. */
+    public function updatedCurrency(): void
+    {
+        $this->resetErrorBag();
+        $this->confirmingCurrency = $this->currency !== Money::currency();
+    }
+
+    public function cancelCurrency(): void
+    {
+        $this->currency = Money::currency();
+        $this->confirmingCurrency = false;
+        $this->resetErrorBag();
+    }
+
+    /** Bấm xác nhận lần hai: đổi loại tiền (máy chủ từ chối khi đã có dữ liệu tiền). */
+    public function changeCurrency(ChangeCurrency $action): void
+    {
+        $this->resetErrorBag();
+        $action->handle(auth()->user(), $this->currency);
+        $this->confirmingCurrency = false;
+        $this->notice = __('costs.currency_changed', ['currency' => $this->currency]);
+    }
+
+    #[Computed]
+    public function currencyLocked(): bool
+    {
+        return ChangeCurrency::hasMoneyData();
+    }
+
+    /** Ví dụ tính tiền theo số đang sửa; số chưa hợp lệ thì nhắc nhập lại. */
+    public function overtimeExample(): string
+    {
+        $values = [];
+        foreach (UpdateOvertimeSettings::FIELDS as $key => [, $min, $max]) {
+            $v = UpdateOvertimeSettings::parse($this->{$key});
+            if ($v === null || $v < $min || $v > $max) {
+                return __('costs.ot_example_invalid');
+            }
+            $values[$key] = (int) round($v * 100);
+        }
+
+        $rate = self::EXAMPLE_RATE[Money::currency()] ?? self::EXAMPLE_RATE['VND'];
+        $std = $values['oStd'];
+        $worked = $std + 200; // làm hơn giờ chuẩn 2 giờ
+        $h = fn (int $hundredths) => Hours::format($hundredths / 100);
+
+        return __('costs.ot_example', [
+            'rate' => Money::format($rate),
+            'worked' => $h($worked),
+            'std' => $h($std),
+            'extra' => $h(200),
+            'wd' => $h($values['oWeekday']),
+            'weekday_cost' => Money::format(TimeCostCalculator::cost($rate, $std, 200, $values['oWeekday'])),
+            'weekend_cost' => Money::format(TimeCostCalculator::cost($rate, 0, 400, $values['oWeekend'])),
+            'holiday_cost' => Money::format(TimeCostCalculator::cost($rate, 0, 400, $values['oHoliday'])),
+        ]);
     }
 
     public function render()

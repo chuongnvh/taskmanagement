@@ -15,6 +15,8 @@ return [
     'tabs' => [
         'approve' => 'Duyệt giờ làm (:count)',
         'rates' => 'Đơn giá nhân viên',
+        'projects' => 'Chi phí theo dự án',
+        'settings' => 'Hệ số và loại tiền',
     ],
 
     // Thẻ Duyệt giờ làm
@@ -104,6 +106,42 @@ return [
     'save_changes' => 'Lưu thay đổi',
     'cancel_edit' => 'Hủy sửa',
 
+    // Thẻ Chi phí theo dự án
+    'col_project' => 'Dự án',
+    'col_budget' => 'Ngân sách',
+    'col_used' => 'Đã dùng (đã duyệt)',
+    'col_pending' => 'Chờ duyệt',
+    'col_used_pct' => 'Tỷ lệ đã dùng',
+    'col_hours_split' => 'Giờ thường / thêm',
+    'hours_split' => ':regular / :overtime giờ',
+    'used_pct_label' => 'Đã dùng :pct phần trăm ngân sách, tiến độ dự án :progress phần trăm',
+    'progress_hint' => 'Tiến độ :progress%',
+    'no_budget' => 'Chưa có ngân sách',
+    'projects_note' => 'Chỉ tính giờ đã duyệt. Thanh tô đỏ khi tỷ lệ đã dùng vượt tiến độ dự án từ 20 điểm trở lên.',
+    'no_projects' => 'Chưa có dự án nào.',
+
+    // Thẻ Hệ số và loại tiền
+    'ot_title' => 'Hệ số làm thêm của công ty',
+    'ot_subtitle' => 'Áp dụng cho giờ nhập mới và giờ chưa duyệt. Giờ đã duyệt giữ nguyên chi phí.',
+    'ot_fields' => [
+        'oStd' => ['label' => 'Số giờ chuẩn một ngày', 'hint' => 'Vượt số giờ này trong ngày thường thì tính làm thêm'],
+        'oWeekday' => ['label' => 'Hệ số giờ vượt, ngày thường', 'hint' => 'Thứ Hai đến Thứ Sáu'],
+        'oWeekend' => ['label' => 'Hệ số Thứ Bảy, Chủ nhật, nghỉ bù', 'hint' => 'Áp dụng cho mọi giờ trong ngày, kể cả ngày nghỉ bù'],
+        'oHoliday' => ['label' => 'Hệ số ngày lễ', 'hint' => 'Ngày lễ lấy từ trang Thiết lập ngày lễ; lễ rơi vào cuối tuần cũng tính hệ số này'],
+    ],
+    'ot_example' => 'Ví dụ với đơn giá :rate/giờ: làm :worked giờ ngày thường = :std × :rate + :extra × :rate × :wd = :weekday_cost. Làm 4 giờ Chủ nhật = :weekend_cost. Làm 4 giờ ngày lễ = :holiday_cost.',
+    'ot_example_invalid' => 'Nhập đủ các ô bằng số hợp lệ để xem ví dụ tính tiền.',
+    'save_ot' => 'Lưu hệ số',
+    'ot_saved' => 'Đã lưu hệ số. Đã tính lại giờ chưa duyệt của :count ngày làm.',
+    'currency_title' => 'Loại tiền của cả hệ thống',
+    'currency_subtitle' => 'Mọi ô nhập và hiển thị tiền (đơn giá, ngân sách, thành tiền, Tổng quan) theo loại tiền này. Hệ thống không quy đổi tỷ giá.',
+    'currency_label' => 'Loại tiền',
+    'currency_options' => ['VND' => 'VND – Việt Nam đồng (₫)', 'JPY' => 'JPY – Yên Nhật (¥)'],
+    'currency_locked' => 'Đã có dữ liệu tiền, không đổi được loại tiền vì hệ thống không quy đổi tỷ giá.',
+    'currency_confirm' => 'Đổi loại tiền của cả hệ thống sang :currency? Bấm "Xác nhận đổi" để đổi.',
+    'confirm_currency' => 'Xác nhận đổi',
+    'currency_changed' => 'Đã đổi loại tiền sang :currency.',
+
     'errors' => [
         'no_rate' => ':name chưa có đơn giá vào ngày làm: thêm đơn giá rồi mới duyệt được.',
         'not_pending' => 'Dòng này không còn ở trạng thái Chờ duyệt.',
@@ -116,5 +154,7 @@ return [
         'overlap' => 'Khoảng này chồng lên đơn giá đã có.',
         'mode' => 'Chọn thời gian áp dụng.',
         'rate_used' => 'Đã có giờ đã duyệt dùng đơn giá này nên không sửa, xóa được.',
+        'ot_range' => 'Nhập số từ :min đến :max, tối đa 2 số lẻ.',
+        'currency_invalid' => 'Chỉ chọn được VND hoặc JPY.',
     ],
 ];
