@@ -22,4 +22,14 @@ class TaskPolicy
         return (int) $task->assignee_id === (int) $user->id
             && $user->hasPermission(PermissionCode::TaskUpdateOwn);
     }
+
+    /**
+     * Nhập giờ làm cho việc (F-TSK-03): chỉ người được giao việc, có quyền time.log (database.md quy tắc 4).
+     * Quá trình đã đóng, việc Hủy, ngày tương lai kiểm tra riêng ở LogTime.
+     */
+    public function logTime(User $user, Task $task): bool
+    {
+        return (int) $task->assignee_id === (int) $user->id
+            && $user->hasPermission(PermissionCode::TimeLog);
+    }
 }

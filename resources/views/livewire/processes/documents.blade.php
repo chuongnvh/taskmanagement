@@ -17,7 +17,7 @@
     $current = $this->current;
     $shown = $this->shown();
     $tz = CompanySetting::timezone();
-    $fmt = fn ($d) => $d?->format('d/m/Y') ?? '—';
+    $fmt = fn ($d) => $d?->localDate() ?? '—';
     $label = 'text-[13px] font-semibold text-gray-700';
     $input = 'h-10 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none';
     $error = 'text-[13px] font-semibold text-[#B91C1C]';
@@ -140,7 +140,7 @@
                             <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-600">
                                 <span class="rounded-full px-2 py-0.5 font-semibold {{ $kindTone[$doc->kind->value] }}">{{ $doc->kind->label() }}</span>
                                 <span class="rounded-full bg-gray-900 px-2 py-0.5 font-semibold text-white">{{ __('document.version_badge', ['version' => $doc->version_no]) }}</span>
-                                <span>{{ $doc->created_at->timezone($tz)->format('d/m/Y') }} · {{ $doc->uploader?->full_name }}</span>
+                                <span>{{ $doc->created_at->timezone($tz)->localDate() }} · {{ $doc->uploader?->full_name }}</span>
                                 @if ($doc->task)
                                     <span class="truncate">· {{ __('document.attached_task', ['title' => $doc->task->title]) }}</span>
                                 @endif
@@ -183,7 +183,7 @@
                     <dt class="text-gray-600">{{ __('document.meta_kind') }}</dt><dd>{{ $shown->kind->label() }}</dd>
                     <dt class="text-gray-600">{{ __('document.meta_format') }}</dt><dd class="uppercase">{{ $shown->extension ?: '—' }}</dd>
                     <dt class="text-gray-600">{{ __('document.meta_size') }}</dt><dd>{{ $shown->humanSize() }}</dd>
-                    <dt class="text-gray-600">{{ __('document.meta_date') }}</dt><dd>{{ $shown->created_at->timezone($tz)->format('d/m/Y H:i') }}</dd>
+                    <dt class="text-gray-600">{{ __('document.meta_date') }}</dt><dd>{{ $shown->created_at->timezone($tz)->localDateTime() }}</dd>
                     <dt class="text-gray-600">{{ __('document.meta_by') }}</dt><dd>{{ $shown->uploader?->full_name }}</dd>
                     @if ($shown->task)
                         <dt class="text-gray-600">{{ __('document.meta_task') }}</dt><dd class="break-words">{{ $shown->task->title }}</dd>
@@ -222,7 +222,7 @@
                         @foreach ($this->versions as $v)
                             <li wire:key="ver-{{ $v->id }}" class="flex items-center gap-2 text-[13px] {{ $v->id === $shown->id ? 'font-semibold' : '' }}">
                                 <button type="button" wire:click="showVersion({{ $v->id }})" class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline">
-                                    {{ __('document.version_row', ['version' => $v->version_no, 'date' => $v->created_at->timezone($tz)->format('d/m/Y H:i'), 'by' => $v->uploader?->full_name]) }}
+                                    {{ __('document.version_row', ['version' => $v->version_no, 'date' => $v->created_at->timezone($tz)->localDateTime(), 'by' => $v->uploader?->full_name]) }}
                                     · {{ $v->original_name }}
                                     @if ($v->id === $current->id) <span class="text-[#15803D]">({{ __('document.latest') }})</span> @endif
                                 </button>

@@ -3,6 +3,8 @@
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Costs\Index as CostsIndex;
+use App\Livewire\Holidays\Index as HolidaysIndex;
 use App\Livewire\Processes\Board as ProcessBoard;
 use App\Livewire\Processes\Create as ProcessCreate;
 use App\Livewire\Processes\Documents as ProcessDocuments;
@@ -54,10 +56,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-tasks', MyTasks::class)->middleware('can:task.update_own')->name('my-tasks');
     // Nhân viên và phân quyền (F-USR-01): component Livewire, mọi thao tác kiểm tra admin.manage ở máy chủ.
     Route::get('/users', UsersIndex::class)->middleware('can:admin.manage')->name('users');
-    Route::view('/costs', 'placeholder', ['titleKey' => 'nav.costs', 'phase' => 4])
-        ->middleware('can:budget.view')->name('costs');
-    Route::view('/holidays', 'placeholder', ['titleKey' => 'nav.holidays', 'phase' => 4])
-        ->middleware('can:admin.manage')->name('holidays');
+    // Quản lý chi phí (F-COST-01): Quản lý và Trưởng nhóm. Quyền từng thao tác: TimeEntryPolicy, admin.manage.
+    Route::get('/costs', CostsIndex::class)->middleware('can:budget.view')->name('costs');
+    // Thiết lập ngày lễ (F-HOL-01): chỉ Quản lý; mọi thao tác kiểm tra admin.manage ở máy chủ (ManageHolidays).
+    Route::get('/holidays', HolidaysIndex::class)->middleware('can:admin.manage')->name('holidays');
 
     // Xác minh 2 bước của chính mình (chỉ Quản lý). Vào trang phải nhập lại mật khẩu (password.confirm),
     // sau đó các nút bật/tắt/tạo lại mã dự phòng gửi tới route của Fortify.

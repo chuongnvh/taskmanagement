@@ -27,7 +27,7 @@
                 @endif
             </span>
             <span class="text-sm font-semibold break-words">{{ $q->title }}</span>
-            <span class="text-xs text-gray-600">{{ __('qa.asker_to', ['asker' => $q->askerName(), 'to' => $q->recipient?->full_name ?? '—', 'date' => $q->created_at->timezone($qaTz)->format('d/m/Y')]) }}</span>
+            <span class="text-xs text-gray-600">{{ __('qa.asker_to', ['asker' => $q->askerName(), 'to' => $q->recipient?->full_name ?? '—', 'date' => $q->created_at->timezone($qaTz)->localDate()]) }}</span>
         </a>
     @empty
         <p class="text-[13px] text-gray-600">{{ __('qa.task_empty') }}</p>

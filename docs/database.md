@@ -213,7 +213,7 @@ Ngày lễ theo âm lịch (Tết, Giỗ Tổ) đổi ngày mỗi năm nên nh�
 | note | VARCHAR(255) | Ví dụ "Tăng lương từ tháng 1" |
 | created\_by | BIGINT → users |  |
 
-Các khoảng của cùng một người trong cùng công ty **không được chồng nhau**. Thêm đơn giá mới "từ ngày X về sau" thì hệ thống tự đóng đơn giá đang mở vào ngày X trừ 1. Một người thuộc hai công ty có hai bảng đơn giá riêng.
+Các khoảng của cùng một người trong cùng công ty **không được chồng nhau**. Thêm đơn giá mới "từ ngày X về sau" thì hệ thống tự đóng đơn giá đang mở vào ngày X trừ 1. Sửa hoặc xóa (mềm) một dòng đơn giá chỉ được khi chưa có `time_entries` **đã duyệt** nào trỏ tới nó (`rate_id`); sau đó tính lại các dòng giờ chưa duyệt trong khoảng cũ và mới; ghi `activity_logs` `rate.update` / `rate.delete`. Một người thuộc hai công ty có hai bảng đơn giá riêng.
 
 **`time_entries` – Giờ làm việc**
 
@@ -231,7 +231,7 @@ Các khoảng của cùng một người trong cùng công ty **không được 
 | regular\_hours | DECIMAL(5,2) | Phần giờ tính × 1 (chỉ có ở ngày thường) |
 | overtime\_hours | DECIMAL(5,2) | Phần giờ tính theo hệ số |
 | multiplier | DECIMAL(4,2) | 1,5 · 2 · 3, lấy từ công ty lúc tính |
-| rate\_id | BIGINT → employee\_rates | Đơn giá đang áp dụng vào `work_date` |
+| rate\_id | BIGINT → employee\_rates | Đơn giá đang áp dụng vào `work_date`; rỗng = chưa có đơn giá (thành tiền tạm 0, không duyệt được) |
 | hourly\_rate | BIGINT | Chép từ đơn giá lúc tính |
 | cost\_amount | BIGINT | `hourly_rate × (regular_hours + overtime_hours × multiplier)`, làm tròn đến đơn vị tiền (đồng hoặc yên) |
 | status | VARCHAR(20) | `submitted` đã gửi · `approved` đã duyệt · `rejected` bị trả lại |
@@ -464,7 +464,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 3. **Người được giao việc** phải có dòng trong `project_members` của dự án đó, với quyền `member`.
 4. **Chỉ người được giao** mới cập nhật tiến độ và nhập giờ cho việc đó.
 5. **Ai duyệt giờ**: người duyệt (hoặc trả lại) một dòng giờ phải là **Quản lý** (vai trò `admin`, duyệt được giờ của mọi quá trình) hoặc **trưởng nhóm của quá trình chứa dòng giờ đó** (`processes.lead_id` với `processes.id = time_entries.process_id`). Trưởng nhóm của quá trình khác, kể cả cùng dự án, không duyệt được. Người duyệt **được tự duyệt giờ của chính mình**; mỗi lần tự duyệt ghi một dòng `activity_logs` với `action = time.self_approve` để Quản lý xem lại. Quyền duyệt xét theo `lead_id` **hiện tại**, nên khi đổi trưởng nhóm thì giờ đang chờ duyệt tự chuyển cho người mới.
-6. **Đơn giá không chồng nhau.** Mỗi người, mỗi ngày chỉ có đúng một đơn giá đang áp dụng. Nhập giờ vào ngày không có đơn giá bị từ chối và báo cho Quản lý (`admin`).
+6. **Đơn giá không chồng nhau.** Mỗi người, mỗi ngày chỉ có đúng một đơn giá đang áp dụng. Nhập giờ vào ngày không có đơn giá vẫn được nhận (`rate_id` rỗng, thành tiền tạm 0) nhưng **không duyệt được** cho đến khi Quản lý (`admin`) thêm đơn giá; thêm đơn giá thì các dòng chưa duyệt đó tự tính lại.
 7. **Không tự hạ quyền mình**: người dùng không đổi được vai trò của chính mình, và công ty luôn còn ít nhất một `admin` đang hoạt động.
 8. **Dữ liệu chỉ thêm** (`task_progress_logs`, `answers`, `activity_logs`, `time_entries` đã duyệt) không có thao tác sửa hoặc xóa trong Laravel, kể cả với Quản lý.
 9. **Quyền xem dự án**: người dùng chỉ thấy dự án có mình trong `project_members`; vai trò `admin` (Quản lý) thấy mọi dự án. Thành viên, ngày lễ và ngày nghỉ bù, đơn giá, hệ số làm thêm, việc tạo dự án, thành viên dự án và mở quá trình mới chỉ `admin` quản lý. Trưởng nhóm xem được chi phí của dự án có quá trình mình đang hoặc đã là trưởng nhóm.
@@ -476,7 +476,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 | --- | --- | --- |
 | Trọng số việc | `weight_override`, nếu rỗng thì `planned_days` | Bảng phân công (quản lý sửa được) |
 | Tiến độ quá trình | Σ(`progress_pct` × trọng số) ÷ Σ trọng số, bỏ việc `cancelled` | Lịch sử dự án, Bảng phân công |
-| Tiến độ dự án | Tiến độ của quá trình đang làm | Tổng quan |
+| Tiến độ dự án | Tiến độ của quá trình đang làm (`status = doing`); có nhiều quá trình đang làm thì lấy quá trình **mở gần nhất**; không có quá trình nào đang làm thì lấy quá trình mở gần nhất (đã đóng); chưa có quá trình nào thì 0% | Tổng quan, Quản lý chi phí |
 | Tiến độ kế hoạch | Số ngày đã qua ÷ tổng số ngày của quá trình | Vạch đen ở Tổng quan |
 | Việc quá hạn | `due_date` < hôm nay (theo múi giờ công ty) và `status` là `todo`, `doing` hoặc `rework` | Mọi màn hình |
 | Chi phí nhân sự | Σ `time_entries.cost_amount` có `status = approved` | Tổng quan, Quản lý chi phí |

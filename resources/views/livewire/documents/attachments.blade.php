@@ -25,7 +25,7 @@
                 <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-[6px] bg-gray-100 text-[10px] font-bold text-gray-700 uppercase">{{ $doc->extension ?: '?' }}</span>
                 <span class="flex min-w-0 flex-1 flex-col">
                     <span class="truncate text-sm font-semibold">{{ $doc->name }}</span>
-                    <span class="truncate text-xs text-gray-600">{{ $doc->kind->label() }} · v{{ $doc->version_no }} · {{ $doc->created_at->timezone($tz)->format('d/m/Y') }} · {{ $doc->uploader?->full_name }}</span>
+                    <span class="truncate text-xs text-gray-600">{{ $doc->kind->label() }} · v{{ $doc->version_no }} · {{ $doc->created_at->timezone($tz)->localDate() }} · {{ $doc->uploader?->full_name }}</span>
                 </span>
                 @if ($doc->isPreviewable())
                     <a href="{{ route('documents.preview', $doc) }}" target="_blank" rel="noopener" class="text-[13px] font-semibold text-[#1D4ED8] hover:underline">{{ __('document.preview') }}</a>

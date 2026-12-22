@@ -1,7 +1,7 @@
 {{--
     F-TSK-02 Việc của tôi (component App\Livewire\Tasks\MyTasks).
     Theo bản thiết kế "5. Việc của tôi": dải tóm tắt, danh sách việc chia nhóm bên trái, khung cập nhật bên phải.
-    Chưa có: ô Ngày làm / Số giờ và "Giờ đã nhập" (giai đoạn 4); Tài liệu, Hỏi & đáp của việc (bước 3b, 3c).
+    Ô Ngày làm / Số giờ (F-TSK-03) theo thiết kế: dưới ô ghi chú, kèm dòng giải thích cách tính; danh sách "Giờ đã nhập".
     Trong thiết kế 100% là "Hoàn thành"; theo đặc tả, 100% là "Đã làm, chờ kiểm tra" để trưởng nhóm xác nhận.
 --}}
 @use('App\Actions\Tasks\UpdateTaskProgress')
@@ -11,7 +11,7 @@
     $total = $this->tasks->count();
     $current = $this->current;
     $tz = CompanySetting::timezone();
-    $fmt = fn ($d) => $d?->format('d/m/Y') ?? '—';
+    $fmt = fn ($d) => $d?->localDate() ?? '—';
     $section = 'flex flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5';
     $button = 'inline-flex h-10 cursor-pointer items-center justify-center rounded-[10px] px-4 text-sm font-bold';
     $error = 'text-[13px] font-semibold text-[#B91C1C]';
@@ -159,6 +159,24 @@
                         <p class="rounded-[10px] border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ __('my_tasks.locked', ['code' => $process->code]) }}</p>
                     @elseif (! $editable)
                         <p class="rounded-[10px] border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ __('my_tasks.readonly.'.$status, ['lead' => $lead]) }}</p>
+                        @if ($this->canLogTime())
+                            {{-- Việc chờ kiểm tra / hoàn thành: vẫn nhập giờ được, không sửa % (F-TSK-03) --}}
+                            <form wire:submit="save" class="flex flex-col gap-4 rounded-[12px] bg-[#F8FAFC] p-4">
+                                <div class="flex flex-col gap-1">
+                                    <h3 class="text-base font-bold">{{ __('time.hours_only_title') }}</h3>
+                                    <p class="text-[13px] text-gray-600">{{ __('time.hours_only_hint') }}</p>
+                                </div>
+                                @include('livewire.tasks.partials.hours-input', ['optional' => false])
+                                <div class="flex flex-col gap-1.5">
+                                    <label for="ghi-chu-gio" class="text-[13px] font-semibold text-gray-700">{{ __('time.hours_note') }}</label>
+                                    <textarea id="ghi-chu-gio" rows="2" wire:model="note" placeholder="{{ __('time.hours_note_placeholder') }}"
+                                              class="w-full rounded-[10px] border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"></textarea>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="submit" class="{{ $button }} bg-primary text-white hover:bg-[#1D4ED8]">{{ __('time.save_hours') }}</button>
+                                </div>
+                            </form>
+                        @endif
                     @else
                         {{-- Khung cập nhật tiến độ: % là bản nháp phía trình duyệt, chỉ gửi khi bấm Lưu --}}
                         <form wire:submit="save" x-data="{ pct: $wire.entangle('pct'), before: {{ (int) $current->progress_pct }} }"
@@ -191,6 +209,11 @@
                                 @error('note') <span id="ghi-chu-loi" class="{{ $error }}">{{ $message }}</span> @enderror
                             </div>
 
+                            {{-- F-TSK-03 Số giờ đã làm: không bắt buộc, gửi cùng nút Lưu --}}
+                            @if ($this->canLogTime())
+                                @include('livewire.tasks.partials.hours-input', ['optional' => true])
+                            @endif
+
                             @if ($status === 'rework')
                                 <p class="text-[13px] text-[#7C2D12]">{{ __('my_tasks.rework_hint') }}</p>
                             @endif
@@ -209,6 +232,9 @@
                         </form>
                     @endif
 
+                    {{-- Giờ đã nhập (F-TSK-03) --}}
+                    @include('livewire.tasks.partials.time-entries')
+
                     {{-- Tài liệu của việc (F-DOC-01) --}}
                     <livewire:documents.attachments :process-id="$process->id" :task-id="$current->id" :key="'att-task-'.$current->id" />
 
@@ -221,7 +247,7 @@
                         @forelse ($this->logs as $log)
                             <div wire:key="log-{{ $log->id }}" class="flex flex-col gap-1 border-b border-gray-100 pb-2 text-[13px] last:border-0">
                                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <span class="text-gray-500">{{ $log->created_at->timezone($tz)->format('d/m/Y H:i') }}</span>
+                                    <span class="text-gray-500">{{ $log->created_at->timezone($tz)->localDateTime() }}</span>
                                     <b>{{ $log->user?->full_name }}</b>
                                     <span class="text-gray-700">{{ $log->action->label() }}</span>
                                     <b>{{ $log->pct_before }}% → {{ $log->pct_after }}%</b>

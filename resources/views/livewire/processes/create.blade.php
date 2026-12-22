@@ -21,7 +21,7 @@
     $hint = 'text-[13px] text-gray-600';
     $section = 'flex flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5';
     $button = 'inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] px-[18px] text-sm font-bold';
-    $fmt = fn ($d) => $d ? Carbon::parse($d)->format('d/m/Y') : '—';
+    $fmt = fn ($d) => $d ? Carbon::parse($d)->localDate() : '—';
 
     $taskTotal = collect($requirements)->sum(fn ($r) => count($r['tasks'] ?? []));
     $carryCount = collect($carry)->filter(fn ($r) => ! empty($r['on']))->count();
@@ -152,12 +152,12 @@
                 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] gap-4">
                     <div class="flex flex-col gap-1.5">
                         <label for="qt-bd" class="{{ $label }}">{{ __('process.open.start_date') }} <span class="text-[#B91C1C]">*</span></label>
-                        <input id="qt-bd" type="date" wire:model.live="startDate" @error('startDate') aria-invalid="true" @enderror class="{{ $input }} @error('startDate') border-[#DC2626] @enderror">
+                        <x-date-input id="qt-bd" wire:model.live="startDate" :aria-invalid="$errors->has('startDate') ? 'true' : null" :class="$input.($errors->has('startDate') ? ' border-[#DC2626]' : '')" />
                         @error('startDate') <span class="{{ $error }}">{{ $message }}</span> @enderror
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label for="qt-kt" class="{{ $label }}">{{ __('process.open.end_date') }} <span class="text-[#B91C1C]">*</span></label>
-                        <input id="qt-kt" type="date" wire:model.live="endDate" @error('endDate') aria-invalid="true" @enderror class="{{ $input }} @error('endDate') border-[#DC2626] @enderror">
+                        <x-date-input id="qt-kt" wire:model.live="endDate" :aria-invalid="$errors->has('endDate') ? 'true' : null" :class="$input.($errors->has('endDate') ? ' border-[#DC2626]' : '')" />
                         @error('endDate') <span class="{{ $error }}">{{ $message }}</span> @enderror
                     </div>
                     <div class="flex flex-col gap-1.5">
@@ -228,7 +228,7 @@
                                                     <option value="{{ $user->id }}">{{ $user->full_name }}</option>
                                                 @endforeach
                                             </select>
-                                            <input type="date" wire:model.live="{{ $p }}.due" aria-label="{{ __('process.open.task_due') }}" class="{{ $small }} @error($p.'.due') border-[#DC2626] @enderror">
+                                            <x-date-input wire:model.live="{{ $p }}.due" :aria-label="__('process.open.task_due')" :class="$small.($errors->has($p.'.due') ? ' border-[#DC2626]' : '')" />
                                             <select wire:model="{{ $p }}.priority" aria-label="{{ __('process.open.task_priority') }}" class="{{ $small }}">
                                                 @foreach (TaskPriority::cases() as $case)
                                                     <option value="{{ $case->value }}">{{ $case->label() }}</option>
@@ -294,8 +294,8 @@
                                                 {{ $task->assignee?->full_name }} · {{ $task->status->label() }} · {{ $task->progress_pct }}% · {{ __('process.open.old_due') }} {{ $fmt($task->due_date) }}
                                             </span>
                                         </label>
-                                        <input type="date" wire:model="carry.{{ $task->id }}.due" @disabled(! $on)
-                                               aria-label="{{ __('process.open.new_due_of', ['title' => $task->title]) }}" class="{{ $small }} disabled:bg-gray-50 disabled:text-gray-400 @error('carry.'.$task->id.'.due') border-[#DC2626] @enderror">
+                                        <x-date-input wire:model="carry.{{ $task->id }}.due" :disabled="! $on"
+                                               :aria-label="__('process.open.new_due_of', ['title' => $task->title])" :class="$small.' disabled:bg-gray-50 disabled:text-gray-400'.($errors->has('carry.'.$task->id.'.due') ? ' border-[#DC2626]' : '')" />
                                     </div>
                                     @error('carry.'.$task->id.'.due') <span class="{{ $error }}">{{ $message }}</span> @enderror
                                 </li>

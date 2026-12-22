@@ -14,7 +14,7 @@
     $current = $this->current;
     $modes = $this->replyModes();
     $tz = CompanySetting::timezone();
-    $date = fn ($d) => $d?->timezone($tz)->format('d/m/Y H:i') ?? '—';
+    $date = fn ($d) => $d?->timezone($tz)->localDateTime() ?? '—';
     $label = 'text-[13px] font-semibold text-gray-700';
     $input = 'h-10 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none';
     $area = 'w-full rounded-[10px] border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none';
@@ -191,7 +191,7 @@
                         @endif
                     </span>
                     <span class="text-sm font-semibold break-words text-gray-900">{{ $q->title }}</span>
-                    <span class="text-xs text-gray-600">{{ __('qa.asker_to', ['asker' => $q->askerName(), 'to' => $q->recipient?->full_name ?? '—', 'date' => $q->created_at->timezone($tz)->format('d/m/Y')]) }}</span>
+                    <span class="text-xs text-gray-600">{{ __('qa.asker_to', ['asker' => $q->askerName(), 'to' => $q->recipient?->full_name ?? '—', 'date' => $q->created_at->timezone($tz)->localDate()]) }}</span>
                     @if ($q->task)
                         <span class="truncate text-xs text-gray-600">{{ __('qa.about_task', ['title' => $q->task->title]) }}</span>
                     @endif

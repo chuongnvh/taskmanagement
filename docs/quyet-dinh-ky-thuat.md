@@ -62,6 +62,8 @@ Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứn
 
 Gửi email, thông báo và tính lại chi phí khi đổi ngày lễ/đơn giá chạy trong hàng đợi dùng bảng database (không cần cài thêm Redis). Lịch chạy hằng ngày: nhắc việc sắp đến hạn, xóa hẳn dữ liệu đã xóa mềm quá 90 ngày, dọn thư mời hết hạn.
 
+Bản đầu (giai đoạn 4): **tính lại chi phí chạy ngay khi lưu** (trong cùng yêu cầu), vì máy XAMPP không có chương trình chạy hàng đợi thường trực và dữ liệu chỉ vài nghìn dòng. Việc tính lại gom vào một chỗ để khi lên máy chủ (giai đoạn 6) chỉ cần chuyển sang hàng đợi tại đó.
+
 ### KT-09 Tiền và cách tính chi phí
 
 - Tiền lưu `BIGINT` (số nguyên), không dùng số thực để tránh sai số. Làm tròn đến đơn vị tiền khi tính từng dòng giờ.
@@ -76,6 +78,8 @@ Thời điểm (tạo, sửa) lưu UTC, hiển thị `Asia/Ho_Chi_Minh`. Ngày l
 ### KT-11 Đa ngôn ngữ
 
 Mọi chữ trên giao diện viết qua hàm dịch của Laravel (`__()`), không viết cứng trong trang. Bản đầu điền đủ `vi`; `ja`, `en` để sau. Nội dung do người dùng nhập (tên việc, mô tả) dùng bảng `content_translations` khi cần.
+
+Định dạng ngày theo ngôn ngữ đang chọn (vi `dd/mm/yyyy`, en `mm/dd/yyyy`, ja `yyyy/mm/dd`), qua một lớp dùng chung `App\Support\DateFormat`; không viết cứng `format('d/m/Y')` trong trang. Ô nhập ngày dùng ô chung `<x-date-input>` (thư viện flatpickr, giấy phép MIT) thay cho `type="date"` của trình duyệt, vì ô của trình duyệt hiện theo ngôn ngữ của trình duyệt chứ không theo ngôn ngữ trang. Giá trị gửi lên máy chủ luôn là `yyyy-mm-dd`.
 
 ### KT-12 Đến KT-14
 
