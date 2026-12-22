@@ -27,5 +27,9 @@ return [
     'rate.delete' => 'Xóa đơn giá theo giờ',
     'settings.ot_change' => 'Đổi số giờ chuẩn và hệ số làm thêm',
     'currency.change' => 'Đổi loại tiền: :before → :after',
+    'holiday.create' => 'Thêm ngày lễ hoặc ngày nghỉ bù',
+    'holiday.update' => 'Sửa ngày lễ',
+    'holiday.delete' => 'Xóa ngày lễ',
+    'holiday.copy' => 'Sao chép lễ lặp lại sang năm sau',
     'by' => 'bởi :name',
 ];
