@@ -47,7 +47,7 @@ class CompanySetting extends Model
 
     /**
      * Múi giờ hiển thị của công ty (CLAUDE.md quy tắc 7: lưu UTC, hiển thị theo giờ công ty).
-     * Dùng: $model->created_at->timezone(CompanySetting::timezone())->format('d/m/Y H:i').
+     * Dùng: $model->created_at->timezone(CompanySetting::timezone())->localDateTime().
      */
     public static function timezone(): string
     {

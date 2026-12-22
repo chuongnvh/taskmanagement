@@ -79,6 +79,8 @@ Thời điểm (tạo, sửa) lưu UTC, hiển thị `Asia/Ho_Chi_Minh`. Ngày l
 
 Mọi chữ trên giao diện viết qua hàm dịch của Laravel (`__()`), không viết cứng trong trang. Bản đầu điền đủ `vi`; `ja`, `en` để sau. Nội dung do người dùng nhập (tên việc, mô tả) dùng bảng `content_translations` khi cần.
 
+Định dạng ngày theo ngôn ngữ đang chọn (vi `dd/mm/yyyy`, en `mm/dd/yyyy`, ja `yyyy/mm/dd`), qua một lớp dùng chung `App\Support\DateFormat`; không viết cứng `format('d/m/Y')` trong trang. Ô nhập ngày dùng ô chung `<x-date-input>` (thư viện flatpickr, giấy phép MIT) thay cho `type="date"` của trình duyệt, vì ô của trình duyệt hiện theo ngôn ngữ của trình duyệt chứ không theo ngôn ngữ trang. Giá trị gửi lên máy chủ luôn là `yyyy-mm-dd`.
+
 ### KT-12 Đến KT-14
 
 - Xóa mềm bằng `SoftDeletes` của Laravel; lệnh dọn dẹp chạy hằng ngày.

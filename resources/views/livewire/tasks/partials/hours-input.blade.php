@@ -11,9 +11,9 @@
 <div class="flex flex-wrap items-end gap-3 rounded-[10px] border border-gray-200 bg-white p-3">
     <div class="flex min-w-[150px] flex-[1_1_150px] flex-col gap-1.5">
         <label for="ngay-lam" class="text-[13px] font-semibold text-gray-700">{{ __('time.work_date') }}</label>
-        <input id="ngay-lam" type="date" max="{{ $this->today->toDateString() }}" wire:model.live="workDate"
-               @error('workDate') aria-invalid="true" aria-describedby="ngay-lam-loi" @enderror
-               class="{{ $inputClass }} @error('workDate') border-[#DC2626] @else border-gray-300 @enderror">
+        <x-date-input id="ngay-lam" :max="$this->today->toDateString()" wire:model.live="workDate"
+               :aria-invalid="$errors->has('workDate') ? 'true' : null" :aria-describedby="$errors->has('workDate') ? 'ngay-lam-loi' : null"
+               :class="$inputClass.' '.($errors->has('workDate') ? 'border-[#DC2626]' : 'border-gray-300')" />
     </div>
     <div class="flex min-w-[130px] flex-[1_1_130px] flex-col gap-1.5">
         <label for="so-gio" class="text-[13px] font-semibold text-gray-700">{{ __('time.hours') }}

@@ -39,7 +39,7 @@
             </span>
             @if ($enabled)
                 <span class="text-sm text-gray-600">
-                    {{ __('security.enabled_since', ['date' => $user->two_factor_confirmed_at->timezone(\App\Models\CompanySetting::timezone())->format('d/m/Y')]) }}
+                    {{ __('security.enabled_since', ['date' => $user->two_factor_confirmed_at->timezone(\App\Models\CompanySetting::timezone())->localDate()]) }}
                 </span>
             @endif
         </div>

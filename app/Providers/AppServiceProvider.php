@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\Project;
 use App\Models\User;
 use App\Rules\HasUppercase;
+use App\Support\DateFormat;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(8)->numbers()->rules([new HasUppercase]));
 
         $this->defineGates();
+
+        // Định dạng ngày theo ngôn ngữ: $d->localDate(), localDateTime(), localDayMonth(), localMonth().
+        DateFormat::registerMacros();
 
         // Ghi thời điểm đăng nhập gần nhất, không làm đổi updated_at (không phải sửa hồ sơ).
         Event::listen(Login::class, function (Login $event) {

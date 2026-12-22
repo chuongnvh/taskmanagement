@@ -217,7 +217,7 @@
                         </span>
                         <span>
                             {{ $selected->last_login_at
-                                ? __('users.last_login', ['when' => $selected->last_login_at->timezone($tz)->format('d/m/Y H:i')])
+                                ? __('users.last_login', ['when' => $selected->last_login_at->timezone($tz)->localDateTime()])
                                 : __('users.never_logged_in') }}
                         </span>
                     </div>
@@ -340,7 +340,7 @@
                                 $text = \Illuminate\Support\Facades\Lang::has('activity.'.$log->action) ? __('activity.'.$log->action, $params) : $log->action;
                             @endphp
                             <div class="flex flex-col text-[13px]">
-                                <span class="text-gray-500">{{ $log->created_at->timezone($tz)->format('d/m/Y H:i') }}</span>
+                                <span class="text-gray-500">{{ $log->created_at->timezone($tz)->localDateTime() }}</span>
                                 <span>
                                     {{ $text }}
                                     @if ($log->actor && $log->actor_id !== $selected->id)

@@ -41,12 +41,12 @@
                     <div role="row" wire:key="entry-{{ $entry->id }}" class="flex flex-col gap-2 border-b border-gray-100 px-3 py-2 last:border-0">
                         @if ($editingEntry === $entry->id)
                             {{-- Sửa ngay trên dòng --}}
-                            <form wire:submit="saveEntry" aria-label="{{ __('time.edit_label', ['date' => $entry->work_date->format('d/m/Y')]) }}" class="flex flex-col gap-2">
+                            <form wire:submit="saveEntry" aria-label="{{ __('time.edit_label', ['date' => $entry->work_date->localDate()]) }}" class="flex flex-col gap-2">
                                 <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,4fr)] gap-2">
                                     <div class="flex flex-col gap-1">
                                         <label for="sua-ngay-{{ $entry->id }}" class="text-xs font-semibold text-gray-700">{{ __('time.work_date') }}</label>
-                                        <input id="sua-ngay-{{ $entry->id }}" type="date" max="{{ $this->today->toDateString() }}" wire:model.live="eDate"
-                                               class="{{ $inputClass }} @error('eDate') border-[#DC2626] @else border-gray-300 @enderror">
+                                        <x-date-input id="sua-ngay-{{ $entry->id }}" :max="$this->today->toDateString()" wire:model.live="eDate"
+                                               :class="$inputClass.' '.($errors->has('eDate') ? 'border-[#DC2626]' : 'border-gray-300')" />
                                     </div>
                                     <div class="flex flex-col gap-1">
                                         <label for="sua-gio-{{ $entry->id }}" class="text-xs font-semibold text-gray-700">{{ __('time.col_hours') }}</label>
@@ -71,7 +71,7 @@
                         @else
                             <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,4fr)_minmax(0,2fr)_minmax(0,2fr)] items-center gap-2">
                                 <span role="cell" class="flex flex-col">
-                                    <span>{{ $entry->work_date->format('d/m/Y') }}</span>
+                                    <span>{{ $entry->work_date->localDate() }}</span>
                                     <span class="text-xs text-gray-500">{{ $entry->day_type->label() }}</span>
                                 </span>
                                 <b role="cell">{{ Hours::format($entry->hours) }}</b>

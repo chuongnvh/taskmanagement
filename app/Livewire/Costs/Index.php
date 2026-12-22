@@ -255,7 +255,7 @@ class Index extends Component
             ->get(['status', 'cost_amount', 'overtime_hours']);
 
         return [
-            'month' => $month->format('m/Y'),
+            'month' => $month->localMonth(),
             'approved' => (int) $rows->where('status', TimeEntryStatus::Approved)->sum('cost_amount'),
             'pending' => (int) $rows->where('status', TimeEntryStatus::Submitted)->sum('cost_amount'),
             'pending_count' => $rows->where('status', TimeEntryStatus::Submitted)->count(),
@@ -285,7 +285,7 @@ class Index extends Component
     {
         $day = CarbonImmutable::parse($entry->work_date);
 
-        return __('common.weekdays.'.$day->dayOfWeekIso).' '.$day->format('d/m/Y');
+        return __('common.weekdays.'.$day->dayOfWeekIso).' '.$day->localDate();
     }
 
     // ---------------------------------------------------------------- Đơn giá nhân viên
@@ -438,12 +438,12 @@ class Index extends Component
 
         $editing = $this->editingRate === null ? null : $this->personRates->firstWhere('id', $this->editingRate);
         $plan = app(ManageEmployeeRates::class)->plan($person, $this->rRate, $this->rFrom, $this->rMode, $this->rTo, $editing);
-        $fmt = fn (?string $d) => $d === null ? '' : CarbonImmutable::parse($d)->format('d/m/Y');
+        $fmt = fn (?string $d) => $d === null ? '' : CarbonImmutable::parse($d)->localDate();
 
         if ($plan['overlap'] !== null) {
             return [__('costs.preview_overlap', [
-                'from' => $plan['overlap']->effective_from->format('d/m/Y'),
-                'to' => $plan['overlap']->effective_to?->format('d/m/Y') ?? __('costs.forever'),
+                'from' => $plan['overlap']->effective_from->localDate(),
+                'to' => $plan['overlap']->effective_to?->localDate() ?? __('costs.forever'),
             ]), 'warn'];
         }
         if ($plan['errors'] !== []) {
@@ -456,7 +456,7 @@ class Index extends Component
         $text = match (true) {
             $plan['closes'] !== null => __('costs.preview_closes', [
                 'old' => Money::format($plan['closes']->hourly_rate),
-                'old_from' => $plan['closes']->effective_from->format('d/m/Y'),
+                'old_from' => $plan['closes']->effective_from->localDate(),
                 'close_on' => $fmt($plan['closeOn']),
                 'from' => $fmt($plan['from']),
                 'rate' => $rate,

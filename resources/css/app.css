@@ -38,3 +38,22 @@
     --color-gray-800: #1F2937;
     --color-gray-900: #111827;
 }
+
+/*
+| Lịch chọn ngày (flatpickr, ô <x-date-input>): dùng phông và màu chính của Gọn Việc.
+*/
+.flatpickr-calendar {
+    font-family: var(--font-sans);
+}
+.flatpickr-calendar .flatpickr-day.selected,
+.flatpickr-calendar .flatpickr-day.selected:hover,
+.flatpickr-calendar .flatpickr-day.selected:focus {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+.flatpickr-calendar .flatpickr-day.today {
+    border-color: var(--color-primary);
+}
+.flatpickr-calendar .flatpickr-day.flatpickr-disabled {
+    color: var(--color-gray-300);
+}

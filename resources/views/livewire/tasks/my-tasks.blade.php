@@ -11,7 +11,7 @@
     $total = $this->tasks->count();
     $current = $this->current;
     $tz = CompanySetting::timezone();
-    $fmt = fn ($d) => $d?->format('d/m/Y') ?? '—';
+    $fmt = fn ($d) => $d?->localDate() ?? '—';
     $section = 'flex flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5';
     $button = 'inline-flex h-10 cursor-pointer items-center justify-center rounded-[10px] px-4 text-sm font-bold';
     $error = 'text-[13px] font-semibold text-[#B91C1C]';
@@ -247,7 +247,7 @@
                         @forelse ($this->logs as $log)
                             <div wire:key="log-{{ $log->id }}" class="flex flex-col gap-1 border-b border-gray-100 pb-2 text-[13px] last:border-0">
                                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <span class="text-gray-500">{{ $log->created_at->timezone($tz)->format('d/m/Y H:i') }}</span>
+                                    <span class="text-gray-500">{{ $log->created_at->timezone($tz)->localDateTime() }}</span>
                                     <b>{{ $log->user?->full_name }}</b>
                                     <span class="text-gray-700">{{ $log->action->label() }}</span>
                                     <b>{{ $log->pct_before }}% → {{ $log->pct_after }}%</b>

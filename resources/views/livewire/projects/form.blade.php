@@ -99,12 +99,12 @@
                     <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4">
                         <div class="flex flex-col gap-1.5">
                             <label for="da-bd" class="{{ $label }}">{{ __('project.form.start_date') }} <span class="text-[#B91C1C]">*</span></label>
-                            <input id="da-bd" type="date" wire:model.live="startDate" @error('startDate') aria-invalid="true" aria-describedby="da-bd-loi" @enderror class="{{ $input }} @error('startDate') border-[#DC2626] @enderror">
+                            <x-date-input id="da-bd" wire:model.live="startDate" :aria-invalid="$errors->has('startDate') ? 'true' : null" :aria-describedby="$errors->has('startDate') ? 'da-bd-loi' : null" :class="$input.($errors->has('startDate') ? ' border-[#DC2626]' : '')" />
                             @error('startDate') <span id="da-bd-loi" class="{{ $error }}">{{ $message }}</span> @enderror
                         </div>
                         <div class="flex flex-col gap-1.5">
                             <label for="da-kt" class="{{ $label }}">{{ __('project.form.target_date') }} <span class="text-[#B91C1C]">*</span></label>
-                            <input id="da-kt" type="date" wire:model.live="targetDate" @error('targetDate') aria-invalid="true" aria-describedby="da-kt-loi" @enderror class="{{ $input }} @error('targetDate') border-[#DC2626] @enderror">
+                            <x-date-input id="da-kt" wire:model.live="targetDate" :aria-invalid="$errors->has('targetDate') ? 'true' : null" :aria-describedby="$errors->has('targetDate') ? 'da-kt-loi' : null" :class="$input.($errors->has('targetDate') ? ' border-[#DC2626]' : '')" />
                             @error('targetDate') <span id="da-kt-loi" class="{{ $error }}">{{ $message }}</span> @enderror
                         </div>
                         <div class="flex flex-col gap-1.5">
@@ -119,7 +119,7 @@
                         <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4 border-t border-gray-200 pt-4">
                             <div class="flex flex-col gap-1.5">
                                 <label for="da-dk" class="{{ $label }}">{{ __('project.form.forecast_date') }}</label>
-                                <input id="da-dk" type="date" wire:model="forecastDate" class="{{ $input }}">
+                                <x-date-input id="da-dk" wire:model="forecastDate" :class="$input" />
                                 <span class="text-[13px] text-gray-600">{{ __('project.form.forecast_hint') }}</span>
                             </div>
                             <div class="flex flex-col gap-1.5">
@@ -227,7 +227,7 @@
                     <dt class="text-gray-500">{{ __('project.form.summary_time') }}</dt>
                     <dd>
                         @if ($startDate && $targetDate)
-                            {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }} → {{ \Carbon\Carbon::parse($targetDate)->format('d/m/Y') }}
+                            {{ \Carbon\Carbon::parse($startDate)->localDate() }} → {{ \Carbon\Carbon::parse($targetDate)->localDate() }}
                         @else
                             —
                         @endif

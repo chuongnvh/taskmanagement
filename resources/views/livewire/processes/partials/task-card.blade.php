@@ -28,7 +28,7 @@
         <span aria-hidden="true" class="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-gray-700 ring-1 ring-gray-200">{{ $task->assignee?->initials() }}</span>
         <span class="min-w-0 truncate text-xs text-gray-700">{{ $task->assignee?->full_name }}</span>
     </div>
-    <span class="text-[11px] {{ $dueTone[$due['tone']] }}">{{ __('board.due_date', ['date' => $task->due_date->format('d/m/Y')]) }} · {{ $due['text'] }}</span>
+    <span class="text-[11px] {{ $dueTone[$due['tone']] }}">{{ __('board.due_date', ['date' => $task->due_date->localDate()]) }} · {{ $due['text'] }}</span>
     @if ($task->needs_help)
         <span class="rounded-[6px] bg-[#FEE2E2] px-2 py-1 text-[11px] font-semibold text-[#991B1B]">{{ __('board.needs_help') }}</span>
     @endif

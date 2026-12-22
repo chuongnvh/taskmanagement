@@ -71,7 +71,7 @@
                             <div class="flex flex-wrap items-end gap-2.5">
                                 <div class="flex flex-[1_1_150px] flex-col gap-1">
                                     <label for="sua-ngay-{{ $h->id }}" class="text-xs font-semibold text-gray-700">{{ __('holiday.col_date') }}</label>
-                                    <input id="sua-ngay-{{ $h->id }}" type="date" wire:model="eDate" class="{{ $inputSm }} {{ $errors->has('eDate') ? 'border-[#DC2626]' : 'border-gray-300' }}">
+                                    <x-date-input id="sua-ngay-{{ $h->id }}" wire:model="eDate" :class="$inputSm.' '.($errors->has('eDate') ? 'border-[#DC2626]' : 'border-gray-300')" />
                                 </div>
                                 <div class="flex flex-[3_1_220px] flex-col gap-1">
                                     <label for="sua-ten-{{ $h->id }}" class="text-xs font-semibold text-gray-700">{{ __('holiday.name_label') }}</label>
@@ -96,13 +96,13 @@
                     @else
                         <div role="row" wire:key="h-{{ $h->id }}" class="{{ $grid }} items-center border-b border-gray-100 px-1 py-2.5">
                             <span role="cell" class="flex flex-col gap-0.5">
-                                <b class="text-sm">{{ $h->holiday_date->format('d/m/Y') }}</b>
+                                <b class="text-sm">{{ $h->holiday_date->localDate() }}</b>
                                 <span class="text-xs {{ $weekend ? 'font-semibold text-[#92400E]' : 'text-gray-600' }}">{{ $this->weekday($h->holiday_date) }}</span>
                             </span>
                             <span role="cell" class="flex min-w-0 flex-col gap-[3px]">
                                 <span class="text-sm font-semibold break-words">{{ $h->name }}</span>
                                 @if ($comp && $h->compensates)
-                                    <span class="text-xs leading-snug text-[#78350F]">{{ __('holiday.sub_comp', ['name' => $h->compensates->name, 'date' => $h->compensates->holiday_date->format('d/m/Y'), 'weekend' => $mWeekend]) }}</span>
+                                    <span class="text-xs leading-snug text-[#78350F]">{{ __('holiday.sub_comp', ['name' => $h->compensates->name, 'date' => $h->compensates->holiday_date->localDate(), 'weekend' => $mWeekend]) }}</span>
                                 @elseif (! $comp && $weekend && $h->compensatoryDay)
                                     <span class="text-xs leading-snug text-[#78350F]">{{ __('holiday.sub_has_comp', ['weekday' => $this->weekday($h->holiday_date), 'date' => $this->dayMonth($h->compensatoryDay->holiday_date)]) }}</span>
                                 @elseif ($needComp)
@@ -159,7 +159,7 @@
 
                 <div class="flex flex-col gap-1.5">
                     <label for="nl-ngay" class="text-[13px] font-semibold text-gray-700">{{ __('holiday.date_label') }}</label>
-                    <input id="nl-ngay" type="date" wire:model.live="fDate" class="{{ $input }} {{ $errors->has('fDate') ? 'border-[#DC2626]' : 'border-gray-300' }}">
+                    <x-date-input id="nl-ngay" wire:model.live="fDate" :class="$input.' '.($errors->has('fDate') ? 'border-[#DC2626]' : 'border-gray-300')" />
                     @error('fDate')
                         <span class="{{ $error }}">{{ $message }}</span>
                     @else

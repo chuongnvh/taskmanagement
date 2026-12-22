@@ -116,7 +116,7 @@ class Index extends Component
             $day = $action->addHoliday(auth()->user(), $this->fDate, $this->fName, $this->fRepeat);
         }
 
-        $this->notice = __('holiday.added', ['name' => $day->name, 'date' => $day->holiday_date->format('d/m/Y')]);
+        $this->notice = __('holiday.added', ['name' => $day->name, 'date' => $day->holiday_date->localDate()]);
         $this->year = $day->holiday_date->year;
         $this->resetForms();
     }
@@ -155,7 +155,7 @@ class Index extends Component
         $row = $this->ownRow((int) $this->editing);
         $saved = $action->update(auth()->user(), $row, $this->eDate, $this->eName, $this->eRepeat);
 
-        $this->notice = __('holiday.saved', ['name' => $saved->name, 'date' => $saved->holiday_date->format('d/m/Y')]);
+        $this->notice = __('holiday.saved', ['name' => $saved->name, 'date' => $saved->holiday_date->localDate()]);
         $this->year = $saved->holiday_date->year;
         $this->resetForms();
     }
@@ -172,7 +172,7 @@ class Index extends Component
 
         $count = $action->delete(auth()->user(), $row);
         $this->notice = __($count > 1 ? 'holiday.deleted_with_comp' : 'holiday.deleted', [
-            'name' => $row->name, 'date' => $row->holiday_date->format('d/m/Y'),
+            'name' => $row->name, 'date' => $row->holiday_date->localDate(),
         ]);
         $this->resetForms();
     }
@@ -228,7 +228,7 @@ class Index extends Component
     {
         $d = CarbonImmutable::instance($date);
 
-        return __('common.weekdays.'.$d->dayOfWeekIso).' '.$d->format('d/m');
+        return __('common.weekdays.'.$d->dayOfWeekIso).' '.$d->localDayMonth();
     }
 
     public function weekday(CarbonImmutable|\DateTimeInterface $date): string

@@ -143,7 +143,7 @@
                                     <span class="flex flex-col items-start gap-0.5">
                                         <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $statusBadge[$entry->status->value] }}">{{ $entry->status->label() }}</span>
                                         @if ($entry->reviewer)
-                                            <span class="text-[11px] text-gray-500">{{ __('costs.reviewed_by', ['name' => $entry->reviewer->full_name, 'date' => $entry->reviewed_at?->timezone(\App\Models\CompanySetting::timezone())->format('d/m/Y')]) }}</span>
+                                            <span class="text-[11px] text-gray-500">{{ __('costs.reviewed_by', ['name' => $entry->reviewer->full_name, 'date' => $entry->reviewed_at?->timezone(\App\Models\CompanySetting::timezone())->localDate()]) }}</span>
                                         @endif
                                     </span>
                                 @endif
@@ -195,7 +195,7 @@
                         <span class="flex shrink-0 flex-col items-end">
                             @if ($p->current_rate)
                                 <span class="text-sm font-bold text-gray-900">{{ __('costs.per_hour', ['amount' => Money::format($p->current_rate->hourly_rate)]) }}</span>
-                                <span class="text-[11px] text-gray-600">{{ __('costs.since', ['date' => $p->current_rate->effective_from->format('d/m/Y')]) }}</span>
+                                <span class="text-[11px] text-gray-600">{{ __('costs.since', ['date' => $p->current_rate->effective_from->localDate()]) }}</span>
                             @else
                                 <span class="text-xs font-semibold text-[#B91C1C]">{{ __('time.no_rate') }}</span>
                             @endif
@@ -222,8 +222,8 @@
                                 $isEditing = $editingRate === $r->id;
                             @endphp
                             <div role="row" wire:key="r-{{ $r->id }}" class="{{ $rateGrid }} items-center border-b border-gray-100 px-1 py-2.5 {{ $isEditing ? 'bg-[#EFF6FF]' : ($active ? 'bg-[#F0FDF4]' : 'text-gray-600') }}">
-                                <span role="cell" class="text-sm">{{ $r->effective_from->format('d/m/Y') }}</span>
-                                <span role="cell" class="text-sm">{{ $r->effective_to?->format('d/m/Y') ?? __('costs.forever') }}</span>
+                                <span role="cell" class="text-sm">{{ $r->effective_from->localDate() }}</span>
+                                <span role="cell" class="text-sm">{{ $r->effective_to?->localDate() ?? __('costs.forever') }}</span>
                                 <span role="cell" class="text-[13px] break-words">{{ $r->note ?: '—' }}</span>
                                 <span role="cell" class="text-right text-sm font-bold">{{ Money::format($r->hourly_rate) }}</span>
                                 <span role="cell" class="flex flex-wrap justify-end gap-1.5">
@@ -245,7 +245,7 @@
 
                     @php $editingRow = $editingRate ? $rates->firstWhere('id', $editingRate) : null; @endphp
                     <form wire:submit="saveRate" class="flex flex-col gap-3 rounded-[12px] border p-4 {{ $editingRow ? 'border-primary bg-[#F8FAFF]' : 'border-gray-200 bg-gray-50' }}">
-                        <h3 class="text-[15px] font-bold">{{ $editingRow ? __('costs.editing_rate', ['date' => $editingRow->effective_from->format('d/m/Y')]) : __('costs.new_rate') }}</h3>
+                        <h3 class="text-[15px] font-bold">{{ $editingRow ? __('costs.editing_rate', ['date' => $editingRow->effective_from->localDate()]) : __('costs.new_rate') }}</h3>
                         <div class="flex flex-wrap gap-3">
                             <div class="flex flex-[1_1_180px] flex-col gap-1.5">
                                 <label for="dg-gia" class="text-[13px] font-semibold text-gray-700">{{ __('costs.rate_label', ['unit' => __('costs.unit.'.Money::currency())]) }}</label>
@@ -256,9 +256,9 @@
                             </div>
                             <div class="flex flex-[1_1_180px] flex-col gap-1.5">
                                 <label for="dg-tu" class="text-[13px] font-semibold text-gray-700">{{ __('costs.from_label') }}</label>
-                                <input id="dg-tu" type="date" wire:model.live="rFrom"
-                                       @error('rFrom') aria-invalid="true" aria-describedby="dg-tu-loi" @enderror
-                                       class="{{ $input }} @error('rFrom') border-[#DC2626] @else border-gray-300 @enderror">
+                                <x-date-input id="dg-tu" wire:model.live="rFrom"
+                                       :aria-invalid="$errors->has('rFrom') ? 'true' : null" :aria-describedby="$errors->has('rFrom') ? 'dg-tu-loi' : null"
+                                       :class="$input.' '.($errors->has('rFrom') ? 'border-[#DC2626]' : 'border-gray-300')" />
                                 @error('rFrom') <span id="dg-tu-loi" class="{{ $error }}">{{ $message }}</span> @enderror
                             </div>
                         </div>
@@ -271,9 +271,9 @@
                             @endforeach
                             @if ($rMode === ManageEmployeeRates::RANGE)
                                 <label for="dg-den" class="text-[13px] font-semibold text-gray-700">{{ __('costs.to_label') }}</label>
-                                <input id="dg-den" type="date" wire:model.live="rTo"
-                                       @error('rTo') aria-invalid="true" aria-describedby="dg-den-loi" @enderror
-                                       class="h-11 rounded-[8px] border bg-white px-3 text-sm @error('rTo') border-[#DC2626] @else border-gray-300 @enderror">
+                                <x-date-input id="dg-den" wire:model.live="rTo"
+                                       :aria-invalid="$errors->has('rTo') ? 'true' : null" :aria-describedby="$errors->has('rTo') ? 'dg-den-loi' : null"
+                                       :class="'h-11 rounded-[8px] border bg-white px-3 text-sm '.($errors->has('rTo') ? 'border-[#DC2626]' : 'border-gray-300')" />
                                 @error('rTo') <span id="dg-den-loi" class="basis-full {{ $error }}">{{ $message }}</span> @enderror
                             @endif
                         </fieldset>

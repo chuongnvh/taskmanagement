@@ -20,8 +20,8 @@
     $input = 'h-10 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none';
     $error = 'text-[13px] font-semibold text-[#B91C1C]';
     $button = 'inline-flex h-10 cursor-pointer items-center justify-center rounded-[10px] px-4 text-sm font-bold';
-    $fmt = fn ($d) => $d?->format('d/m/Y') ?? '—';
-    $short = fn ($d) => $d?->format('d/m') ?? '—';
+    $fmt = fn ($d) => $d?->localDate() ?? '—';
+    $short = fn ($d) => $d?->localDayMonth() ?? '—';
     $section = 'flex flex-col gap-4 rounded-[14px] border border-gray-200 bg-white p-5';
 
     // Màu theo trạng thái: nền thẻ, nhãn, thanh Gantt (nền thanh, phần đã làm), chấm chú thích.
@@ -226,12 +226,12 @@
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label for="f-bd" class="{{ $label }}">{{ __('board.form.start') }} <span class="text-[#B91C1C]">*</span></label>
-                        <input id="f-bd" type="date" wire:model.live="fStart" @error('fStart') aria-invalid="true" @enderror class="{{ $input }} @error('fStart') border-[#DC2626] @enderror">
+                        <x-date-input id="f-bd" wire:model.live="fStart" :aria-invalid="$errors->has('fStart') ? 'true' : null" :class="$input.($errors->has('fStart') ? ' border-[#DC2626]' : '')" />
                         @error('fStart') <span class="{{ $error }}">{{ $message }}</span> @enderror
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label for="f-han" class="{{ $label }}">{{ __('board.form.due') }} <span class="text-[#B91C1C]">*</span></label>
-                        <input id="f-han" type="date" wire:model.live="fDue" @error('fDue') aria-invalid="true" @enderror class="{{ $input }} @error('fDue') border-[#DC2626] @enderror">
+                        <x-date-input id="f-han" wire:model.live="fDue" :aria-invalid="$errors->has('fDue') ? 'true' : null" :class="$input.($errors->has('fDue') ? ' border-[#DC2626]' : '')" />
                         @error('fDue') <span class="{{ $error }}">{{ $message }}</span> @enderror
                     </div>
                     <div class="flex flex-col gap-1.5">

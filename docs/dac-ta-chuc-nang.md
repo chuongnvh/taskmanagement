@@ -28,7 +28,7 @@ Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cà
 - **Xóa mềm 90 ngày:** dự án, công việc, tài liệu, câu hỏi khi xóa chỉ bị ẩn; sau 90 ngày hệ thống xóa hẳn. Quản lý khôi phục được trong 90 ngày.
 - **Không ghi đè lịch sử:** tiến độ, câu trả lời, giờ đã duyệt và nhật ký hoạt động chỉ thêm dòng mới, không sửa hoặc xóa.
 - **Tệp đính kèm:** tối đa 50MB mỗi tệp; nhận mọi loại trừ tệp mã nguồn và tệp chạy được (ví dụ `.php`, `.js`, `.exe`, `.sh`, `.bat`).
-- **Ngày giờ:** hiển thị theo giờ Việt Nam, định dạng `dd/mm/yyyy`.
+- **Ngày giờ:** hiển thị theo giờ Việt Nam; định dạng ngày theo ngôn ngữ đang chọn: Tiếng Việt `dd/mm/yyyy`, English `mm/dd/yyyy`, 日本語 `yyyy/mm/dd`. Áp dụng cho cả chữ hiển thị và ô nhập ngày (ô nhập ngày không phụ thuộc ngôn ngữ của trình duyệt).
 - **Tiền:** cả hệ thống dùng một loại tiền (VND hoặc JPY) do Quản lý chọn ở F-COST-01. Hiển thị theo loại tiền đó: `1.250.000 ₫` hoặc `¥1,250,000`. Không quy đổi tỷ giá.
 - **Thao tác nguy hiểm** (xóa, đóng quá trình): phải bấm xác nhận lần hai.
 - **Biểu mẫu:** báo lỗi ngay dưới ô sai, không xóa dữ liệu người dùng đã nhập; có "Lưu thay đổi" và "Hủy thay đổi" khi sửa nhiều mục.

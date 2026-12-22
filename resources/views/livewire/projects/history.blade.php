@@ -10,7 +10,7 @@
 @php
     $project = $this->project;
     $selected = $this->selected;
-    $fmt = fn ($date) => $date?->format('d/m/Y') ?? '—';
+    $fmt = fn ($date) => $date?->localDate() ?? '—';
     $statusBadge = fn (ProcessStatus $s) => match ($s) {
         ProcessStatus::Doing => 'bg-[#DBEAFE] text-[#1E40AF]',
         ProcessStatus::Done => 'bg-[#DCFCE7] text-[#166534]',
@@ -325,7 +325,7 @@
                             @endif
                         </span>
                         <span class="text-sm font-semibold break-words text-gray-900">{{ $q->title }}</span>
-                        <span class="text-xs text-gray-600">{{ __('qa.asker_to', ['asker' => $q->askerName(), 'to' => $q->recipient?->full_name ?? '—', 'date' => $q->created_at->timezone($qaTz)->format('d/m/Y')]) }}@if ($q->task) · {{ __('qa.about_task', ['title' => $q->task->title]) }}@endif</span>
+                        <span class="text-xs text-gray-600">{{ __('qa.asker_to', ['asker' => $q->askerName(), 'to' => $q->recipient?->full_name ?? '—', 'date' => $q->created_at->timezone($qaTz)->localDate()]) }}@if ($q->task) · {{ __('qa.about_task', ['title' => $q->task->title]) }}@endif</span>
                     </a>
                 @empty
                     <p class="rounded-[10px] bg-gray-50 px-3.5 py-3 text-sm text-gray-600">{{ __('qa.history_empty') }}</p>

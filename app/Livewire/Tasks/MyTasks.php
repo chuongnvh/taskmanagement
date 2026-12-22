@@ -138,7 +138,7 @@ class MyTasks extends Component
         };
         $this->notice = $entry === null ? $progressNotice : trim($progressNotice.' '.__('time.logged', [
             'hours' => Hours::format($entry->hours),
-            'date' => $entry->work_date->format('d/m/Y'),
+            'date' => $entry->work_date->localDate(),
         ]));
 
         unset($this->tasks, $this->groups, $this->current, $this->logs, $this->reworkReason, $this->entries);
@@ -248,7 +248,7 @@ class MyTasks extends Component
         $parsed = CarbonImmutable::parse($day);
         $head = __('time.preview_day', [
             'weekday' => __('common.weekdays.'.$parsed->dayOfWeekIso),
-            'date' => $parsed->format('d/m/Y'),
+            'date' => $parsed->localDate(),
             'type' => $p['day_type']->label(),
         ]);
         if ($p['hours_before'] > 0) {
