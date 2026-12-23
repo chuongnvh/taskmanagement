@@ -409,12 +409,12 @@ Một câu trả lời `replace` mới sẽ ghi `superseded_by` cho các câu c�
 
 Ba bảng dùng chung cho mọi màn hình: thông báo, nhật ký hoạt động và bản dịch dữ liệu.
 
-**`notifications` – Thông báo** (theo mẫu bảng thông báo có sẵn của Laravel)
+**`notifications` – Thông báo** (đúng bảng thông báo có sẵn của Laravel, thêm cột `email_sent_at`)
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
 | id | CHAR(36) | Mã do Laravel sinh |
-| user\_id | BIGINT → users | Người nhận |
+| notifiable\_type, notifiable\_id | VARCHAR, BIGINT | Người nhận (luôn là `users`); cách lưu chuẩn của Laravel |
 | type | VARCHAR(60) | Ví dụ `task.assigned`, `task.due_soon`, `question.asked`, `task.needs_help` |
 | data | JSON | Dữ liệu để ghép câu theo ngôn ngữ người nhận |
 | read\_at | TIMESTAMP | Rỗng = chưa đọc |
@@ -494,7 +494,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 "Trễ" là Số ngày trễ ở bảng trên; `forecast_date` rỗng thì coi là 0.
 | Xanh – Đúng tiến độ | Các trường hợp còn lại |
 
-**Chỉ mục cần tạo** để màn hình mở nhanh: `tasks(assignee_id, status)` cho Việc của tôi · `tasks(process_id)` · `tasks(due_date)` · `processes(lead_id)` · `time_entries(project_id, work_date)` · `time_entries(user_id, work_date)` · `employee_rates(user_id, effective_from)` · `holidays(holiday_date)` · `project_members(user_id)` · `questions(asked_to, status)` · `documents(process_id)` · `documents(question_id)` · `documents(root_document_id)` · `activity_logs(project_id, created_at)` · `notifications(user_id, read_at)`.
+**Chỉ mục cần tạo** để màn hình mở nhanh: `tasks(assignee_id, status)` cho Việc của tôi · `tasks(process_id)` · `tasks(due_date)` · `processes(lead_id)` · `time_entries(project_id, work_date)` · `time_entries(user_id, work_date)` · `employee_rates(user_id, effective_from)` · `holidays(holiday_date)` · `project_members(user_id)` · `questions(asked_to, status)` · `documents(process_id)` · `documents(question_id)` · `documents(root_document_id)` · `activity_logs(project_id, created_at)` · `notifications(notifiable_type, notifiable_id, read_at)`.
 
 ## Quyết định đã chốt
 

@@ -81,9 +81,11 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 ### F-PRJ-01 Tổng quan (màn hình chính)
 
 - Tóm tắt gọn: số dự án đang chạy, số việc trễ hạn, ngân sách đã dùng so với tổng ngân sách.
-- Biểu đồ dưới phần tóm tắt; danh sách dự án với tiến độ %, quá trình hiện tại, hạn chót, ngân sách và **đèn tình trạng** xanh / vàng / đỏ.
+- Tóm tắt theo bản thiết kế gồm 4 ô: tình trạng dự án (số dự án theo đèn), ngân sách đã dùng / tổng ngân sách, việc quá hạn toàn công ty, dự kiến trễ nhiều nhất.
+- Biểu đồ dưới phần tóm tắt chính là danh sách dự án: mỗi dự án một thanh tiến độ thực tế, có vạch kế hoạch tại hôm nay; kèm quá trình hiện tại, hạn chót và ngày dự kiến, ngân sách và **đèn tình trạng** xanh / vàng / đỏ.
+- **Không làm** ở bản đầu (có trong bản thiết kế nhưng ngoài đặc tả): "Kết luận nhanh", nút "Xuất báo cáo PDF", khối "Mốc quan trọng sắp tới".
 - Đèn tình trạng: **đỏ** khi dự án trễ hơn 5 ngày, hoặc % ngân sách đã dùng cao hơn % tiến độ từ 20 điểm trở lên; **vàng** khi trễ 1–5 ngày, hoặc có việc ưu tiên "Ngay lập tức" hay "Cao" đang quá hạn; còn lại **xanh**. Số ngày trễ = ngày dự kiến xong − hạn ra mắt của dự án (chưa nhập ngày dự kiến thì coi là 0). Ngưỡng cố định trong tệp cấu hình (`config/gonviec.php`), không có màn hình chỉnh; muốn đổi thì sửa tệp cấu hình.
-- Khối "Rủi ro cần chú ý" liệt kê việc trễ, việc chờ kiểm tra đã qua hạn chót, câu hỏi chờ lâu, người báo vướng mắc. Bấm dự án hoặc rủi ro thì mở Lịch sử dự án đó.
+- Khối "Rủi ro cần chú ý" liệt kê việc trễ, việc chờ kiểm tra đã qua hạn chót, câu hỏi chờ lâu (chưa trả lời quá 3 ngày; số ngày nằm trong `config/gonviec.php`), người báo vướng mắc. Mỗi rủi ro hiện mức độ, dự án, nội dung và nút "Xem lịch sử dự án" (không có dòng "Cần quyết định" như bản thiết kế, vì không có dữ liệu cho dòng đó). Bấm dự án hoặc rủi ro thì mở Lịch sử dự án đó.
 - Dự án đã hoàn thành hiện ở nhóm riêng "Đã hoàn thành".
 - `pm` và `member` chỉ thấy dự án mình tham gia; `guest` không vào được Tổng quan.
 
@@ -116,6 +118,7 @@ Bản đầu **không có lưu nháp**: bấm "Mở quá trình" là quá trình
 ### F-PRJ-04 Đóng quá trình và nghiệm thu
 
 - **Ai đóng:** trưởng nhóm của quá trình đó hoặc Quản lý.
+- Biểu mẫu **không** có phần "Danh sách thay đổi" như bản thiết kế: kết quả thay đổi lấy từ danh sách yêu cầu của quá trình (database.md mục 4). Cuối biểu mẫu có ô "Tôi đã kiểm tra và xác nhận đóng quá trình" (xác nhận lần hai) rồi mới bấm "Đóng quá trình và khóa".
 - Biểu mẫu nghiệm thu gồm: kết quả (đạt / đạt có điều kiện / không đạt), người ký duyệt (người trong công ty hoặc tên người bên ngoài), biên bản đính kèm, ghi chú. **Mọi ô đều không bắt buộc**; bỏ trống hết vẫn đóng được.
 - **Việc chưa xong và câu hỏi còn mở chỉ là ghi chú:** biểu mẫu hiện danh sách việc chưa xong (mọi trạng thái trừ Hoàn thành và Hủy) và câu hỏi chưa trả lời để người đóng biết; không phải chuyển, không phải bỏ, không chặn việc đóng. Chúng giữ nguyên trạng thái trong quá trình đã đóng. Muốn làm tiếp thì Quản lý mở lại quá trình, hoặc chuyển việc sang quá trình mới khi mở quá trình mới (F-PRJ-03, không bắt buộc).
 - **Điều kiện duy nhất để đóng:** mọi giờ làm của quá trình đã được duyệt (hoặc đã trả lại). Còn giờ chờ duyệt thì nút đóng báo rõ còn bao nhiêu dòng.
@@ -246,4 +249,6 @@ Mỗi dòng có nút **Sửa** bên cạnh nút **Xóa**. Sửa ngay trên dòng
 ### F-NTF-01 Thông báo và nhật ký
 
 - Thông báo trong ứng dụng (biểu tượng chuông có số chưa đọc) và qua email cho các sự kiện: được giao việc, việc sắp đến hạn (trước 1 ngày), báo vướng mắc, báo hoàn thành, việc bị trả lại (Lỗi, sửa lại), việc bị hủy hoặc mở lại, quá trình được mở lại (gửi trưởng nhóm của quá trình), được hỏi, câu hỏi được trả lời, giờ bị trả lại, được mời vào dự án.
-- Nhật ký hoạt động ghi ai, làm gì, lúc nào, trên dữ liệu nào; Quản lý xem và lọc được.
+- Biểu tượng chuông ở menu trái, có số thông báo chưa đọc. Bấm chuông mở danh sách thông báo mới nhất; bấm một thông báo thì đánh dấu đã đọc và mở đúng trang; có nút "Đánh dấu đã đọc hết". Người tự làm thao tác không nhận thông báo về thao tác của chính mình.
+- Mỗi sự kiện gửi cả thông báo trong ứng dụng và email; câu chữ ghép lúc gửi theo ngôn ngữ của người nhận. "Việc sắp đến hạn" do lịch chạy hằng ngày gửi, mỗi việc một lần.
+- Nhật ký hoạt động ghi ai, làm gì, lúc nào, trên dữ liệu nào. Quản lý xem ở trang "Nhật ký hoạt động", lọc theo người, loại thao tác, dự án và khoảng ngày.
