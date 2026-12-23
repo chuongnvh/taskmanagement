@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\PermissionCode;
 use App\Models\Process;
 use App\Models\Project;
 use App\Models\User;
@@ -22,6 +23,19 @@ class ProcessPolicy
     public function manage(User $user, Process $process): bool
     {
         return $user->isAdmin() || (int) $process->lead_id === (int) $user->id;
+    }
+
+    /** Đóng quá trình (F-PRJ-04): có quyền process.close và là trưởng nhóm CỦA quá trình đó, hoặc Quản lý. */
+    public function close(User $user, Process $process): bool
+    {
+        return $user->isAdmin()
+            || ($user->hasPermission(PermissionCode::ProcessClose) && (int) $process->lead_id === (int) $user->id);
+    }
+
+    /** Mở lại quá trình đã đóng: chỉ Quản lý. */
+    public function reopen(User $user, Process $process): bool
+    {
+        return $user->isAdmin();
     }
 
     public function changeLead(User $user, Process $process): bool

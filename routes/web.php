@@ -6,6 +6,7 @@ use App\Http\Controllers\LocaleController;
 use App\Livewire\Costs\Index as CostsIndex;
 use App\Livewire\Holidays\Index as HolidaysIndex;
 use App\Livewire\Processes\Board as ProcessBoard;
+use App\Livewire\Processes\Close as ProcessClose;
 use App\Livewire\Processes\Create as ProcessCreate;
 use App\Livewire\Processes\Documents as ProcessDocuments;
 use App\Livewire\Projects\Form as ProjectForm;
@@ -94,6 +95,10 @@ Route::middleware('auth')->group(function () {
     // Tài liệu theo quá trình (F-DOC-01). Khách không xem được (document.view ✗); quyền chi tiết ở DocumentPolicy.
     Route::get('/projects/{project}/processes/{process:code}/documents', ProcessDocuments::class)
         ->middleware(['can:view,project', 'can:document.view'])->scopeBindings()->name('processes.documents');
+
+    // Đóng quá trình và nghiệm thu (F-PRJ-04): trưởng nhóm của quá trình hoặc Quản lý (ProcessPolicy::close).
+    Route::get('/projects/{project}/processes/{process:code}/close', ProcessClose::class)
+        ->middleware(['can:view,project', 'can:close,process'])->scopeBindings()->name('processes.close');
 
     // Tải xuống, xem trước tệp: luôn qua đây để kiểm tra quyền (tệp không có đường dẫn web trực tiếp).
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');

@@ -2,8 +2,8 @@
     F-TSK-01 Bảng phân công việc (component App\Livewire\Processes\Board).
     Theo bản thiết kế "3. Bảng phân công việc": đầu trang + tìm kiếm, thanh tóm tắt, Gantt theo ngày, bảng cột.
     Khác bản thiết kế (theo đặc tả): đủ 6 trạng thái (thiết kế có 4, trong đó "Quá hạn" là trạng thái riêng);
-    trễ hạn chỉ là dấu đỏ trên thẻ; việc Hủy gom ở nhóm "Đã hủy (n)". Chưa có nút "Đóng quá trình" (giai đoạn 5),
-    hỏi đáp của việc (bước 3c). Tài liệu đính kèm: khối Documents\Attachments dưới biểu mẫu sửa việc.
+    trễ hạn chỉ là dấu đỏ trên thẻ; việc Hủy gom ở nhóm "Đã hủy (n)". Nút "Đóng quá trình" (F-PRJ-04) ở đầu trang cho trưởng nhóm của quá trình hoặc Quản lý;
+    hỏi đáp của việc ở khối riêng. Tài liệu đính kèm: khối Documents\Attachments dưới biểu mẫu sửa việc.
 --}}
 @use('App\Enums\TaskPriority')
 @use('App\Enums\TaskStatus')
@@ -82,10 +82,20 @@
                 @endcan
             </p>
         </div>
+        <div class="flex flex-wrap items-end gap-3">
+        @if (! $locked)
+            @can('close', $process)
+                <a href="{{ route('processes.close', [$project, $process]) }}" class="inline-flex h-10 items-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 hover:bg-gray-50">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+                    {{ __('acceptance.button') }}
+                </a>
+            @endcan
+        @endif
         <div class="flex w-[280px] max-w-full flex-col gap-1">
             <label for="tim-viec" class="text-xs font-semibold text-gray-600">{{ __('board.search') }}</label>
             <input id="tim-viec" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('board.search_placeholder') }}"
                    class="h-10 rounded-[10px] border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
         </div>
     </header>
 

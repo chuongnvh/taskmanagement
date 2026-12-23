@@ -17,6 +17,8 @@ return [
     'user.lock' => 'Bị khóa tài khoản',
     'user.unlock' => 'Được mở khóa tài khoản',
     'process.open' => 'Mở quá trình :code',
+    'process.close' => 'Đóng quá trình :code',
+    'process.reopen' => 'Mở lại quá trình :code. Lý do: :reason',
     'task.delete' => 'Xóa công việc ":title"',
     'process.lead_change' => 'Đổi trưởng nhóm :code: :before → :after',
     'time.approve' => 'Duyệt :hours giờ làm ngày :work_date',
