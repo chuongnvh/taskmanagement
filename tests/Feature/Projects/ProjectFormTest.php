@@ -55,12 +55,12 @@ describe('quyền', function () {
     it('nút Tạo dự án ở Tổng quan và Thiết lập dự án ở trang dự án chỉ hiện với Quản lý', function () {
         Project::factory()->create(['code' => 'WEB']);
 
-        $this->get('/overview')->assertSee('+ Tạo dự án')->assertSee(route('projects.create'));
+        $this->get('/overview')->assertSee('Tạo dự án')->assertSee(route('projects.create'));
         $this->get('/projects/WEB')->assertSee('Thiết lập dự án');
 
         $pm = User::factory()->pm()->create();
         Project::where('code', 'WEB')->first()->members()->attach($pm, ['project_role' => ProjectRole::Member]);
-        $this->actingAs($pm)->get('/overview')->assertDontSee('+ Tạo dự án');
+        $this->actingAs($pm)->get('/overview')->assertDontSee('Tạo dự án')->assertDontSee(route('projects.create'));
         $this->actingAs($pm)->get('/projects/WEB')->assertDontSee('Thiết lập dự án');
     });
 });

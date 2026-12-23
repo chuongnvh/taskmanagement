@@ -6,6 +6,7 @@ use App\Http\Controllers\LocaleController;
 use App\Livewire\Activity\Index as ActivityIndex;
 use App\Livewire\Costs\Index as CostsIndex;
 use App\Livewire\Holidays\Index as HolidaysIndex;
+use App\Livewire\Overview\Index as OverviewIndex;
 use App\Livewire\Processes\Board as ProcessBoard;
 use App\Livewire\Processes\Close as ProcessClose;
 use App\Livewire\Processes\Create as ProcessCreate;
@@ -44,16 +45,8 @@ Route::middleware('auth')->group(function () {
     // Trang gốc: vào trang đầu theo vai trò.
     Route::get('/', fn () => redirect(HomeRoute::for(auth()->user())))->name('home');
 
-    Route::get('/overview', fn () => view('placeholder', [
-        'titleKey' => 'nav.overview',
-        'phase' => 5,
-        'actions' => [[
-            'label' => '+ '.__('project.form.new_project'),
-            'url' => route('projects.create'),
-            'can' => 'admin.manage',
-            'primary' => true,
-        ]],
-    ]))->middleware('can:overview.view')->name('overview');
+    // Tổng quan (F-PRJ-01).
+    Route::get('/overview', OverviewIndex::class)->middleware('can:overview.view')->name('overview');
     // Việc của tôi (F-TSK-02): việc được giao cho mình ở mọi dự án; nơi duy nhất cập nhật % tiến độ.
     Route::get('/my-tasks', MyTasks::class)->middleware('can:task.update_own')->name('my-tasks');
     // Nhân viên và phân quyền (F-USR-01): component Livewire, mọi thao tác kiểm tra admin.manage ở máy chủ.

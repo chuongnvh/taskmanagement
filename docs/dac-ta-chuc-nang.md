@@ -86,7 +86,10 @@ Luồng chính: **Tổng quan → bấm dự án → Lịch sử dự án → ch
 - **Không làm** ở bản đầu (có trong bản thiết kế nhưng ngoài đặc tả): "Kết luận nhanh", nút "Xuất báo cáo PDF", khối "Mốc quan trọng sắp tới".
 - Đèn tình trạng: **đỏ** khi dự án trễ hơn 5 ngày, hoặc % ngân sách đã dùng cao hơn % tiến độ từ 20 điểm trở lên; **vàng** khi trễ 1–5 ngày, hoặc có việc ưu tiên "Ngay lập tức" hay "Cao" đang quá hạn; còn lại **xanh**. Số ngày trễ = ngày dự kiến xong − hạn ra mắt của dự án (chưa nhập ngày dự kiến thì coi là 0). Ngưỡng cố định trong tệp cấu hình (`config/gonviec.php`), không có màn hình chỉnh; muốn đổi thì sửa tệp cấu hình.
 - Khối "Rủi ro cần chú ý" liệt kê việc trễ, việc chờ kiểm tra đã qua hạn chót, câu hỏi chờ lâu (chưa trả lời quá 3 ngày; số ngày nằm trong `config/gonviec.php`), người báo vướng mắc. Mỗi rủi ro hiện mức độ, dự án, nội dung và nút "Xem lịch sử dự án" (không có dòng "Cần quyết định" như bản thiết kế, vì không có dữ liệu cho dòng đó). Bấm dự án hoặc rủi ro thì mở Lịch sử dự án đó.
-- Dự án đã hoàn thành hiện ở nhóm riêng "Đã hoàn thành".
+- Mức độ rủi ro: **Cao** = việc ưu tiên "Ngay lập tức"/"Cao" đang trễ, hoặc người báo vướng mắc; **Trung bình** = việc trễ khác, câu hỏi chờ lâu; **Thấp** = việc chờ kiểm tra đã qua hạn chót. Hiện 8 rủi ro đầu, có nút "Hiện tất cả".
+- Việc quá hạn, đèn vàng do việc quá hạn và khối Rủi ro chỉ tính trong quá trình **chưa đóng** (việc còn dở trong quá trình đã đóng là dữ liệu đã chốt, thường đã chuyển sang quá trình sau).
+- Ô "Ngân sách đã dùng" và cột Ngân sách chỉ hiện với người có quyền xem chi phí (Quản lý, Trưởng nhóm); Nhân viên không thấy số tiền.
+- Dự án đã hoàn thành hiện ở nhóm riêng "Đã hoàn thành" (kèm quá trình mới nhất và ngày nghiệm thu). Dự án "Lưu trữ" không hiện ở Tổng quan.
 - `pm` và `member` chỉ thấy dự án mình tham gia; `guest` không vào được Tổng quan.
 
 ### F-PRJ-02 Lịch sử dự án

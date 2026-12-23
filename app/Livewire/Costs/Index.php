@@ -475,7 +475,7 @@ class Index extends Component
 
     /**
      * Mỗi dự án người đang xem được thấy: ngân sách, đã dùng (giờ đã duyệt), chờ duyệt, tỷ lệ, giờ thường / làm thêm.
-     * over = tỷ lệ đã dùng cao hơn tiến độ dự án từ 20 điểm trở lên (thanh tô đỏ).
+     * over = tỷ lệ đã dùng cao hơn tiến độ dự án từ 20 điểm trở lên (config gonviec.overview.red_budget_gap) (thanh tô đỏ).
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -513,7 +513,7 @@ class Index extends Component
                 'pending' => (int) ($s->pending ?? 0),
                 'pct' => $pct,
                 'progress' => $progress,
-                'over' => $pct !== null && $pct - $progress >= 20,
+                'over' => $pct !== null && $pct - $progress >= config('gonviec.overview.red_budget_gap'),
                 'regular' => (float) ($s->regular ?? 0),
                 'overtime' => (float) ($s->overtime ?? 0),
             ];
