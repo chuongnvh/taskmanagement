@@ -10,6 +10,7 @@ return [
     'users' => 'Nhân viên và phân quyền',
     'costs' => 'Quản lý chi phí',
     'holidays' => 'Thiết lập ngày lễ',
+    'activity' => 'Nhật ký hoạt động',
     'projects' => 'Dự án',
     'projects_empty' => 'Chưa có dự án',
     'project_done' => 'Đã xong',

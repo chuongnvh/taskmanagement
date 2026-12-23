@@ -3,6 +3,7 @@
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Activity\Index as ActivityIndex;
 use App\Livewire\Costs\Index as CostsIndex;
 use App\Livewire\Holidays\Index as HolidaysIndex;
 use App\Livewire\Processes\Board as ProcessBoard;
@@ -61,6 +62,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/costs', CostsIndex::class)->middleware('can:budget.view')->name('costs');
     // Thiết lập ngày lễ (F-HOL-01): chỉ Quản lý; mọi thao tác kiểm tra admin.manage ở máy chủ (ManageHolidays).
     Route::get('/holidays', HolidaysIndex::class)->middleware('can:admin.manage')->name('holidays');
+    Route::get('/activity', ActivityIndex::class)->middleware('can:admin.manage')->name('activity');
 
     // Xác minh 2 bước của chính mình (chỉ Quản lý). Vào trang phải nhập lại mật khẩu (password.confirm),
     // sau đó các nút bật/tắt/tạo lại mã dự phòng gửi tới route của Fortify.

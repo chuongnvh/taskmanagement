@@ -468,7 +468,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 7. **Không tự hạ quyền mình**: người dùng không đổi được vai trò của chính mình, và công ty luôn còn ít nhất một `admin` đang hoạt động.
 8. **Dữ liệu chỉ thêm** (`task_progress_logs`, `answers`, `activity_logs`, `time_entries` đã duyệt) không có thao tác sửa hoặc xóa trong Laravel, kể cả với Quản lý.
 9. **Quyền xem dự án**: người dùng chỉ thấy dự án có mình trong `project_members`; vai trò `admin` (Quản lý) thấy mọi dự án. Thành viên, ngày lễ và ngày nghỉ bù, đơn giá, hệ số làm thêm, việc tạo dự án, thành viên dự án và mở quá trình mới chỉ `admin` quản lý. Trưởng nhóm xem được chi phí của dự án có quá trình mình đang hoặc đã là trưởng nhóm.
-10. **Dọn dữ liệu**: tác vụ hằng đêm (Laravel Scheduler) xóa hẳn các dòng có `deleted_at` quá 90 ngày và file đi kèm.
+10. **Dọn dữ liệu**: tác vụ hằng đêm (Laravel Scheduler, lệnh `gonviec:purge-trashed`) xóa hẳn các dòng có `deleted_at` quá 90 ngày và file đi kèm. Giờ làm **đã duyệt** không bao giờ bị xóa hẳn; việc còn giờ đã duyệt được giữ lại (lịch sử chi phí). Xóa hẳn việc thì xóa luôn nhật ký tiến độ và giờ chưa duyệt của việc đó; xóa hẳn câu hỏi thì xóa luôn câu trả lời. Dòng còn được dữ liệu khác tham chiếu (ví dụ dự án còn quá trình) thì bỏ qua.
 
 **Chỉ số tính tự động, không nhập tay**
 
