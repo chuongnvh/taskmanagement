@@ -7,6 +7,8 @@ use App\Exceptions\ProcessLockedException;
 use App\Models\ActivityLog;
 use App\Models\TimeEntry;
 use App\Models\User;
+use App\Support\Hours;
+use App\Support\Notify;
 use App\Support\TimeCostCalculator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  * - Duyệt: tính lại ngày đó lần cuối rồi chốt (đơn giá, hệ số, số tiền giữ nguyên về sau).
  *   Ghi nhật ký time.approve; người duyệt tự duyệt giờ của mình thì ghi time.self_approve.
  * - Trả lại: bắt buộc lý do; dòng không còn tính vào 8 giờ của ngày nên tính lại các dòng còn lại.
- *   Thông báo cho người làm: giai đoạn 5.
+ *   Thông báo cho người làm khi giờ bị trả lại (F-NTF-01).
  */
 class ReviewTimeEntries
 {
@@ -93,6 +95,14 @@ class ReviewTimeEntries
                 'work_date' => $entry->work_date->toDateString(),
                 'reason' => $reason,
             ], projectId: $entry->project_id, actor: $actor);
+
+            Notify::send($entry->user_id, 'time.rejected', [
+                'actor' => $actor->full_name,
+                'hours' => Hours::format($entry->hours),
+                'date' => $entry->work_date->toDateString(),
+                'task' => $entry->task?->title,
+                'reason' => $reason,
+            ], route('my-tasks', ['viec' => $entry->task_id], false), $actor);
 
             return $entry->fresh();
         });

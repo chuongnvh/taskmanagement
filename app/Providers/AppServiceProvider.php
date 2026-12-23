@@ -7,9 +7,12 @@ use App\Enums\ProjectStatus;
 use App\Models\ActivityLog;
 use App\Models\Project;
 use App\Models\User;
+use App\Notifications\AppNotification;
 use App\Rules\HasUppercase;
 use App\Support\DateFormat;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -49,6 +52,13 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TwoFactorAuthenticationConfirmed::class, fn ($e) => ActivityLog::record('user.2fa_enable', $e->user));
         Event::listen(TwoFactorAuthenticationDisabled::class, fn ($e) => ActivityLog::record('user.2fa_disable', $e->user));
         Event::listen(RecoveryCodesGenerated::class, fn ($e) => ActivityLog::record('user.2fa_recovery_regenerate', $e->user));
+
+        // Thông báo (F-NTF-01): ghi lúc đã gửi email vào dòng thông báo tương ứng.
+        Event::listen(NotificationSent::class, function (NotificationSent $e) {
+            if ($e->channel === 'mail' && $e->notification instanceof AppNotification) {
+                DB::table('notifications')->where('id', $e->notification->id)->update(['email_sent_at' => now()]);
+            }
+        });
 
         // Menu trái: danh sách dự án người dùng được xem.
         View::composer('layouts.partials.sidebar', function ($view) {

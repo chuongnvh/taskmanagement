@@ -8,6 +8,7 @@ use App\Exceptions\ProcessLockedException;
 use App\Models\Process;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\TaskNotifications;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -56,16 +57,24 @@ class SaveTask
         ];
 
         if ($task) {
+            $previousAssignee = (int) $task->assignee_id;
             $task->update($values);
+
+            if ((int) $task->assignee_id !== $previousAssignee) {
+                TaskNotifications::assigned($task, $actor);
+            }
 
             return $task;
         }
 
-        return Task::create($values + [
+        $task = Task::create($values + [
             'process_id' => $process->id,
             'progress_pct' => 0,
             'status' => TaskStatus::Todo,
             'created_by' => $actor->id,
         ]);
+        TaskNotifications::assigned($task, $actor);
+
+        return $task;
     }
 }

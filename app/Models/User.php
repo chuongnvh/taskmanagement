@@ -8,6 +8,7 @@ use App\Enums\UserStatus;
 use App\Notifications\ResetPasswordNotification;
 use App\Support\RolePermissions;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -19,7 +20,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * Tài khoản người dùng. Mỗi người một vai trò trong công ty (role_id)
  * và quyền riêng trong từng dự án (project_members).
  */
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -97,6 +98,12 @@ class User extends Authenticatable
     public function hasTwoFactorEnabled(): bool
     {
         return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    /** Ngôn ngữ của người dùng: dùng khi gửi email, thông báo (F-NTF-01: ghép câu theo ngôn ngữ người nhận). */
+    public function preferredLocale(): string
+    {
+        return $this->locale ?: config('app.locale');
     }
 
     public function isActive(): bool

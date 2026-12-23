@@ -13,6 +13,7 @@ use App\Models\Process;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Notifications\AppNotification;
 use App\Notifications\InvitationNotification;
 use App\Support\Money;
 use Database\Seeders\RoleSeeder;
@@ -161,7 +162,9 @@ describe('mời khách', function () {
             ->call('addGuest')->call('save')->assertHasNoErrors();
 
         expect(Project::sole()->members()->sole()->pivot->project_role)->toBe(ProjectRole::View);
-        Notification::assertNothingSent();
+        // Không gửi lại thư mời; chỉ có thông báo "được mời vào dự án" (F-NTF-01).
+        Notification::assertNotSentTo($guest, InvitationNotification::class);
+        Notification::assertSentTo($guest, AppNotification::class, fn (AppNotification $n) => $n->type === 'project.invited');
     });
 
     it('phải nhập cả email và tên khách', function () {

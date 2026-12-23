@@ -16,6 +16,7 @@ use App\Models\ActivityLog;
 use App\Models\Process;
 use App\Models\TimeEntry;
 use App\Models\User;
+use App\Support\Notify;
 use App\Support\TaskDue;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -160,6 +161,10 @@ class CloseProcess
                 'code' => $process->code,
                 'reason' => $reason,
             ], $process->project_id, $actor);
+
+            Notify::send($process->lead_id, 'process.reopened', [
+                'actor' => $actor->full_name, 'process' => $process->code, 'project' => $process->project->name, 'reason' => $reason,
+            ], route('processes.board', [$process->project, $process], false), $actor);
 
             return $process;
         });

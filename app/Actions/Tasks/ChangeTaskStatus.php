@@ -8,6 +8,7 @@ use App\Exceptions\ProcessLockedException;
 use App\Models\Task;
 use App\Models\TaskProgressLog;
 use App\Models\User;
+use App\Support\TaskNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  * - Mở lại (bắt buộc lý do): Hoàn thành → Lỗi, sửa lại (xóa completed_at); Hủy → theo % hiện tại.
  * Xác nhận hoàn thành và Hủy thì cờ vướng mắc (needs_help) tự tắt.
  * Quá trình đã đóng thì không chuyển được. Mỗi lần chuyển ghi một dòng task_progress_logs (chỉ thêm).
- * Thông báo cho người làm: giai đoạn 5.
+ * Thông báo cho người làm khi trả lại, hủy, mở lại (F-NTF-01); xác nhận hoàn thành không có trong danh sách sự kiện.
  */
 class ChangeTaskStatus
 {
@@ -91,6 +92,16 @@ class ChangeTaskStatus
                 'needs_help' => $needsHelp,
                 'completed_at' => $after === TaskStatus::Done ? now() : null,
             ]);
+
+            $type = match ($action) {
+                TaskLogAction::Return => 'task.returned',
+                TaskLogAction::Cancel => 'task.cancelled',
+                TaskLogAction::Reopen => 'task.reopened',
+                default => null,
+            };
+            if ($type !== null) {
+                TaskNotifications::toAssignee($task, $type, $actor, ['reason' => $reason]);
+            }
 
             return $task;
         });

@@ -13,6 +13,8 @@ use App\Models\Project;
 use App\Models\Requirement;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\ProjectNotifications;
+use App\Support\TaskNotifications;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -96,7 +98,11 @@ class OpenProcess
                 'created_by' => $actor->id,
             ]);
 
+            $leadWasMember = $project->members()->whereKey($lead->id)->exists();
             $leadAdded = self::ensureLeadIsMember($project, $lead);
+            if (! $leadWasMember) {
+                ProjectNotifications::invited($project, $lead->id, $actor);
+            }
 
             $taskCount = 0;
             foreach (array_values($requirements) as $i => $req) {
@@ -109,7 +115,7 @@ class OpenProcess
                 ]);
 
                 foreach ($req['tasks'] ?? [] as $task) {
-                    Task::create([
+                    $created = Task::create([
                         'process_id' => $process->id,
                         'requirement_id' => $requirement->id,
                         'title' => $task['title'],
@@ -121,6 +127,7 @@ class OpenProcess
                         'status' => TaskStatus::Todo,
                         'created_by' => $actor->id,
                     ]);
+                    TaskNotifications::assigned($created->setRelation('process', $process->setRelation('project', $project)), $actor);
                     $taskCount++;
                 }
             }

@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
  * ghi lead_id mới → người mới có tên trong dự án với quyền "Nhân viên" → người cũ ở lại dự án với quyền "Nhân viên"
  * → nhật ký process.lead_change. Người cũ mất quyền ngay vì quyền xét theo lead_id hiện tại; cũng vì vậy
  * giờ đang chờ duyệt của quá trình tự chuyển cho người mới.
- * Thông báo cho hai người: làm ở giai đoạn 5 (bảng notifications).
+ * Không gửi thông báo: đổi trưởng nhóm không có trong danh sách sự kiện của F-NTF-01.
  */
 class ChangeProcessLead
 {
