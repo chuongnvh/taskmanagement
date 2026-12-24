@@ -1,4 +1,4 @@
-# Gọn Việc – Web quản lý công việc và dự án
+# TaskManagement – Web quản lý công việc và dự án
 
 Hướng dẫn cho Claude Code khi làm việc trong kho mã này. Trả lời và viết chú thích bằng **tiếng Việt**.
 

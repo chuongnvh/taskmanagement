@@ -120,7 +120,7 @@ return [
         'numbers' => ':Attribute phải có ít nhất một chữ số.',
         'symbols' => ':Attribute phải có ít nhất một ký hiệu.',
         'uncompromised' => ':Attribute này đã từng bị lộ trên mạng. Vui lòng chọn :attribute khác.',
-        // Quy tắc riêng của Gọn Việc (App\Rules\HasUppercase).
+        // Quy tắc riêng của TaskManagement (App\Rules\HasUppercase).
         'uppercase' => ':Attribute phải có ít nhất một chữ in hoa.',
     ],
     'present' => ':Attribute phải có mặt.',

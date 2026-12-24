@@ -3,15 +3,16 @@
     @php $unread = $this->unread; @endphp
     <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="ds-thong-bao"
             aria-label="{{ $unread > 0 ? __('notification.bell_unread', ['count' => $unread]) : __('notification.bell') }}"
-            class="relative flex size-10 cursor-pointer items-center justify-center rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+            class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-gray-300 hover:bg-gray-800/60 hover:text-white">
+        <svg aria-hidden="true" class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <span class="flex-1">{{ __('notification.title') }}</span>
         @if ($unread > 0)
-            <span aria-hidden="true" class="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[11px] font-bold text-white">{{ $unread > 99 ? '99+' : $unread }}</span>
+            <span aria-hidden="true" class="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#DC2626] px-1.5 text-[11px] font-bold text-white">{{ $unread > 99 ? '99+' : $unread }}</span>
         @endif
     </button>
 
     <div id="ds-thong-bao" x-cloak x-show="open" x-transition.opacity
-         class="absolute top-full left-0 z-50 mt-2 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col rounded-[14px] border border-gray-200 bg-white text-gray-900 shadow-xl">
+         class="absolute top-full left-0 z-50 mt-1 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col rounded-[14px] border border-gray-200 bg-white text-gray-900 shadow-xl">
         <div class="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
             <h2 class="text-[15px] font-bold">{{ __('notification.title') }}</h2>
             @if ($unread > 0)

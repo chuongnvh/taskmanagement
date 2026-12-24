@@ -1,4 +1,4 @@
-# Gọn Việc – Quyết định kỹ thuật
+# TaskManagement – Quyết định kỹ thuật
 
 Nov 26, 2026 · @Chuong
 
@@ -36,7 +36,7 @@ Bạn đã chọn. Laravel có sẵn đăng nhập, hàng đợi, gửi thư, l�
 
 ### KT-03 Giao diện: Blade + Livewire
 
-Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứng dụng JavaScript riêng. Phù hợp với màn hình nhiều biểu mẫu, bảng, bộ lọc như Gọn Việc và dễ bảo trì cho một người. Biểu đồ Gantt và biểu đồ ở Tổng quan dùng một thư viện JavaScript nhỏ gắn vào trang. Phương án khác là Inertia + Vue: mượt hơn nhưng phải viết hai ngôn ngữ, nhiều code hơn. Bản thiết kế giao diện (canvas) là mẫu để làm theo về bố cục, màu, chữ; màu chính `#2563EB`, phông Be Vietnam Pro.
+Viết giao diện bằng PHP ngay trong Laravel, không cần dựng một ứng dụng JavaScript riêng. Phù hợp với màn hình nhiều biểu mẫu, bảng, bộ lọc như TaskManagement và dễ bảo trì cho một người. Biểu đồ Gantt và biểu đồ ở Tổng quan dùng một thư viện JavaScript nhỏ gắn vào trang. Phương án khác là Inertia + Vue: mượt hơn nhưng phải viết hai ngôn ngữ, nhiều code hơn. Bản thiết kế giao diện (canvas) là mẫu để làm theo về bố cục, màu, chữ; màu chính `#2563EB`, phông Be Vietnam Pro.
 
 ### KT-04 Một công ty cho mỗi bản cài đặt
 
@@ -99,5 +99,5 @@ Những điểm dưới đây chưa cần ngay khi bắt đầu code, nhưng ph�
 | Dịch vụ gửi email (chạy thật) | SMTP của công ty · dịch vụ gửi thư chuyên dụng | Dịch vụ chuyên dụng để thư không vào hộp thư rác. Khi phát triển dùng trình gửi thư `log` (không gửi thật), nên chưa cần chốt ở giai đoạn 1 | Giai đoạn 6 |
 | Kho lưu tệp chạy thật | Ổ đĩa máy chủ · kho S3 tương thích | Kho S3 tương thích nếu tệp nhiều | Giai đoạn 6 |
 | Sao lưu | Hằng ngày, giữ bao lâu, lưu ở đâu | Sao lưu cơ sở dữ liệu và tệp hằng ngày, giữ 30 ngày, ở nơi khác máy chủ | Giai đoạn 6 |
-| Tên miền và tên sản phẩm | "Gọn Việc" hiện là tên tạm | — | Giai đoạn 6 |
+| Tên miền và tên sản phẩm | "Gọn Việc" là tên tạm | **Đã chốt tên sản phẩm: TaskManagement** (đặt ở `APP_NAME` trong `.env`, không viết cứng trong mã). Mã nội bộ giữ tên cũ: tệp `config/gonviec.php`, lệnh `gonviec:*`, email tài khoản mẫu `@gonviec.test`. Tên miền: người cài tự chọn | Giai đoạn 6 |
 | Thư viện biểu đồ Gantt | Vài thư viện mã nguồn mở · tự vẽ | **Đã chốt: tự vẽ bằng HTML/CSS** (thanh theo ngày, tô theo tiến độ, vạch hôm nay, không kéo thả), không dùng thư viện: khớp thiết kế, không phụ thuộc gói ngoài | Giai đoạn 2 |
