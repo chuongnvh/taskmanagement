@@ -2,7 +2,9 @@
 
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RestrictTwoFactorToAdmins;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottlePasswordResetRequests;
 use App\Support\HomeRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,7 +25,12 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsActive::class,
             // Route bật/tắt xác minh 2 bước của Fortify chỉ dành cho Quản lý.
             RestrictTwoFactorToAdmins::class,
+            // Quên mật khẩu: tối đa 5 lần/phút cho mỗi địa chỉ IP.
+            ThrottlePasswordResetRequests::class,
         ]);
+
+        // Tiêu đề bảo mật cho mọi phản hồi (chống nhúng khung, đoán kiểu tệp; HSTS khi chạy HTTPS).
+        $middleware->append(SecurityHeaders::class);
 
         // Chưa đăng nhập → trang Đăng nhập. Đã đăng nhập mà mở trang Đăng nhập → trang đầu theo vai trò.
         $middleware->redirectGuestsTo(fn () => route('login'));
