@@ -198,13 +198,44 @@
             <p role="status" class="rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-2.5 text-sm text-[#14532D]">{{ $notice }}</p>
         @endif
 
+        <div class="grid grid-cols-[repeat(5,minmax(0,1fr))] items-start gap-3">
+            @foreach (\App\Livewire\Processes\Board::COLUMNS as $status)
+                @php $items = $visible->where('status', $status); @endphp
+                <section aria-label="{{ $status->label() }}" class="flex min-w-0 flex-col gap-2 rounded-[12px] bg-gray-50 p-2.5">
+                    <div class="flex items-start gap-1.5 px-0.5">
+                        <span aria-hidden="true" class="mt-1 size-2.5 shrink-0 rounded-full {{ $tone[$status->value]['dot'] }}"></span>
+                        <h3 class="min-w-0 text-[13px] leading-snug font-bold">{{ $status->label() }}</h3>
+                        <span class="ml-auto rounded-full bg-white px-2 text-xs font-semibold text-gray-600">{{ $items->count() }}</span>
+                    </div>
+                    @forelse ($items as $task)
+                        @include('livewire.processes.partials.task-card', ['task' => $task, 'due' => $this->dueInfo($task)])
+                    @empty
+                        <p class="px-0.5 py-2 text-xs text-gray-500">{{ __('board.column_empty') }}</p>
+                    @endforelse
+                </section>
+            @endforeach
+        </div>
+
+        @php $cancelled = $visible->where('status', TaskStatus::Cancelled); @endphp
+        @if ($cancelled->isNotEmpty())
+            <details class="rounded-[12px] border border-gray-200 bg-gray-50 p-3">
+                <summary class="cursor-pointer text-sm font-semibold text-gray-700">{{ __('board.cancelled_group', ['count' => $cancelled->count()]) }}</summary>
+                <div class="mt-3 grid grid-cols-[repeat(4,minmax(0,1fr))] gap-3">
+                    @foreach ($cancelled as $task)
+                        @include('livewire.processes.partials.task-card', ['task' => $task, 'due' => $this->dueInfo($task)])
+                    @endforeach
+                </div>
+            </details>
+        @endif
+
         @if ($canManage && $formMode === null)
             <button type="button" wire:click="openAdd" class="{{ $button }} w-fit bg-primary text-white hover:bg-[#1D4ED8]">+ {{ __('board.form.add') }}</button>
         @endif
 
-        {{-- Biểu mẫu thêm / sửa việc --}}
+        {{-- Biểu mẫu thêm / sửa việc: nằm dưới danh sách; hiện ra (hoặc đổi việc đang sửa) thì tự cuộn tới --}}
         @if ($canManage && $formMode !== null)
             @php $editing = $formMode === 'edit' ? $this->tasks->firstWhere('id', $editingId) : null; @endphp
+            <div wire:key="form-viec-{{ $formMode }}-{{ $editingId ?? 'moi' }}" x-data x-init="$el.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="flex scroll-mt-4 flex-col gap-4">
             <form wire:submit="saveTask" class="flex flex-col gap-4 rounded-[12px] border border-primary/40 bg-[#F8FAFF] p-4" novalidate>
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 class="text-base font-bold">{{ $editing ? __('board.form.edit_title') : __('board.form.add_title') }}</h3>
@@ -307,36 +338,7 @@
                     @include('livewire.questions.task-block', ['task' => $editing])
                 </div>
             @endif
-        @endif
-
-        <div class="grid grid-cols-[repeat(5,minmax(0,1fr))] items-start gap-3">
-            @foreach (\App\Livewire\Processes\Board::COLUMNS as $status)
-                @php $items = $visible->where('status', $status); @endphp
-                <section aria-label="{{ $status->label() }}" class="flex min-w-0 flex-col gap-2 rounded-[12px] bg-gray-50 p-2.5">
-                    <div class="flex items-start gap-1.5 px-0.5">
-                        <span aria-hidden="true" class="mt-1 size-2.5 shrink-0 rounded-full {{ $tone[$status->value]['dot'] }}"></span>
-                        <h3 class="min-w-0 text-[13px] leading-snug font-bold">{{ $status->label() }}</h3>
-                        <span class="ml-auto rounded-full bg-white px-2 text-xs font-semibold text-gray-600">{{ $items->count() }}</span>
-                    </div>
-                    @forelse ($items as $task)
-                        @include('livewire.processes.partials.task-card', ['task' => $task, 'due' => $this->dueInfo($task)])
-                    @empty
-                        <p class="px-0.5 py-2 text-xs text-gray-500">{{ __('board.column_empty') }}</p>
-                    @endforelse
-                </section>
-            @endforeach
-        </div>
-
-        @php $cancelled = $visible->where('status', TaskStatus::Cancelled); @endphp
-        @if ($cancelled->isNotEmpty())
-            <details class="rounded-[12px] border border-gray-200 bg-gray-50 p-3">
-                <summary class="cursor-pointer text-sm font-semibold text-gray-700">{{ __('board.cancelled_group', ['count' => $cancelled->count()]) }}</summary>
-                <div class="mt-3 grid grid-cols-[repeat(4,minmax(0,1fr))] gap-3">
-                    @foreach ($cancelled as $task)
-                        @include('livewire.processes.partials.task-card', ['task' => $task, 'due' => $this->dueInfo($task)])
-                    @endforeach
-                </div>
-            </details>
+            </div>
         @endif
     </section>
 </div>

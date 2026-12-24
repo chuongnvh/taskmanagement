@@ -35,11 +35,11 @@
 
 <nav aria-label="{{ __('nav.main') }}" class="flex min-w-0 flex-[1_1_220px] flex-col gap-7 bg-gray-900 px-4 py-6 text-gray-50">
     {{-- Logo: tên sản phẩm lấy từ APP_NAME, không viết cứng tên công ty. Chuông thông báo là dòng đầu của menu. --}}
-    <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2 px-1">
-        <span class="flex size-[34px] shrink-0 items-center justify-center rounded-[9px] bg-primary">
+    <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-primary">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
         </span>
-        <span class="truncate text-[17px] font-bold tracking-[-0.01em]" title="{{ config('app.name') }}">{{ config('app.name') }}</span>
+        <span class="truncate text-base font-bold tracking-[-0.02em]" title="{{ config('app.name') }}">{{ config('app.name') }}</span>
     </a>
 
     @if ($items)
