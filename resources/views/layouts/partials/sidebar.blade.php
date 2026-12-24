@@ -21,6 +21,7 @@
         ['route' => 'users', 'can' => 'admin.manage', 'label' => 'nav.users', 'icon' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/>'],
         ['route' => 'costs', 'can' => 'budget.view', 'label' => 'nav.costs', 'icon' => '<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 00-2.5-1.5c-1.7 0-2.8.9-2.8 2s1.1 1.7 2.8 2 2.8.9 2.8 2-1.1 2-2.8 2a2.6 2 0 01-2.6-1.5M12 6v1.5M12 16.5V18"/>'],
         ['route' => 'holidays', 'can' => 'admin.manage', 'label' => 'nav.holidays', 'icon' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>'],
+        ['route' => 'activity', 'can' => 'admin.manage', 'label' => 'nav.activity', 'icon' => '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="18" r="3.5"/><path d="M18 16.5V18l1 1"/>'],
     ];
 
     $items = array_filter($items, fn ($item) => $item['route'] === null ? ! $isGuest : $user->can($item['can']));
@@ -33,13 +34,16 @@
 @endphp
 
 <nav aria-label="{{ __('nav.main') }}" class="flex min-w-0 flex-[1_1_220px] flex-col gap-7 bg-gray-900 px-4 py-6 text-gray-50">
-    {{-- Logo: tên sản phẩm lấy từ APP_NAME, không viết cứng tên công ty. --}}
+    {{-- Logo: tên sản phẩm lấy từ APP_NAME, không viết cứng tên công ty. Bên phải: chuông thông báo (F-NTF-01). --}}
+    <div class="flex items-center justify-between gap-2">
     <a href="{{ route('home') }}" class="flex items-center gap-2.5 px-2">
         <span class="flex size-[34px] items-center justify-center rounded-[9px] bg-primary">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
         </span>
-        <span class="text-lg font-bold tracking-[-0.01em]">{{ config('app.name') }}</span>
+        <span class="text-lg font-bold tracking-[-0.01em] whitespace-nowrap">{{ config('app.name') }}</span>
     </a>
+    <livewire:notifications.bell />
+    </div>
 
     @if ($items)
         <div class="flex flex-col gap-1">

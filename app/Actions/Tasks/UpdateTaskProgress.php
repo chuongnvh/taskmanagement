@@ -8,6 +8,7 @@ use App\Exceptions\ProcessLockedException;
 use App\Models\Task;
 use App\Models\TaskProgressLog;
 use App\Models\User;
+use App\Support\TaskNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  * - Việc chờ kiểm tra, Hoàn thành, Hủy, hoặc quá trình đã đóng: không cập nhật được.
  * Mỗi lần lưu thêm một dòng task_progress_logs (chỉ thêm) và cập nhật progress_pct, status, needs_help của việc.
  * Báo hoàn thành thì needs_help tự về 0.
- * Thông báo cho trưởng nhóm (báo hoàn thành, báo vướng mắc): giai đoạn 5.
+ * Thông báo cho trưởng nhóm khi báo hoàn thành, hoặc khi mới bật báo vướng mắc (F-NTF-01).
  */
 class UpdateTaskProgress
 {
@@ -76,11 +77,18 @@ class UpdateTaskProgress
                 'needs_help' => $needsHelp,
             ]);
 
+            $helpBefore = (bool) $task->needs_help;
             $task->update([
                 'progress_pct' => $pct,
                 'status' => $after,
                 'needs_help' => $needsHelp,
             ]);
+
+            if ($submit) {
+                TaskNotifications::toLead($task, 'task.reported_done', $actor);
+            } elseif ($needsHelp && ! $helpBefore) {
+                TaskNotifications::toLead($task, 'task.needs_help', $actor);
+            }
 
             return $task;
         });

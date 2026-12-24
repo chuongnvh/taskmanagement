@@ -3,9 +3,12 @@
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Activity\Index as ActivityIndex;
 use App\Livewire\Costs\Index as CostsIndex;
 use App\Livewire\Holidays\Index as HolidaysIndex;
+use App\Livewire\Overview\Index as OverviewIndex;
 use App\Livewire\Processes\Board as ProcessBoard;
+use App\Livewire\Processes\Close as ProcessClose;
 use App\Livewire\Processes\Create as ProcessCreate;
 use App\Livewire\Processes\Documents as ProcessDocuments;
 use App\Livewire\Projects\Form as ProjectForm;
@@ -42,16 +45,8 @@ Route::middleware('auth')->group(function () {
     // Trang gốc: vào trang đầu theo vai trò.
     Route::get('/', fn () => redirect(HomeRoute::for(auth()->user())))->name('home');
 
-    Route::get('/overview', fn () => view('placeholder', [
-        'titleKey' => 'nav.overview',
-        'phase' => 5,
-        'actions' => [[
-            'label' => '+ '.__('project.form.new_project'),
-            'url' => route('projects.create'),
-            'can' => 'admin.manage',
-            'primary' => true,
-        ]],
-    ]))->middleware('can:overview.view')->name('overview');
+    // Tổng quan (F-PRJ-01).
+    Route::get('/overview', OverviewIndex::class)->middleware('can:overview.view')->name('overview');
     // Việc của tôi (F-TSK-02): việc được giao cho mình ở mọi dự án; nơi duy nhất cập nhật % tiến độ.
     Route::get('/my-tasks', MyTasks::class)->middleware('can:task.update_own')->name('my-tasks');
     // Nhân viên và phân quyền (F-USR-01): component Livewire, mọi thao tác kiểm tra admin.manage ở máy chủ.
@@ -60,6 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/costs', CostsIndex::class)->middleware('can:budget.view')->name('costs');
     // Thiết lập ngày lễ (F-HOL-01): chỉ Quản lý; mọi thao tác kiểm tra admin.manage ở máy chủ (ManageHolidays).
     Route::get('/holidays', HolidaysIndex::class)->middleware('can:admin.manage')->name('holidays');
+    Route::get('/activity', ActivityIndex::class)->middleware('can:admin.manage')->name('activity');
 
     // Xác minh 2 bước của chính mình (chỉ Quản lý). Vào trang phải nhập lại mật khẩu (password.confirm),
     // sau đó các nút bật/tắt/tạo lại mã dự phòng gửi tới route của Fortify.
@@ -94,6 +90,10 @@ Route::middleware('auth')->group(function () {
     // Tài liệu theo quá trình (F-DOC-01). Khách không xem được (document.view ✗); quyền chi tiết ở DocumentPolicy.
     Route::get('/projects/{project}/processes/{process:code}/documents', ProcessDocuments::class)
         ->middleware(['can:view,project', 'can:document.view'])->scopeBindings()->name('processes.documents');
+
+    // Đóng quá trình và nghiệm thu (F-PRJ-04): trưởng nhóm của quá trình hoặc Quản lý (ProcessPolicy::close).
+    Route::get('/projects/{project}/processes/{process:code}/close', ProcessClose::class)
+        ->middleware(['can:view,project', 'can:close,process'])->scopeBindings()->name('processes.close');
 
     // Tải xuống, xem trước tệp: luôn qua đây để kiểm tra quyền (tệp không có đường dẫn web trực tiếp).
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');

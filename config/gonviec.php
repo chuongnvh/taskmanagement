@@ -52,6 +52,18 @@ return [
     ],
 
     /*
+    | Tổng quan (F-PRJ-01, database.md "Ngưỡng đèn tín hiệu"). Ngưỡng cố định, không có màn hình chỉnh.
+    | - red_delay_days: trễ HƠN số ngày này thì đèn đỏ; trễ từ 1 đến số này thì vàng.
+    | - red_budget_gap: % ngân sách đã dùng cao hơn % tiến độ từ số điểm này trở lên thì đỏ (cũng dùng ở Quản lý chi phí).
+    | - question_wait_days: câu hỏi chưa trả lời QUÁ số ngày này là "câu hỏi chờ lâu" (khối Rủi ro).
+    */
+    'overview' => [
+        'red_delay_days' => 5,
+        'red_budget_gap' => 20,
+        'question_wait_days' => 3,
+    ],
+
+    /*
     | Mật khẩu chung của các tài khoản dữ liệu mẫu (php artisan migrate:fresh --seed).
     | Chỉ dùng trên máy phát triển; cài thật không chạy dữ liệu mẫu.
     */

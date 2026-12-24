@@ -333,16 +333,10 @@
                     <div class="flex flex-col gap-2">
                         <span class="{{ $label }}">{{ __('users.activity') }}</span>
                         @forelse ($this->activity as $log)
-                            @php
-                                $params = $log->action === 'user.role_change'
-                                    ? ['before' => RoleCode::tryFrom($log->data['before'] ?? '')?->label(), 'after' => RoleCode::tryFrom($log->data['after'] ?? '')?->label()]
-                                    : [];
-                                $text = \Illuminate\Support\Facades\Lang::has('activity.'.$log->action) ? __('activity.'.$log->action, $params) : $log->action;
-                            @endphp
                             <div class="flex flex-col text-[13px]">
                                 <span class="text-gray-500">{{ $log->created_at->timezone($tz)->localDateTime() }}</span>
                                 <span>
-                                    {{ $text }}
+                                    {{ \App\Support\ActivityText::describe($log) }}
                                     @if ($log->actor && $log->actor_id !== $selected->id)
                                         <span class="text-gray-500">{{ __('activity.by', ['name' => $log->actor->full_name]) }}</span>
                                     @endif

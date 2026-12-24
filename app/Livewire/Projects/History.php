@@ -3,6 +3,7 @@
 namespace App\Livewire\Projects;
 
 use App\Actions\Processes\ChangeProcessLead;
+use App\Actions\Processes\CloseProcess;
 use App\Actions\Processes\OpenProcess;
 use App\Actions\Processes\SaveRequirements;
 use App\Enums\ProjectStatus;
@@ -64,6 +65,11 @@ class History extends Component
 
     public string $newLeadId = '';
 
+    /** Đang mở khung Mở lại quá trình (chỉ Quản lý, quá trình đã đóng). */
+    public bool $reopening = false;
+
+    public string $reopenReason = '';
+
     /** Đang sửa yêu cầu: [['id' => ?int, 'kind' => 'add', 'title' => '', 'note' => '']]. */
     public ?array $reqDraft = null;
 
@@ -79,6 +85,8 @@ class History extends Component
         $this->newLeadId = '';
         $this->notice = '';
         $this->reqDraft = null;
+        $this->reopening = false;
+        $this->reopenReason = '';
         $this->resetValidation();
     }
 
@@ -106,6 +114,25 @@ class History extends Component
         $this->cancelEdits();
         unset($this->processes, $this->selected);
         $this->notice = __('process.lead_change.done', ['code' => $process->code]);
+    }
+
+    // ---- Mở lại quá trình đã đóng (F-PRJ-04: chỉ Quản lý, bắt buộc lý do) ----
+
+    public function startReopen(): void
+    {
+        $this->authorize('reopen', $this->selected);
+        $this->cancelEdits();
+        $this->reopening = true;
+    }
+
+    public function reopen(CloseProcess $action): void
+    {
+        $this->resetErrorBag();
+        $process = $action->reopen(auth()->user(), $this->selected, $this->reopenReason);
+
+        $this->cancelEdits();
+        unset($this->processes, $this->selected);
+        $this->notice = __('acceptance.reopened', ['code' => $process->code]);
     }
 
     // ---- Sửa yêu cầu (trưởng nhóm của quá trình hoặc Quản lý, quá trình chưa đóng) ----
@@ -197,7 +224,7 @@ class History extends Component
     {
         $process = $this->processes->firstWhere('code', $this->selectedCode) ?? $this->processes->first();
 
-        return $process?->load(['requirements', 'previous']);
+        return $process?->load(['requirements', 'previous', 'acceptance.approver', 'acceptance.minutes', 'acceptance.closer']);
     }
 
     /**

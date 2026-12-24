@@ -8,6 +8,7 @@ use App\Exceptions\ProcessLockedException;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Models\User;
+use App\Support\QuestionNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  * - followup(): người hỏi hỏi tiếp ngay trong câu hỏi đó; câu hỏi về Chờ trả lời.
  * Quá trình đã đóng: answer/replace vẫn được (ngoại lệ của quy tắc khóa); followup thì không.
  * answers.process_id = quá trình của câu hỏi (chưa có chuyển câu hỏi sang quá trình mới).
- * Thông báo (người được hỏi, người hỏi): giai đoạn 5.
+ * Thông báo (F-NTF-01): trả lời, thay thế → người hỏi; hỏi tiếp → người được hỏi.
  */
 class AnswerQuestion
 {
@@ -77,6 +78,10 @@ class AnswerQuestion
 
             $previous->each(fn (Answer $old) => $old->update(['superseded_by' => $answer->id]));
             $question->update(['status' => $status]);
+
+            $kind === AnswerKind::Followup
+                ? QuestionNotifications::send($question, 'question.followup', $question->asked_to, $actor)
+                : QuestionNotifications::send($question, 'question.answered', $question->asked_by, $actor);
 
             return $answer;
         });

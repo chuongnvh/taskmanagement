@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Xóa việc (F-TSK-01; giao diện bắt bấm hai lần). Xóa mềm: tác vụ hằng đêm xóa hẳn sau 90 ngày (giai đoạn 5).
+ * Xóa việc (F-TSK-01; giao diện bắt bấm hai lần). Xóa mềm: tác vụ hằng ngày xóa hẳn sau 90 ngày (gonviec:purge-trashed).
  * Chỉ trưởng nhóm của quá trình hoặc Quản lý, khi quá trình chưa đóng. Ghi nhật ký task.delete để truy vết.
  */
 class DeleteTask

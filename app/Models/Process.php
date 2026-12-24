@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Quá trình (giai đoạn) của dự án, ví dụ v1.0. Mỗi quá trình có đúng một trưởng nhóm (lead_id).
@@ -106,5 +107,11 @@ class Process extends Model
     public function questions(): HasMany
     {
         return $this->hasMany(Question::class);
+    }
+
+    /** Nghiệm thu (tạo ở lần đóng đầu tiên; F-PRJ-04). */
+    public function acceptance(): HasOne
+    {
+        return $this->hasOne(Acceptance::class);
     }
 }

@@ -179,11 +179,67 @@
                             </button>
                         @endunless
                     @endcan
+                    @if (! $selected->isLocked())
+                        @can('close', $selected)
+                            <a href="{{ route('processes.close', [$project, $selected]) }}" class="text-[13px] font-semibold text-[#1D4ED8] hover:underline">{{ __('acceptance.button') }}</a>
+                        @endcan
+                    @else
+                        @can('reopen', $selected)
+                            @unless ($reopening)
+                                <button type="button" wire:click="startReopen" class="cursor-pointer text-[13px] font-semibold text-[#1D4ED8] hover:underline">{{ __('acceptance.reopen') }}</button>
+                            @endunless
+                        @endcan
+                    @endif
                 </div>
             </div>
 
             @if ($notice !== '')
                 <p role="status" class="rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-3 text-sm text-[#14532D]">{{ $notice }}</p>
+            @endif
+
+            {{-- Nghiệm thu của quá trình đã đóng (F-PRJ-04) --}}
+            @if ($selected->isLocked() && $selected->acceptance)
+                @php $acc = $selected->acceptance; @endphp
+                <div class="flex flex-col gap-1.5 rounded-[12px] border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 text-[13px] text-[#14532D]">
+                    <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <b class="text-sm">{{ __('acceptance.info_title') }}: {{ $acc->result?->label() ?? __('acceptance.result_none') }}</b>
+                        <span>{{ __('acceptance.info_closed', ['date' => $acc->closed_at?->timezone(\App\Models\CompanySetting::timezone())->localDate() ?? '—', 'name' => $acc->closer?->full_name ?? '—']) }}</span>
+                        @if ($acc->approverName())
+                            <span>· {{ __('acceptance.info_approver', ['name' => $acc->approverName()]) }}</span>
+                        @endif
+                    </span>
+                    @if ($acc->minutes)
+                        <span>{{ __('acceptance.info_minutes') }}
+                            @can('view', $acc->minutes)
+                                <a href="{{ route('documents.download', $acc->minutes) }}" class="font-semibold text-[#1D4ED8] hover:underline">{{ $acc->minutes->name }}</a>
+                            @else
+                                {{ $acc->minutes->name }}
+                            @endcan
+                        </span>
+                    @endif
+                    @if ($acc->note)
+                        <p class="whitespace-pre-line text-gray-800">{{ $acc->note }}</p>
+                    @endif
+                </div>
+            @endif
+
+            {{-- Mở lại quá trình (chỉ Quản lý, bắt buộc lý do) --}}
+            @if ($reopening)
+                <form wire:submit="reopen" class="flex flex-col gap-3 rounded-[12px] border border-gray-200 bg-gray-50 p-4">
+                    <h3 class="text-[15px] font-bold">{{ __('acceptance.reopen_title', ['code' => $selected->code]) }}</h3>
+                    <p class="text-[13px] text-gray-600">{{ __('acceptance.reopen_intro', ['lead' => $selected->lead->full_name]) }}</p>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="ly-do-mo-lai" class="text-[13px] font-semibold text-gray-700">{{ __('acceptance.reopen_reason') }} <span class="text-[#B91C1C]">*</span></label>
+                        <textarea id="ly-do-mo-lai" rows="2" wire:model="reopenReason" maxlength="1000" placeholder="{{ __('acceptance.reopen_placeholder') }}"
+                                  @error('reopenReason') aria-invalid="true" aria-describedby="ly-do-mo-lai-loi" @enderror
+                                  class="w-full rounded-[10px] border bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none {{ $errors->has('reopenReason') ? 'border-[#DC2626]' : 'border-gray-300' }}"></textarea>
+                        @error('reopenReason') <span id="ly-do-mo-lai-loi" class="text-[13px] font-semibold text-[#B91C1C]">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="inline-flex h-10 cursor-pointer items-center rounded-[10px] bg-primary px-4 text-sm font-bold text-white hover:bg-[#1D4ED8]">{{ __('acceptance.reopen_submit') }}</button>
+                        <button type="button" wire:click="cancelEdits" class="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 hover:bg-gray-50">{{ __('acceptance.reopen_cancel') }}</button>
+                    </div>
+                </form>
             @endif
 
             {{-- Đổi trưởng nhóm (chỉ Quản lý, quá trình chưa đóng) --}}

@@ -14,6 +14,7 @@ use App\Models\Project;
 use App\Models\Role;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\ProjectNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -158,6 +159,10 @@ class SaveProject
         }
 
         $project->members()->sync(array_map(fn ($r) => ['project_role' => $r], $desired));
+
+        foreach (array_keys(array_diff_key($desired, $current)) as $userId) {
+            ProjectNotifications::invited($project, $userId, $actor);
+        }
 
         ActivityLog::record('project.members_change', $project, ['before' => $current, 'after' => $desired], $project->id, $actor);
     }

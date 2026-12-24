@@ -64,6 +64,8 @@ Gửi email, thông báo và tính lại chi phí khi đổi ngày lễ/đơn gi
 
 Bản đầu (giai đoạn 4): **tính lại chi phí chạy ngay khi lưu** (trong cùng yêu cầu), vì máy XAMPP không có chương trình chạy hàng đợi thường trực và dữ liệu chỉ vài nghìn dòng. Việc tính lại gom vào một chỗ để khi lên máy chủ (giai đoạn 6) chỉ cần chuyển sang hàng đợi tại đó.
 
+Email thông báo (giai đoạn 5): các lớp thông báo viết theo kiểu hàng đợi (`ShouldQueue`). Trên máy phát triển `.env` đặt `QUEUE_CONNECTION=sync` nên email chạy ngay (và `MAIL_MAILER=log` chỉ ghi vào tệp log); lên máy chủ chỉ cần đổi `.env` sang `database` và chạy `queue:work`, không sửa mã. Lịch chạy hằng ngày khai báo trong `routes/console.php`; trên máy phát triển chạy tay bằng `php artisan schedule:run` hoặc từng lệnh riêng; hẹn giờ thật trên máy chủ làm ở giai đoạn 6.
+
 ### KT-09 Tiền và cách tính chi phí
 
 - Tiền lưu `BIGINT` (số nguyên), không dùng số thực để tránh sai số. Làm tròn đến đơn vị tiền khi tính từng dòng giờ.

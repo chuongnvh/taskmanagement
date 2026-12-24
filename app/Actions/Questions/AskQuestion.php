@@ -13,6 +13,7 @@ use App\Models\Project;
 use App\Models\Question;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\QuestionNotifications;
 use App\Support\UploadGuard;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -23,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Đặt câu hỏi (F-QA-01): gắn với một quá trình chưa đóng, có thể gắn một công việc của quá trình đó;
  * hỏi một người trong dự án (không phải Khách); có thể đính kèm tệp (người có quyền tải tài liệu).
- * Câu hỏi mới ở trạng thái Chờ trả lời. Thông báo cho người được hỏi: giai đoạn 5.
+ * Câu hỏi mới ở trạng thái Chờ trả lời. Thông báo cho người được hỏi (F-NTF-01).
  */
 class AskQuestion
 {
@@ -78,6 +79,8 @@ class AskQuestion
             foreach (array_values($files) as $i => $file) {
                 app(UploadDocument::class)->upload($actor, $process, $file, ['question_id' => $question->id], 'files.'.$i);
             }
+
+            QuestionNotifications::send($question, 'question.asked', $question->asked_to, $actor);
 
             return $question;
         });

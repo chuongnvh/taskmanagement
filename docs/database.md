@@ -409,12 +409,12 @@ Một câu trả lời `replace` mới sẽ ghi `superseded_by` cho các câu c�
 
 Ba bảng dùng chung cho mọi màn hình: thông báo, nhật ký hoạt động và bản dịch dữ liệu.
 
-**`notifications` – Thông báo** (theo mẫu bảng thông báo có sẵn của Laravel)
+**`notifications` – Thông báo** (đúng bảng thông báo có sẵn của Laravel, thêm cột `email_sent_at`)
 
 | Trường | Kiểu | Ghi chú |
 | --- | --- | --- |
 | id | CHAR(36) | Mã do Laravel sinh |
-| user\_id | BIGINT → users | Người nhận |
+| notifiable\_type, notifiable\_id | VARCHAR, BIGINT | Người nhận (luôn là `users`); cách lưu chuẩn của Laravel |
 | type | VARCHAR(60) | Ví dụ `task.assigned`, `task.due_soon`, `question.asked`, `task.needs_help` |
 | data | JSON | Dữ liệu để ghép câu theo ngôn ngữ người nhận |
 | read\_at | TIMESTAMP | Rỗng = chưa đọc |
@@ -468,7 +468,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 7. **Không tự hạ quyền mình**: người dùng không đổi được vai trò của chính mình, và công ty luôn còn ít nhất một `admin` đang hoạt động.
 8. **Dữ liệu chỉ thêm** (`task_progress_logs`, `answers`, `activity_logs`, `time_entries` đã duyệt) không có thao tác sửa hoặc xóa trong Laravel, kể cả với Quản lý.
 9. **Quyền xem dự án**: người dùng chỉ thấy dự án có mình trong `project_members`; vai trò `admin` (Quản lý) thấy mọi dự án. Thành viên, ngày lễ và ngày nghỉ bù, đơn giá, hệ số làm thêm, việc tạo dự án, thành viên dự án và mở quá trình mới chỉ `admin` quản lý. Trưởng nhóm xem được chi phí của dự án có quá trình mình đang hoặc đã là trưởng nhóm.
-10. **Dọn dữ liệu**: tác vụ hằng đêm (Laravel Scheduler) xóa hẳn các dòng có `deleted_at` quá 90 ngày và file đi kèm.
+10. **Dọn dữ liệu**: tác vụ hằng đêm (Laravel Scheduler, lệnh `gonviec:purge-trashed`) xóa hẳn các dòng có `deleted_at` quá 90 ngày và file đi kèm. Giờ làm **đã duyệt** không bao giờ bị xóa hẳn; việc còn giờ đã duyệt được giữ lại (lịch sử chi phí). Xóa hẳn việc thì xóa luôn nhật ký tiến độ và giờ chưa duyệt của việc đó; xóa hẳn câu hỏi thì xóa luôn câu trả lời. Dòng còn được dữ liệu khác tham chiếu (ví dụ dự án còn quá trình) thì bỏ qua.
 
 **Chỉ số tính tự động, không nhập tay**
 
@@ -494,7 +494,7 @@ Vì MySQL và MariaDB không có phân quyền theo dòng, các quy tắc dướ
 "Trễ" là Số ngày trễ ở bảng trên; `forecast_date` rỗng thì coi là 0.
 | Xanh – Đúng tiến độ | Các trường hợp còn lại |
 
-**Chỉ mục cần tạo** để màn hình mở nhanh: `tasks(assignee_id, status)` cho Việc của tôi · `tasks(process_id)` · `tasks(due_date)` · `processes(lead_id)` · `time_entries(project_id, work_date)` · `time_entries(user_id, work_date)` · `employee_rates(user_id, effective_from)` · `holidays(holiday_date)` · `project_members(user_id)` · `questions(asked_to, status)` · `documents(process_id)` · `documents(question_id)` · `documents(root_document_id)` · `activity_logs(project_id, created_at)` · `notifications(user_id, read_at)`.
+**Chỉ mục cần tạo** để màn hình mở nhanh: `tasks(assignee_id, status)` cho Việc của tôi · `tasks(process_id)` · `tasks(due_date)` · `processes(lead_id)` · `time_entries(project_id, work_date)` · `time_entries(user_id, work_date)` · `employee_rates(user_id, effective_from)` · `holidays(holiday_date)` · `project_members(user_id)` · `questions(asked_to, status)` · `documents(process_id)` · `documents(question_id)` · `documents(root_document_id)` · `activity_logs(project_id, created_at)` · `notifications(notifiable_type, notifiable_id, read_at)`.
 
 ## Quyết định đã chốt
 
