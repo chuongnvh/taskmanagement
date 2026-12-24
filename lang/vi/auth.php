@@ -1,6 +1,6 @@
 <?php
 
-// Thông báo khi đăng nhập (bản tiếng Việt của lang/en/auth.php, thêm vài dòng riêng của Gọn Việc).
+// Thông báo khi đăng nhập (bản tiếng Việt của lang/en/auth.php, thêm vài dòng riêng của TaskManagement).
 return [
     // Thông báo chung, không tiết lộ email có tồn tại hay không (F-AUTH-01).
     'failed' => 'Email hoặc mật khẩu không đúng.',

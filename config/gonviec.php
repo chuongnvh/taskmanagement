@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Cấu hình riêng của Gọn Việc (không phụ thuộc công ty).
+| Cấu hình riêng của TaskManagement (không phụ thuộc công ty).
 | Cài đặt theo công ty (tên, múi giờ, loại tiền…) nằm trong bảng company_settings.
 */
 

@@ -28,7 +28,7 @@ return [
 
     'mail' => [
         'greeting' => 'Chào :name,',
-        'action' => 'Mở trong Gọn Việc',
+        'action' => 'Mở trong :app',
         'footer' => 'Email này được gửi tự động từ :app.',
     ],
 ];

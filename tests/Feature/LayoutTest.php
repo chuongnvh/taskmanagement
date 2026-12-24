@@ -24,7 +24,7 @@ dataset('trang tạm', [
 it('mở được trang tạm, có tiêu đề đúng và đánh dấu mục menu đang chọn', function (string $url, string $title) {
     $response = $this->get($url)->assertOk();
 
-    $response->assertSee('<title>'.$title.' · Gọn Việc</title>', escape: false);
+    $response->assertSee('<title>'.$title.' · '.config('app.name').'</title>', escape: false);
 
     // Đúng một mục menu có aria-current="page", và đó là mục của trang này.
     $html = $response->getContent();
@@ -34,7 +34,7 @@ it('mở được trang tạm, có tiêu đề đúng và đánh dấu mục men
 
 it('menu trái có đủ các mục theo thiết kế, đúng thứ tự', function () {
     $this->get('/overview')->assertSeeInOrder([
-        'Gọn Việc',
+        config('app.name'),
         'Tổng quan',
         'Việc của tôi',
         'Lịch',

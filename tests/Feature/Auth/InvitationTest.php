@@ -80,7 +80,7 @@ describe('kích hoạt', function () {
 
         $this->get($url)->assertOk()->assertSeeInOrder([
             'Kích hoạt tài khoản',
-            'Bạn được mời tham gia Gọn Việc với email', 'lan@congty.vn', 'Đặt mật khẩu để bắt đầu.',
+            'Bạn được mời tham gia '.config('app.name').' với email', 'lan@congty.vn', 'Đặt mật khẩu để bắt đầu.',
             'Mật khẩu mới', 'Nhập lại mật khẩu',
             'Ít nhất 8 ký tự', 'Có chữ số', 'Có chữ in hoa', 'Nhập lại khớp',
             'Kích hoạt và đăng nhập',

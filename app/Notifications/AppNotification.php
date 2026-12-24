@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
 /**
- * Một thông báo của Gọn Việc (F-NTF-01): trong ứng dụng (bảng notifications) và qua email.
+ * Một thông báo của TaskManagement (F-NTF-01): trong ứng dụng (bảng notifications) và qua email.
  * - type: mã sự kiện, ví dụ task.assigned; câu chữ ở lang/{locale}/notification.php, khóa {type} ở cấp ngoài cùng.
  * - params: tham số ghép câu (tên việc, người làm…), lưu nguyên để ghép lúc hiện theo ngôn ngữ người xem.
  * - path: đường dẫn trong ứng dụng (không có tên miền) để mở khi bấm.
@@ -53,7 +53,7 @@ class AppNotification extends Notification implements ShouldQueue
             ->subject(Str::limit($text, 110))
             ->greeting(__('notification.mail.greeting', ['name' => $notifiable->full_name]))
             ->line($text)
-            ->action(__('notification.mail.action'), url($this->path))
+            ->action(__('notification.mail.action', ['app' => config('app.name')]), url($this->path))
             ->line(__('notification.mail.footer', ['app' => config('app.name')]));
     }
 
