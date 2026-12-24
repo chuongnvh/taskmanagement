@@ -52,7 +52,7 @@ Hệ thống chạy cho **một công ty**; công ty khác muốn dùng thì cà
 
 ### F-AUTH-02 Quên mật khẩu và kích hoạt tài khoản
 
-- Quên mật khẩu: gửi email có đường dẫn đặt lại, hiệu lực 60 phút, dùng một lần. Luôn báo "Nếu email có trong hệ thống, bạn sẽ nhận được thư".
+- Quên mật khẩu: gửi email có đường dẫn đặt lại, hiệu lực 60 phút, dùng một lần. Luôn báo "Nếu email có trong hệ thống, bạn sẽ nhận được thư". Mỗi email nhận tối đa 1 thư mỗi phút; mỗi địa chỉ IP gửi tối đa 5 yêu cầu mỗi phút, quá thì báo "Vui lòng chờ một lát rồi thử lại".
 - Người được mời mở đường dẫn trong thư mời để đặt mật khẩu lần đầu. Thư mời hiệu lực 7 ngày.
 - Mật khẩu mới: ít nhất 8 ký tự, có chữ số, có chữ in hoa; nhập lại phải khớp. Điều kiện hiện ngay khi gõ.
 
